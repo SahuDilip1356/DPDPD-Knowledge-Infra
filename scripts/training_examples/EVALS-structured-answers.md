@@ -318,7 +318,8 @@ failure, so no claim needs a legal re-read. All three batches report 0 failing.
   longer back "{ref:act-s6#1}", and a Rule 7(2)(b) quote can no longer back Rule 7(1),
   7(1)(a), 7(2)(a) or 7(2)(b)(i).
 - F10: a lower-case letter or Roman numeral after "part(s)" is a part label ("part b",
-  "parts b and z", "Part ii"), with "a" and "mix" exempt as ordinary words.
+  "parts b and z", "Part ii"), with "a", "mi" and "mix" exempt as ordinary words (round 3
+  narrowed this; see below).
 - A capitalised number word in a period value is allowed only at the start of a sentence.
 - Claim prose now gets the invented-names check. Five claim texts written as title-case
   shorthand were reworded and listed in the changes reports.
@@ -326,3 +327,26 @@ failure, so no claim needs a legal re-read. All three batches report 0 failing.
   rewrites reruns from the original.
 
 112 tests pass, and the mutation run kills 66 of 66. Batches 01 to 03 report 0 failing.
+
+**Review round 3 (f8c4a26), fixed within E29 and E30:**
+- F10: the part-label check reads the head "part", "parts", "subpart" or "x-part", then any
+  E4 mark but . ? ! (so "part–b", "part:b", "part, b" and quoted "part ‘b’"), then the
+  label. After "parts", and anywhere in a list joined by commas, "and" or "or", every token
+  is read and "a" is a label ("parts a and b", "parts a, b", "part a and b"). One or two
+  letters are a label unless the token is a short word (of, in, is, to and the like, plus
+  the Hinglish ka, ki, ke, ko, se, hi, na, ho). "a" right after the singular "part" is a
+  label unless a word follows it ("See part a." fails; "in part a matter" passes). "mi" and
+  "mix" stay exempt.
+- F12: the converter puts each claim's original text back by its cite and quote, never by
+  position. A claim with no saved original, a saved original with no claim, or an original
+  saved without a key is UNRESOLVED and the run exits 1. The batch 01 and 02 v2 files were
+  migrated once to the keyed form, while their positions still lined up.
+- "e.g.", "i.e.", "etc.", "viz.", "cf." and "vs." no longer end a sentence, and an opening
+  quote after a full stop still starts one.
+- The quote-part error prints "Rule 7(2)(a)", not "Rule 7(2(a))".
+
+Known gap: a label written onto the word ("partb") is not read as a reference.
+
+121 tests pass, and the mutation run kills 77 of 77 (two of them converter mutants).
+Batches 01 to 04 report 0 failing, and the converter reruns on 01 and 02 leave every row
+and v2 file byte-identical.

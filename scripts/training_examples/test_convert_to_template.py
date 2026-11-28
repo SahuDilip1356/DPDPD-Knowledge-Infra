@@ -68,12 +68,52 @@ class TestRewriteChains(unittest.TestCase):
         e = {"id": "X", "answer": "a", "claims": [{"text": "Under 18.", "cite": "act-s2", "quote": "q"}]}
         conv.apply_rewrites(e, rw)
         self.assertEqual(e["claims"][0]["text"], "Under eighteen years.")
-        train, v2 = conv.split_v2([dict(e, answer_v2="a", claims_v2=["Under 18."])])
+        saved = [{"cite": "act-s2", "quote": "q", "text": "Under 18."}]
+        train, v2 = conv.split_v2([dict(e, answer_v2="a", claims_v2=saved)])
         self.assertNotIn("claims_v2", train[0])
         rerun = dict(train[0], claims=[dict(cl) for cl in train[0]["claims"]])
-        conv.restore_originals(rerun, v2[0])
+        self.assertEqual(conv.restore_originals(rerun, v2[0]), [])
         conv.apply_rewrites(rerun, rw)
         self.assertEqual(rerun["claims"][0]["text"], "Under eighteen years.")
+
+
+class TestRestoreByKey(unittest.TestCase):                                 # F12
+    def _row(self):
+        return {"id": "Q-00004", "claims": [
+            {"cite": "act-s3", "quote": "offering goods or services to Data Principals", "text": "Businesses outside India."},
+            {"cite": "act-s3", "quote": "personal data processed by an individual", "text": "Personal use is exempt."}]}
+
+    def test_originals_follow_their_claim_not_its_position(self):
+        e = self._row()
+        saved = {"claims_v2": conv.claims_v2_of(e)}
+        e["claims"] = list(reversed(e["claims"]))
+        for cl in e["claims"]:
+            cl["text"] = "rewritten"
+        self.assertEqual(conv.restore_originals(e, saved), [])
+        self.assertEqual([cl["text"] for cl in e["claims"]], ["Personal use is exempt.", "Businesses outside India."])
+
+    def test_a_deleted_claim_is_unresolved_and_moves_no_text(self):
+        """The round 2 repro: delete the first claim of Q-00004 and rerun."""
+        e = self._row()
+        saved = {"claims_v2": conv.claims_v2_of(e)}
+        del e["claims"][0]
+        probs = conv.restore_originals(e, saved)
+        self.assertTrue(probs)
+        self.assertEqual(e["claims"][0]["text"], "Personal use is exempt.")
+
+    def test_a_changed_quote_or_an_added_claim_is_unresolved(self):
+        e = self._row()
+        saved = {"claims_v2": conv.claims_v2_of(e)}
+        e["claims"][1]["quote"] = "personal data processed by an individual for"
+        self.assertTrue(conv.restore_originals(e, saved))
+        e = self._row()
+        saved = {"claims_v2": conv.claims_v2_of(e)}
+        e["claims"].append({"cite": "act-s4", "quote": "q", "text": "New."})
+        self.assertTrue(conv.restore_originals(e, saved))
+
+    def test_unkeyed_originals_are_unresolved(self):
+        e = self._row()
+        self.assertTrue(conv.restore_originals(e, {"claims_v2": ["Businesses outside India.", "x"]}))
 
 
 class TestOutputs(unittest.TestCase):

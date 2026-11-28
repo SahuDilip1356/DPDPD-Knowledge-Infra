@@ -824,6 +824,41 @@ class TestClaimsRound2(Base):
         self.bad(self.c7("The Data Protection Authority decides."), "not in the law text")
 
 
+class TestClaimsRound3(Base):
+    """Slots in claims, review round 3 of f8c4a26 (within E29, E30)."""
+
+    T7 = TestClaimsRound2.T7
+    c7 = TestClaimsRound2.c7
+
+    BAD = ("See parts a and b.", "See parts a, b.", "See part bb.", "See part aa.", "See part ab.",
+           "See part zz.", "See part 'b'.", "See part ‘b’.", 'See part "b".', "See part–b.", "See part—b.",
+           "See part:b.", "See part, b.", "See subpart b.", "See sub-part c.", "See schedule-part b.",
+           "See part a and b.", "See parts mix and b.", "See Part IV.", "See parts one and two.",
+           "See parts a.", "Read parts a to the end.", "See part a.", "See part a, then the rest.",
+           "It is in part a.")
+    GOOD = ("It is in part a matter of design.", "It is part of the duty.", "It is part-time work.",
+            "Both parts mix.", "It is, in part, a matter of design.", "Apart from that, nothing.",
+            "Its counterpart is the same.", "We did our part. A notice follows.", "Take part, as needed.",
+            "It is part and parcel of the duty.", "Some parts of it follow.")
+
+    def test_part_label_forms_fail_in_claims_and_answers(self):             # E29, F10
+        for t in self.BAD:
+            self.bad(self.c7(t), "claim 1")
+            self.bad(ex("From {date:rules-r7}, " + t + " {ref:rules-r7}", [claim("rules-r7")]), "prose has")
+
+    def test_ordinary_english_with_part_passes(self):                       # E29, F10
+        for t in self.GOOD:
+            self.ok(self.c7(t))
+            self.ok(ex("From {date:rules-r7}, report {ref:rules-r7}. " + t, [claim("rules-r7")]))
+
+    def test_e_g_is_not_a_sentence_end(self):                               # E10 nit
+        self.bad(self.c7("Report e.g. {period:rules-r7|Seventy-two hours} later."), "house form")
+        self.bad(self.c7("Report i.e. {period:rules-r7|Seventy-two hours} later."), "house form")
+
+    def test_opening_quote_after_a_full_stop_starts_a_sentence(self):       # E10 nit
+        self.ok(self.c7("Report. “{period:rules-r7|Seventy-two hours} at most.”"))
+        self.ok(self.c7('Report. "{period:rules-r7|Seventy-two hours} at most."'))
+
 # The law-import folder is gitignored, so these tests run only where it exists. Point
 # SETU_LAW_DIR at it from another checkout or a worktree; CI skips them.
 REAL_LAW_DIR = os.environ.get("SETU_LAW_DIR") or os.path.join(
@@ -865,6 +900,13 @@ class TestRealLaw(unittest.TestCase):
             self.assertTrue(has("act-s2", part), part)
         self.assertFalse(has("act-s2", "zz"))
         self.assertIn("Data Fiduciary", c._part_text(self.law["act-s2"], "section 2(i)"))
+
+    def test_part_citation_prints_each_label_in_brackets(self):             # round 3 nit
+        q = "within seventy-two hours of becoming aware of the breach, or within such longer period as the Board may allow"
+        slots = [s for s in c.parse_template("See {ref:rules-r7#2(a)}.")[0] if isinstance(s, dict)]
+        errs = c._claim_part_holds_quote(slots, self.law, "rules-r7", q)
+        self.assertTrue(any("Rule 7(2)(a)" in x for x in errs), errs)
+        self.assertFalse(any("(2(a))" in x for x in errs), errs)
 
     def test_real_batches_carry_only_checked_fields(self):                  # E20
         folder = os.path.join(os.path.dirname(__file__), "..", "..", "staging", "training-examples")

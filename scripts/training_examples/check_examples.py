@@ -120,9 +120,18 @@ UNIT_WORDS.pop("rules")      # "the Rules" names the DPDP Rules; the singular st
 for _w in "cl cls sec secs sch subsec subcl ss art arts reg regs sched twelvemonth twelvemonths".split():
     UNIT_WORDS[_w] = "time" if _w.startswith("twelve") else "reference"
 PER_CENT = re.compile(r"\bper[\s-]*cents?\b", re.I)
-PART_REF = re.compile(r"\b[Pp](?i:arts?)[\s-]+(?:\(\s*\w+\s*\)|(?P<tok>[A-Za-z]+)(?![A-Za-z'’]))")
-# Words after "part" that are ordinary English, not a part label: "in part a matter", "parts mix".
-PART_WORDS_OK = {"a", "mi", "mix"}
+# E5, F10: "part", "parts", "subpart" or "x-part", then a label, or a list of labels after
+# "parts" ("parts a, b and c"). Between the head and the label any E4 mark but . ? ! may stand.
+PART_REF = re.compile(r"(?i)(?<![a-z])(?:[a-z]+-)?(?:sub-?)?part(?P<pl>s)?(?![a-z])")
+PART_SEP = r"[\s\-–—:,;'‘’\"“”]*"
+PART_PAREN = re.compile(PART_SEP + r"\(\s*\w+\s*\)")
+PART_TOKEN = re.compile(PART_SEP + r"(?P<tok>[A-Za-z]+)(?![A-Za-z]|['’][A-Za-z])")
+PART_JOIN = re.compile(r"[\s'’\"”]*(?:,|;|/|&|\band\b|\bor\b)(?:\s*(?:,|\band\b|\bor\b))*")
+# Words after "part" that are ordinary English, not a part label. "a" is one only after the
+# singular ("in part a matter"); after "parts" and inside a list it is a label.
+PART_WORDS_OK = {"mi", "mix"}
+PART_SHORT_WORDS = set("am an as at be by do go he if in is it me my no of oh ok on or so to up us we "
+                       "ka ki ke ko se hi na ho".split())
 # A part marker such as (q), (zz) or (xiv) in prose names a clause outside any slot.
 PART_MARKER = re.compile(r"(?<![A-Za-z])\(\s*(?:[a-z]{1,2}|[ivxlcdm]{1,6}|[IVXLCDM]{1,6})\s*\)"
                          r"|(?<=[A-Za-z])\((?!s\)|es\))\s*\w{1,6}\s*\)")
@@ -705,17 +714,42 @@ def check_characters(prose):                                                # E4
     return []
 
 
-def _is_part_label(tok):                                                    # E5, F10
-    """After "part(s)": a letter, a Roman numeral or "one" labels a part; "(b)" always does."""
-    if tok is None:
+def _is_part_label(tok, in_list=False):                                    # E5, F10
+    """After "part(s)": a letter, two letters that are not a short word, a Roman numeral or
+    "one" labels a part. "a" is ordinary English only right after the singular "part"."""
+    low = tok.lower()
+    if low == "one":
         return True
-    if tok.lower() == "one":
-        return True
-    if tok in PART_WORDS_OK:
+    if tok == "a":
+        return in_list
+    if low in PART_WORDS_OK:
         return False
-    if len(tok) == 1:
-        return True
+    if len(tok) <= 2:
+        return low not in PART_SHORT_WORDS
     return bool(ROMAN.fullmatch(tok) or ROMAN_LOWER.fullmatch(tok))
+
+
+def _part_labels_in(prose):                                                 # E5, F10
+    """Yield each part reference in prose: "part b", "Part (q)", "parts a and b", "part ‘b’"."""
+    for h in PART_REF.finditer(prose):
+        pos = h.end()
+        m = PART_PAREN.match(prose, pos)
+        if m:
+            yield prose[h.start():m.end()]
+            continue
+        in_list = bool(h.group("pl"))
+        m = PART_TOKEN.match(prose, pos)
+        while m:
+            # "in part a matter" uses "a" as an article; "See part a." names a part.
+            bare_a = m.group("tok") == "a" and not re.match(r"\s+[A-Za-z]", prose[m.end():])
+            if bare_a or _is_part_label(m.group("tok"), in_list):
+                yield prose[h.start():m.end()]
+                break
+            j = PART_JOIN.match(prose, m.end())
+            if not j:
+                break
+            in_list = True
+            m = PART_TOKEN.match(prose, j.end())
 
 
 def check_unit_words(prose):                                                # E5
@@ -729,10 +763,9 @@ def check_unit_words(prose):                                                # E5
         if w in UNIT_WORDS:
             errs.append(f"prose has {w!r} split by hyphens: a {UNIT_WORDS[w]} word may only enter through a slot")
             break
-    for m in PART_REF.finditer(prose):
-        if _is_part_label(m.group("tok")):
-            errs.append(f"prose has {m.group(0)!r}: a schedule part may only enter through a slot")
-            break
+    for ref in _part_labels_in(prose):
+        errs.append(f"prose has {ref!r}: a schedule part may only enter through a slot")
+        break
     for pat, why in ((PER_CENT, "a percentage"), (PART_MARKER, "a part marker")):
         m = pat.search(prose)
         if m:
@@ -870,6 +903,11 @@ def money(text, rupees):
     return out
 
 
+# A sentence ends at . ? or ! before a space, a closing quote or the end, but not after a
+# short form such as "e.g." or "i.e." (round 3 nit).
+SENTENCE_END = re.compile(r"(?<!\be\.g)(?<!\bi\.e)(?<!\betc)(?<!\bviz)(?<!\bcf)(?<!\bvs)[.?!](?=[\s\"”’']|$)", re.I)
+
+
 def _sentences(pieces):
     """Slot lists per sentence (split at a full stop in the prose)."""
     out, cur = [], []
@@ -877,7 +915,7 @@ def _sentences(pieces):
         if isinstance(p, dict):
             cur.append(p)
         else:
-            for _ in re.finditer(r"[.?!](?=\s|$)", p):
+            for _ in SENTENCE_END.finditer(p):
                 out.append(cur)
                 cur = []
     out.append(cur)
@@ -885,14 +923,18 @@ def _sentences(pieces):
 
 
 def _starts_sentence(pieces, slot):
-    """True if nothing but whitespace, or the end of a sentence, comes before the slot."""
+    """True if nothing but whitespace, or the end of a sentence (and an opening quote), comes
+    before the slot. "e.g." and "i.e." do not end a sentence."""
     before = ""
     for p in pieces:
         if p is slot:
             break
         before += p if isinstance(p, str) else "x"
-    before = before.rstrip()
-    return not before or before[-1] in ".?!"
+    before = before.rstrip().rstrip("“‘\"'(").rstrip()
+    if not before:
+        return True
+    ends = [m.end() for m in SENTENCE_END.finditer(before)]
+    return bool(ends) and ends[-1] == len(before)
 
 
 def check_figure_slots(slots, law, quoted, pieces=(), sentence_rule=True):  # E10
@@ -1066,7 +1108,8 @@ def _claim_part_holds_quote(slots, law, cite, quote):                       # E3
             kind = "rule" if ident.startswith("rules-r") else "section"
             text = _part_text(rec, f"{kind} {rec.get('number')}" + "".join(f"({x})" for x in _part_labels(part)))
             if text is not None and quote not in text:
-                errs.append(f"slot {s['raw']}: the claim's quote is not from {rec['citation']}({part})")
+                errs.append(f"slot {s['raw']}: the claim's quote is not from "
+                            f"{rec['citation']}" + "".join(f"({x})" for x in _part_labels(part)))
     return errs
 
 

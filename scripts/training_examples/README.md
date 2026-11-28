@@ -39,7 +39,9 @@ The prose between the slots may not contain:
   swapped letter away from one ("hourss", "yeras", "secton");
 - a number word other than "one", in English or Hinglish, or a Roman numeral;
 - a month name in any case or short form, or an ordinal past "third";
-- a part marker such as "(q)", or "cl", "sec", "sch", "Part-A".
+- a part marker such as "(q)", or "cl", "sec", "sch", "Part-A";
+- a part label after "part", "parts" or "subpart", in any E4 punctuation: "part b",
+  "part–b", "part ‘b’", "parts a and b", "part bb" ("in part a matter" and "part of" pass).
 
 "the Rules" is allowed; the singular "rule" is not. A figure slot must share its sentence
 with a ref or name slot for the same provision; an amount must come from a quote that names
@@ -74,7 +76,7 @@ exists, so CI, which has no law-import folder, skips them; run them locally.
 `convert_to_template.py` turns a v2 batch into templates and writes three files into
 gitignored `staging/training-examples/` through `scripts/safe_output.py`:
 `<name>.jsonl` (the training rows), `<name>_v2_answers.jsonl` (the reviewed v2 answers by
-id, never read for training) and `<name>_c_changes.md` (every answer whose rendering
+id, with each claim's original text keyed by its cite and quote; never read for training) and `<name>_c_changes.md` (every answer whose rendering
 differs from v2, whose claim text was changed, or whose date or figure was attributed
 across sentences: "check attribution"). Rewordings go in a JSON file: `{id: [[old, new]]}`
 changes the answer and `{"<id>#claimN": [[old, new]]}` changes claim N's text.

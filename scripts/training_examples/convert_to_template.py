@@ -297,10 +297,37 @@ def split_v2(rows):
     return train, v2
 
 
+def _claim_key(cl):
+    return (cl.get("cite"), cl.get("quote"))
+
+
+def claims_v2_of(e):
+    """Each claim's original text, keyed by its cite and quote (F12)."""
+    return [{"cite": cl.get("cite"), "quote": cl.get("quote"), "text": cl["text"]}
+            for cl in e.get("claims") or []]
+
+
 def restore_originals(e, v2row):
-    """Put each claim's original text back before the rewrites run again."""
-    for cl, text in zip(e.get("claims") or [], (v2row or {}).get("claims_v2") or []):
-        cl["text"] = text
+    """Put each claim's original text back before the rewrites run again. Claims are matched
+    to their originals by cite and quote, never by position (F12). Returns the problems: a
+    claim with no original, an original with no claim, or an original saved without a key."""
+    problems = []
+    saved = list((v2row or {}).get("claims_v2") or [])
+    if any(not isinstance(x, dict) for x in saved):
+        return ["claims_v2 holds originals without a cite and quote; regenerate the v2 file"]
+    pool = {}
+    for x in saved:
+        pool.setdefault(_claim_key(x), []).append(x["text"])
+    for i, cl in enumerate(e.get("claims") or [], 1):
+        texts = pool.get(_claim_key(cl))
+        if texts:
+            cl["text"] = texts.pop(0)
+        elif saved:
+            problems.append(f"claim{i} ({cl.get('cite')}) has no saved original with the same cite and quote")
+    left = sum(len(t) for t in pool.values())
+    if left:
+        problems.append(f"{left} saved claim original(s) match no claim: a claim was removed or its quote changed")
+    return problems
 
 
 def _v2_answers(src):
@@ -333,8 +360,10 @@ def main():
         v2row = v2_by_id.get(e["id"]) or {}
         original = e.get("answer_v2") or v2row.get("answer_v2") or e["answer"]
         e["answer"] = original
-        restore_originals(e, v2row)
-        claims_v2 = [cl["text"] for cl in e.get("claims") or []]
+        for msg in restore_originals(e, v2row):
+            print(f"UNRESOLVED {e['id']} {msg}")
+            problems += 1
+        claims_v2 = claims_v2_of(e)
         claim_changes = apply_rewrites(e, rewrites)
         rendered_changes, claim_problems = convert_claims(e)
         claim_changes += rendered_changes
