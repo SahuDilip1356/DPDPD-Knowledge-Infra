@@ -199,7 +199,7 @@ class TestE5UnitAndReferenceWords(Base):
             self.bad(self.t(w), "prose has")
 
     def test_the_rules_and_ordinary_words_pass(self):
-        for w in ("under the Rules", "under the DPDP Rules", "today", "on Monday", "in part", "first",
+        for w in ("under the Rules", "under the DPDP Rules", "today", "on Monday", "in part,", "first",
                   "the second step", "part of the duty"):
             self.ok(self.t(w))
 
@@ -210,7 +210,7 @@ class TestE6Misspellings(Base):
             self.bad(ex(f"From {{date:act-s8}}, tell the Board within {w} {{ref:act-s8}}."), "one letter away")
 
     def test_real_words_and_short_words_are_exempt(self):
-        for w in ("cause", "causes", "scheduled", "ruled", "sentry", "particles"):
+        for w in ("cause", "causes", "scheduled", "ruled", "sentry"):
             self.ok(ex(f"From {{date:act-s8}}, tell the Board of the {w} {{ref:act-s8}}."))
 
 
@@ -496,7 +496,8 @@ class TestReview1Fake(Base):
         for w in ("in Part-A", "in Part one", "in Part (b)", "a twelvemonth", "one la-kh", "seventy-two-hours",
                   "within seventytwohours", "a tenyear wait"):
             self.bad(ex(f"From {{date:act-s8}}, tell the Board {w} {{ref:act-s8}}."), "prose has")
-        self.ok(ex("From {date:act-s8}, consent is in part a matter of design {ref:act-s8}."))
+        # E36: "in part a matter" is read as a part reference now (fail closed).
+        self.bad(ex("From {date:act-s8}, consent is in part a matter of design {ref:act-s8}."), "prose has")
         for w in ("annul", "scheduler"):
             self.ok(ex(f"From {{date:act-s8}}, the Board may {w} it {{ref:act-s8}}."))
 
@@ -775,8 +776,9 @@ class TestClaimTemplates(Base):
     def test_sentence_initial_number_word_and_parts_pass(self):            # false fails found by E35
         self.ok(self.c7("{period:rules-r7|Seventy-two hours} for the full report."))
         self.bad(self.c7("{period:rules-r7|Seventy-Two hours} for the full report."), "house form")
-        self.ok(self.c7("Other parts follow."))
-        self.ok(ex("From {date:rules-r7}, the Rules come in parts {ref:rules-r7}.", [claim("rules-r7")]))
+        # E36: a bare "parts" is a part reference now (fail closed).
+        self.bad(self.c7("Other parts follow."), "claim 1")
+        self.bad(ex("From {date:rules-r7}, the Rules come in parts {ref:rules-r7}.", [claim("rules-r7")]), "prose has")
 
     def test_invalid_dates_fail_without_crashing(self):                    # E32
         for t in ("From 31 February 2027.", "From 30 February 2027 (Rule 7)."):
@@ -809,9 +811,9 @@ class TestClaimsRound2(Base):
                   "See parts b and z.", "See part iv.", "See Part-b.", "See part B.", "See part (b)."):
             self.bad(self.c7(t), "claim 1")
             self.bad(ex("From {date:rules-r7}, " + t + " {ref:rules-r7}", [claim("rules-r7")]), "prose has")
-        for t in ("It is in part a matter of design.", "It is part of the duty.", "Other parts follow.",
-                  "Both parts mix."):
-            self.ok(self.c7(t))
+        self.ok(self.c7("It is part of the duty."))
+        for t in ("It is in part a matter of design.", "Other parts follow.", "Both parts mix."):  # E36
+            self.bad(self.c7(t), "claim 1")
 
     def test_capital_number_word_only_at_sentence_start(self):              # E10 nit
         self.bad(self.c7("Report within {period:rules-r7|Seventy-two hours}."), "house form")
@@ -836,15 +838,21 @@ class TestClaimsRound3(Base):
            "See part a and b.", "See parts mix and b.", "See Part IV.", "See parts one and two.",
            "See parts a.", "Read parts a to the end.", "See part a.", "See part a, then the rest.",
            "It is in part a.")
-    GOOD = ("It is in part a matter of design.", "It is part of the duty.", "It is part-time work.",
-            "Both parts mix.", "It is, in part, a matter of design.", "Apart from that, nothing.",
-            "Its counterpart is the same.", "We did our part. A notice follows.", "Take part, as needed.",
+    GOOD = ("It is part of the duty.", "It is part-time work.",
+            "It is, in part, a matter of design.", "Apart from that, nothing.",
+            "Its counterpart is the same.", "Take part, as needed.",
             "It is part and parcel of the duty.", "Some parts of it follow.")
+    # Passed in round 3; E36 fails them closed.
+    NOW_BAD = ("It is in part a matter of design.", "Both parts mix.", "We did our part. A notice follows.")
 
     def test_part_label_forms_fail_in_claims_and_answers(self):             # E29, F10
         for t in self.BAD:
             self.bad(self.c7(t), "claim 1")
             self.bad(ex("From {date:rules-r7}, " + t + " {ref:rules-r7}", [claim("rules-r7")]), "prose has")
+
+    def test_round_3_english_now_fails_closed(self):                       # E36
+        for t in self.NOW_BAD:
+            self.bad(self.c7(t), "claim 1")
 
     def test_ordinary_english_with_part_passes(self):                       # E29, F10
         for t in self.GOOD:
@@ -858,6 +866,106 @@ class TestClaimsRound3(Base):
     def test_opening_quote_after_a_full_stop_starts_a_sentence(self):       # E10 nit
         self.ok(self.c7("Report. “{period:rules-r7|Seventy-two hours} at most.”"))
         self.ok(self.c7('Report. "{period:rules-r7|Seventy-two hours} at most."'))
+
+class TestFailClosedPart(Base):
+    """E36 to E40: "part" failed closed, the E10 split, empty input (review of 926580b)."""
+
+    T7 = TestClaimsRound2.T7
+    c7 = TestClaimsRound2.c7
+
+    BAD = ("Follow part b's duty.", "Follow part B's duty.", "Follow part B’s duty.", "Follow part ii's duty.",
+           "Follow parts a's duty.", "Follow part bb's duty.", "See part a to c.", "See part a through c.",
+           "See part-a too.", "See part—a too.", "See part: a too.", "Follow part a too.",
+           "See part a of the duty.", "See partb.", "See PartB.", "It applies in part b.",
+           "Its counter-part is the same.", "It applies in part because of consent.",
+           "The particles of it matter.", "Took parts in it.", "It is subparts all the way.",
+           "We did our part.", "The parts start in stages.", "It has no part with that number.")
+    GOOD = ("It applies in part, because of consent.", "It applies in part; the rest waits.",
+            "It applies only in part.", "It is part-time work.", "Its counterpart is the same.",
+            "It is partly done.", "Apart from that, nothing.", "The department decides.",
+            "Part of it applies.", "Parts of it apply.", "Both parties agree.", "In particular, it applies.",
+            "They take part in it.", "She took part.", "It is part and parcel of the duty.")
+
+    def test_part_words_fail_in_claims_and_answers(self):                   # E36
+        for t in self.BAD + TestClaimsRound3.BAD:
+            self.bad(self.c7(t), "claim 1")
+            self.bad(ex("From {date:rules-r7}, report {ref:rules-r7}. " + t, [claim("rules-r7")]), "prose has")
+
+    def test_fixed_english_passes(self):                                    # E36
+        for t in self.GOOD:
+            self.ok(self.c7(t))
+            self.ok(ex("From {date:rules-r7}, report {ref:rules-r7}. " + t, [claim("rules-r7")]))
+
+    def test_in_part_needs_punctuation_or_the_end(self):                   # E36
+        self.assertEqual(list(c._part_words_in("It applies in part")), [])
+        self.assertEqual(list(c._part_words_in("It applies in part.")), [])
+        self.assertEqual(list(c._part_words_in("It applies in part  ")), ["part"])   # a slot follows
+        self.assertEqual(list(c._part_words_in("It applies in part a")), ["part"])
+
+    def test_old_label_reader_is_gone(self):                                # E37
+        for name in ("PART_REF", "PART_TOKEN", "PART_JOIN", "PART_SEP", "PART_PAREN", "PART_SHORT_WORDS",
+                     "_part_labels_in", "_is_part_label"):
+            self.assertFalse(hasattr(c, name), name)
+
+    def test_etc_and_e_g_end_a_sentence_for_e10(self):                     # E38, F13
+        for mid in ("etc. See", "e.g. Then see", "vs. See", "i.e. See"):
+            e = ex("From {date:rules-r7}, report within {period:rules-r7|seventy-two hours} " + mid
+                   + " {ref:rules-r7}.", [claim("rules-r7")])
+            self.bad(e, "same sentence")
+        self.ok(ex("From {date:rules-r7}, report within {period:rules-r7|seventy-two hours} {ref:rules-r7}.",
+                   [claim("rules-r7")]))
+
+    def test_capital_rule_still_reads_e_g_as_inside_a_sentence(self):      # E38
+        self.bad(self.c7("Report e.g. {period:rules-r7|Seventy-two hours} later."), "house form")
+
+    def test_empty_inputs_fail(self):                                       # E40
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            for name, body in (("empty.jsonl", ""), ("blank.jsonl", "\n\n  \n")):
+                path = os.path.join(d, name)
+                with open(path, "w") as f:
+                    f.write(body)
+                with self.assertRaises(c.EmptyInput):
+                    c.read_rows(path)
+            ok = os.path.join(d, "one.jsonl")
+            with open(ok, "w") as f:
+                f.write('{"id": "x"}\n')
+            self.assertEqual(c.read_rows(ok), [{"id": "x"}])
+
+    def test_icloud_placeholder_fails(self):                                # E40
+        import tempfile
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "b.jsonl")
+            with open(path, "w") as f:
+                f.write('{"id": "x"}\n')
+            fake = mock.Mock(st_flags=c.SF_DATALESS)
+            with mock.patch.object(c.os, "stat", return_value=fake):
+                with self.assertRaises(c.EmptyInput) as cm:
+                    c.read_rows(path)
+            self.assertIn("placeholder", str(cm.exception))
+
+    def test_checker_cli_fails_on_empty_batch_and_empty_law(self):          # E40
+        import tempfile
+        script = os.path.join(os.path.dirname(os.path.abspath(c.__file__)), "check_examples.py")
+        with tempfile.TemporaryDirectory() as d:
+            batch = os.path.join(d, "batch.jsonl")
+            open(batch, "w").close()
+            law = os.path.join(d, "law")
+            os.mkdir(law)
+            for name in ("dpdp-act-2023.jsonl", "dpdp-rules-2025.jsonl"):
+                with open(os.path.join(law, name), "w") as f:
+                    f.write('{"id": "act-s1", "number": "1"}\n')
+            r = subprocess.run([sys.executable, script, "--law", law, batch], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("holds no rows", r.stdout)
+            open(os.path.join(law, "dpdp-rules-2025.jsonl"), "w").close()
+            with open(batch, "w") as f:
+                f.write('{"id": "x"}\n')
+            r = subprocess.run([sys.executable, script, "--law", law, batch], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("dpdp-rules-2025.jsonl holds no rows", r.stdout)
+
 
 # The law-import folder is gitignored, so these tests run only where it exists. Point
 # SETU_LAW_DIR at it from another checkout or a worktree; CI skips them.
@@ -886,6 +994,13 @@ class TestRealLaw(unittest.TestCase):
         self.assertEqual(self.date("act-s44", "3"), "2025-11-13")
         self.assertEqual(self.date("act-s8"), "2027-05-13")
         self.assertEqual(self.date("act-schedule"), "2027-05-13")
+
+    def test_schedule_part_through_a_ref_slot_is_not_prose(self):          # E36
+        pieces = c.parse_template("Children's data may be processed so {ref:rules-sch4-b}.")[0]
+        rendered = c.render(pieces, self.law)
+        self.assertIn("Part B", rendered)
+        self.assertEqual(c.check_unit_words(c.prose_of(pieces)), [])
+        self.assertTrue(c.check_unit_words("Children's data may be processed so (Fourth Schedule, Part B)."))
 
     def test_parts_follow_the_structure(self):
         def has(ident, part):

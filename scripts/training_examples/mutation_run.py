@@ -56,7 +56,6 @@ MUTANTS = {
     "E5 unit and reference words": _prose_check(2),
     "E5 word list": lambda m: setattr(m, "UNIT_WORDS", {}),
     "E5 per cent": lambda m: setattr(m, "PER_CENT", NEVER),
-    "E5 Part X": lambda m: setattr(m, "PART_REF", NEVER),
     "E6 fuzzy": _prose_check(3),
     "E6 exempt list": lambda m: setattr(m, "FUZZY_EXEMPT", set()),
     "E6 length floor": lambda m: setattr(m, "FUZZY_MIN", 99),
@@ -96,19 +95,20 @@ MUTANTS = {
     "E9 part structure": lambda m: setattr(m, "_marker_kind", lambda mk, parent: "num" if mk.isdigit() else "letter"),
     # Slots in claims, review round 2
     "E30 claim part holds its quote": lambda m: setattr(m, "_claim_part_holds_quote", lambda slots, law, cite, quote: []),
-    "E5 lower-case part labels": lambda m: setattr(m, "_is_part_label", lambda tok, in_list=False: tok.lower() == "one" or (len(tok) == 1 and tok.isupper()) or bool(m.ROMAN.fullmatch(tok))),
     "E10 capital only at sentence start": lambda m: setattr(m, "_starts_sentence", lambda pieces, slot: True),
     "E29 invented names in claims": lambda m: setattr(m, "_claim_prose_errs", (lambda f: lambda t, pieces, law: [
         e for e in f(t, pieces, law) if "not in the law text" not in e])(m._claim_prose_errs)),
     # Slots in claims, review round 3
-    "F10 list after parts read": lambda m: setattr(m, "PART_JOIN", NEVER),
-    "F10 a is a label after parts": lambda m: setattr(m, "_is_part_label", (lambda f: lambda tok, in_list=False: False if tok == "a" else f(tok, in_list))(m._is_part_label)),
-    "F10 two-letter labels": lambda m: setattr(m, "_is_part_label", (lambda f: lambda tok, in_list=False: False if len(tok) == 2 and not m.ROMAN_LOWER.fullmatch(tok.lower()) else f(tok, in_list))(m._is_part_label)),
-    "F10 short-word stop list": lambda m: setattr(m, "PART_SHORT_WORDS", set()),
-    "F10 E4 separators": lambda m: (setattr(m, "PART_TOKEN", re.compile(r"[\s-]*(?P<tok>[A-Za-z]+)(?![A-Za-z]|['’][A-Za-z])")),
-                                    setattr(m, "PART_PAREN", re.compile(r"[\s-]*\(\s*\w+\s*\)"))),
-    "F10 quoted labels": lambda m: setattr(m, "PART_TOKEN", re.compile(r"[\s\-–—:,;]*(?P<tok>[A-Za-z]+)(?![A-Za-z]|['’\"”])")),
-    "F10 subpart and x-part heads": lambda m: setattr(m, "PART_REF", re.compile(r"(?i)\bpart(?P<pl>s)?(?![a-z])")),
+    # Fail closed on part (E41)
+    "E36 part words": lambda m: setattr(m, "PART_WORD", NEVER),
+    "E36 subpart and x-part heads": lambda m: setattr(m, "PART_WORD", re.compile(r"(?i)(?<![A-Za-z])part[A-Za-z]*")),
+    "E36 run-together labels": lambda m: setattr(m, "PART_WORD", re.compile(r"(?i)(?<![A-Za-z])(?:[A-Za-z]+-)?(?:sub-?)?parts?(?![A-Za-z])")),
+    "E36 in part before any word": lambda m: setattr(m, "_part_word_ok", (lambda f: lambda prose, mm: f(prose, mm) or (
+        mm.group(0).lower() == "part" and prose[:mm.start()].lower().endswith("in ")))(m._part_word_ok)),
+    "E36 part before any word": lambda m: setattr(m, "_part_word_ok", (lambda f: lambda prose, mm: f(prose, mm) or
+        mm.group(0).lower() in ("part", "parts"))(m._part_word_ok)),
+    "E38 E10 split skips e.g.": lambda m: setattr(m, "SPLIT_END", m.SENTENCE_END),
+    "E40 empty input": lambda m: setattr(m, "read_rows", lambda path: [__import__("json").loads(x) for x in open(path) if x.strip()]),
     "E10 e.g. is not a sentence end": lambda m: setattr(m, "SENTENCE_END", re.compile(r"[.?!](?=\s|$)")),
     "E10 opening quote after a full stop": lambda m: setattr(m, "_starts_sentence", lambda pieces, slot: (lambda b: not b or bool([x for x in m.SENTENCE_END.finditer(b)]) and [x for x in m.SENTENCE_END.finditer(b)][-1].end() == len(b))("".join(p if isinstance(p, str) else "x" for p in pieces[:[i for i, p in enumerate(pieces) if p is slot][0]]).rstrip())),
     # Slots in claims (E34); E19 and E25 are retired by E33
@@ -146,6 +146,8 @@ CONVERTER_MUTANTS = {
     "F12 restore by cite and quote": lambda m: setattr(m, "restore_originals", _positional_restore),
     "F12 leftover originals reported": lambda m: setattr(m, "restore_originals", (lambda f: lambda e, v: [
         p for p in f(e, v) if "match no claim" not in p])(m.restore_originals)),
+    "E39 no write on UNRESOLVED": lambda m: setattr(m, "blocks_write", lambda n: False),
+    "E40 converter empty batch": lambda m: setattr(m, "_rows", lambda path: [__import__("json").loads(x) for x in open(path) if x.strip()]),
 }
 
 

@@ -351,7 +351,7 @@ Known gap: a label written onto the word ("partb") is not read as a reference.
 Batches 01 to 04 report 0 failing, and the converter reruns on 01 and 02 leave every row
 and v2 file byte-identical.
 
-## Fail closed on part (pending Dilip's approval)
+## Fail closed on part (approved by Dilip on 2026-11-29)
 
 Asked for by Dilip on 2026-11-29 ("Fail closed on part") after the PR #19 review at 926580b
 returned Rethink. F10 survived two fixes. Each fix taught the label reader more English, and
@@ -418,8 +418,8 @@ reference word that prose may not use, with a short list of English exceptions.
   - passing an empty batch (E40).
 - E42. Batches 01 to 04 are run again. Two rows newly fail E36 and are reworded through the
   rewrites file, then get a legal fix check:
-  - T-001: "The DPDP Act does not have a part with that number" becomes "The DPDP Act has no
-    provision with that number".
+  - T-001: "The DPDP Act does not have a part with that number" becomes "The DPDP Act does
+    not have a provision with that number" (see the build result for why the wording moved).
   - Q-00037: "Its parts start in stages" becomes "Its provisions start in stages".
 
   The seven uses of "part of", and "particular", "partly" and "parties", still pass. Any
@@ -427,3 +427,21 @@ reference word that prose may not use, with a short list of English exceptions.
 
 E1 to E18 and E20 to E35 stay as they are and must stay green, except the F10 label cases
 in E29, which E36 now covers.
+
+**Build result (2026-11-29).** Every row of the table fails, along with every round 2 and
+round 3 repro, and the F13 repro fails with "etc.", "e.g.", "i.e." and "vs.". The old label
+reader is gone (E37). The rendered Fourth Schedule "Part B" passes through `{ref:}`. Seven
+tests that expected the round 3 behaviour were turned round, because E36 fails them closed:
+"in part a matter of design", "Other parts follow.", "the Rules come in parts", "Both parts
+mix." and "We did our part." now fail, as does "particles", a real word that E36 does not
+list. 135 tests pass, and the mutation run kills 77 of 77. Nine new mutants replace the nine
+retired label mutants: five for E36, one each for E38 and the checker's E40, and two in the
+converter (E39 and its E40).
+
+E42: only T-001 and Q-00037 newly failed. The T-001 wording in the plan, "has no provision",
+failed the refusal lane check, which needs the plain "the Act does not". So the rewrite keeps
+the reviewed sentence and swaps one word: "does not have a provision with that number". Its
+`c_rewrites.json` entry was changed in place, so the row still reruns from its reviewed
+original. The batch 01 v2 file stays byte-identical, and a second converter run leaves
+batch 01 byte-identical. Q-00037 was written as a template, so its template and answer were
+edited directly. Batches 01 to 04 report 0 failing.

@@ -133,6 +133,49 @@ class TestOutputs(unittest.TestCase):
         self.assertNotIn("answer_v2", train[0])
         self.assertEqual(v2, [{"id": "X", "answer_v2": "old", "claims_v2": []}])
 
+    def _run_main(self, src_rows, v2_rows=None):
+        """Run the converter on a temp batch; return (exit code, write_files calls)."""
+        import json
+        import tempfile
+        from unittest import mock
+        calls = []
+        with tempfile.TemporaryDirectory() as d:
+            src = os.path.join(d, "b.jsonl")
+            with open(src, "w") as f:
+                f.write("".join(json.dumps(r) + "\n" for r in src_rows))
+            if v2_rows is not None:
+                with open(os.path.join(d, "b_v2_answers.jsonl"), "w") as f:
+                    f.write("".join(json.dumps(r) + "\n" for r in v2_rows))
+            argv = ["convert_to_template.py", "--law", d, "--name", "b", src]
+            with mock.patch.object(sys, "argv", argv), \
+                    mock.patch.object(conv.c, "load_law", return_value=LAW), \
+                    mock.patch.object(conv.safe_output, "write_files", side_effect=lambda *a, **k: calls.append(a)):
+                with self.assertRaises(SystemExit) as cm:
+                    conv.main()
+        return cm.exception.code, calls
+
+    def test_unresolved_restore_writes_nothing(self):                       # E39
+        """The review's repro: a claim's quote shortened after its original was saved."""
+        row = {"id": "X", "answer": "Apply under the Rules.",
+               "claims": [{"text": "Apply.", "cite": "rules-r4", "quote": Q4}]}
+        saved = {"id": "X", "answer_v2": "Apply under the Rules.", "claims_v2": conv.claims_v2_of(row)}
+        row["claims"][0]["quote"] = Q4[:-6]
+        for _ in range(2):                    # the second run must report the same problem
+            code, calls = self._run_main([row], [saved])
+            self.assertEqual(code, 1)
+            self.assertEqual(calls, [])
+
+    def test_a_clean_restore_still_writes(self):                            # E39, the other side
+        row = {"id": "X", "answer": "Apply under the Rules.",
+               "claims": [{"text": "Apply.", "cite": "rules-r4", "quote": Q4}]}
+        code, calls = self._run_main([row])
+        self.assertEqual(len(calls), 1)
+
+    def test_empty_batch_fails_and_writes_nothing(self):                     # E40
+        code, calls = self._run_main([])
+        self.assertEqual(code, 1)
+        self.assertEqual(calls, [])
+
     def test_outputs_go_through_the_safe_writer(self):
         import inspect
         src = inspect.getsource(conv.main)

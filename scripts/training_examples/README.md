@@ -40,11 +40,15 @@ The prose between the slots may not contain:
 - a number word other than "one", in English or Hinglish, or a Roman numeral;
 - a month name in any case or short form, or an ordinal past "third";
 - a part marker such as "(q)", or "cl", "sec", "sch", "Part-A";
-- a part label after "part", "parts" or "subpart", in any E4 punctuation: "part b",
-  "part–b", "part ‘b’", "parts a and b", "part bb" ("in part a matter" and "part of" pass).
+- any word that starts with "part" or "subpart", or ends in "-part" ("part b", "partb",
+  "part B's", "counter-part"), except party, parties, partly, partial(ly), particular(ly),
+  participant, participate, participation, partner, partnership, part-time, and "part of",
+  "parts of", "part and parcel", "take part", and "in part" before a comma, semicolon, full
+  stop or the end (E36).
 
 "the Rules" is allowed; the singular "rule" is not. A figure slot must share its sentence
-with a ref or name slot for the same provision; an amount must come from a quote that names
+with a ref or name slot for the same provision, and every full stop ends a sentence for this
+rule, "e.g." and "etc." included (E38); an amount must come from a quote that names
 rupees, a count from one that does not. A date slot's provision must be cited by a claim or
 brought into force by a quoted part of Rule 1. A cited provision that is not in force
 on the check date needs a `date` slot for it, or for the part a claim relies on
@@ -80,6 +84,12 @@ id, with each claim's original text keyed by its cite and quote; never read for 
 differs from v2, whose claim text was changed, or whose date or figure was attributed
 across sentences: "check attribution"). Rewordings go in a JSON file: `{id: [[old, new]]}`
 changes the answer and `{"<id>#claimN": [[old, new]]}` changes claim N's text.
+
+If a claim's saved original cannot be restored (UNRESOLVED), the converter writes no file
+and exits 1, so the saved originals survive for the next run (E39). The checker and the
+converter both stop with exit 1 on an input file that is empty, holds no rows or is an
+iCloud placeholder, and on a law file with no provisions (E40): Python reads a placeholder
+as an empty file without an error.
 
 ```bash
 python3 scripts/training_examples/convert_to_template.py --law "$L" --as-of 2026-11-27 \

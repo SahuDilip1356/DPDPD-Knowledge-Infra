@@ -120,18 +120,15 @@ UNIT_WORDS.pop("rules")      # "the Rules" names the DPDP Rules; the singular st
 for _w in "cl cls sec secs sch subsec subcl ss art arts reg regs sched twelvemonth twelvemonths".split():
     UNIT_WORDS[_w] = "time" if _w.startswith("twelve") else "reference"
 PER_CENT = re.compile(r"\bper[\s-]*cents?\b", re.I)
-# E5, F10: "part", "parts", "subpart" or "x-part", then a label, or a list of labels after
-# "parts" ("parts a, b and c"). Between the head and the label any E4 mark but . ? ! may stand.
-PART_REF = re.compile(r"(?i)(?<![a-z])(?:[a-z]+-)?(?:sub-?)?part(?P<pl>s)?(?![a-z])")
-PART_SEP = r"[\s\-–—:,;'‘’\"“”]*"
-PART_PAREN = re.compile(PART_SEP + r"\(\s*\w+\s*\)")
-PART_TOKEN = re.compile(PART_SEP + r"(?P<tok>[A-Za-z]+)(?![A-Za-z]|['’][A-Za-z])")
-PART_JOIN = re.compile(r"[\s'’\"”]*(?:,|;|/|&|\band\b|\bor\b)(?:\s*(?:,|\band\b|\bor\b))*")
-# Words after "part" that are ordinary English, not a part label. "a" is one only after the
-# singular ("in part a matter"); after "parts" and inside a list it is a label.
-PART_WORDS_OK = {"mi", "mix"}
-PART_SHORT_WORDS = set("am an as at be by do go he if in is it me my no of oh ok on or so to up us we "
-                       "ka ki ke ko se hi na ho".split())
+# E36: "part" is a reference word, failed closed. Any word that starts with "part", "subpart"
+# or "sub-part", or ends in "-part", is a part reference unless it is one of these English
+# words or sits in one of the phrases in _part_word_ok. Slot text is not prose, so a schedule
+# part rendered through {ref:} is never read here.
+PART_WORD = re.compile(r"(?i)(?<![A-Za-z])(?:[A-Za-z]+-)?(?:sub-?)?part[A-Za-z]*(?:-[A-Za-z]+)*")
+PART_WORDS_OK = set(
+    "party parties partly partial partially particular particularly participant participants "
+    "participate participates participated participating participation partner partners "
+    "partnership partnerships part-time".split())
 # A part marker such as (q), (zz) or (xiv) in prose names a clause outside any slot.
 PART_MARKER = re.compile(r"(?<![A-Za-z])\(\s*(?:[a-z]{1,2}|[ivxlcdm]{1,6}|[IVXLCDM]{1,6})\s*\)"
                          r"|(?<=[A-Za-z])\((?!s\)|es\))\s*\w{1,6}\s*\)")
@@ -195,12 +192,29 @@ def load_law(law_dir):
     KNOWN_NOTIFICATIONS.setdefault("gsr-846e-2025", {"citation": "G.S.R. 846(E)", "date": "2025-11-13"})
     law = {}
     for name in ("dpdp-act-2023.jsonl", "dpdp-rules-2025.jsonl"):
-        with open(os.path.join(law_dir, name)) as f:
-            for line in f:
-                if line.strip():
-                    r = json.loads(line)
-                    law[r["id"]] = r
+        rows = read_rows(os.path.join(law_dir, name))                       # E40
+        for r in rows:
+            law[r["id"]] = r
     return law
+
+
+class EmptyInput(Exception):
+    """E40: an input file that is empty, holds no rows, or is an iCloud placeholder."""
+
+
+SF_DATALESS = 0x40000000   # macOS st_flags bit: the file's data lives in the cloud, not on disk
+
+
+def read_rows(path):                                                        # E40
+    """The JSON rows of a .jsonl file. An iCloud placeholder can read as empty without an
+    error, so a placeholder, an empty file or a file with no rows raises EmptyInput."""
+    if getattr(os.stat(path), "st_flags", 0) & SF_DATALESS:
+        raise EmptyInput(f"{path} is an iCloud placeholder (not downloaded): no rows were read")
+    with open(path) as f:
+        rows = [json.loads(line) for line in f if line.strip()]
+    if not rows:
+        raise EmptyInput(f"{path} holds no rows")
+    return rows
 
 
 NUMBER_WORD_SET = set(WORD_NUM) | {"and", "hundred", "thousand", "lakh", "crore"}
@@ -714,42 +728,32 @@ def check_characters(prose):                                                # E4
     return []
 
 
-def _is_part_label(tok, in_list=False):                                    # E5, F10
-    """After "part(s)": a letter, two letters that are not a short word, a Roman numeral or
-    "one" labels a part. "a" is ordinary English only right after the singular "part"."""
-    low = tok.lower()
-    if low == "one":
+def _part_word_ok(prose, m):                                                # E36
+    """True if the "part" word at m is fixed English: an exempt word, or "part"/"parts" in
+    "part of", "parts of", "part and parcel", "take part" (takes, took, taking) or "in part"
+    with a comma, semicolon, full stop or the end of the text straight after."""
+    word = m.group(0).lower()
+    if word in PART_WORDS_OK:
         return True
-    if tok == "a":
-        return in_list
-    if low in PART_WORDS_OK:
+    if word not in ("part", "parts"):
         return False
-    if len(tok) <= 2:
-        return low not in PART_SHORT_WORDS
-    return bool(ROMAN.fullmatch(tok) or ROMAN_LOWER.fullmatch(tok))
+    before, after = prose[:m.start()], prose[m.end():]
+    if re.match(r" of(?![A-Za-z])", after, re.I):
+        return True
+    if word != "part":
+        return False
+    if re.match(r" and parcel(?![A-Za-z])", after, re.I):
+        return True
+    if re.search(r"(?<![A-Za-z])(?:take|takes|took|taking) $", before, re.I):
+        return True
+    return bool(re.search(r"(?<![A-Za-z])in $", before, re.I) and re.match(r"[,;.]|$", after))
 
 
-def _part_labels_in(prose):                                                 # E5, F10
-    """Yield each part reference in prose: "part b", "Part (q)", "parts a and b", "part ‘b’"."""
-    for h in PART_REF.finditer(prose):
-        pos = h.end()
-        m = PART_PAREN.match(prose, pos)
-        if m:
-            yield prose[h.start():m.end()]
-            continue
-        in_list = bool(h.group("pl"))
-        m = PART_TOKEN.match(prose, pos)
-        while m:
-            # "in part a matter" uses "a" as an article; "See part a." names a part.
-            bare_a = m.group("tok") == "a" and not re.match(r"\s+[A-Za-z]", prose[m.end():])
-            if bare_a or _is_part_label(m.group("tok"), in_list):
-                yield prose[h.start():m.end()]
-                break
-            j = PART_JOIN.match(prose, m.end())
-            if not j:
-                break
-            in_list = True
-            m = PART_TOKEN.match(prose, j.end())
+def _part_words_in(prose):                                                  # E36
+    """Yield each word of prose that names a part: every "part" word not on the fixed list."""
+    for m in PART_WORD.finditer(prose):
+        if not _part_word_ok(prose, m):
+            yield m.group(0)
 
 
 def check_unit_words(prose):                                                # E5
@@ -763,8 +767,9 @@ def check_unit_words(prose):                                                # E5
         if w in UNIT_WORDS:
             errs.append(f"prose has {w!r} split by hyphens: a {UNIT_WORDS[w]} word may only enter through a slot")
             break
-    for ref in _part_labels_in(prose):
-        errs.append(f"prose has {ref!r}: a schedule part may only enter through a slot")
+    for ref in _part_words_in(prose):
+        errs.append(f"prose has {ref!r}: \"part\" is a reference word; a part may only enter "
+                    "through a slot (allowed: part of, parts of, in part, take part, part-time)")
         break
     for pat, why in ((PER_CENT, "a percentage"), (PART_MARKER, "a part marker")):
         m = pat.search(prose)
@@ -903,19 +908,22 @@ def money(text, rupees):
     return out
 
 
-# A sentence ends at . ? or ! before a space, a closing quote or the end, but not after a
-# short form such as "e.g." or "i.e." (round 3 nit).
+# E38: two splits. SPLIT_END ends a sentence at every . ? or ! before a space, a closing quote
+# or the end, "e.g." and "etc." included; E10 splits with it, so a figure never borrows the
+# next sentence's reference. SENTENCE_END skips short forms such as "e.g." and is used only
+# by _starts_sentence (the capital rule), where ending less often is the strict side.
+SPLIT_END = re.compile(r"[.?!](?=[\s\"”’']|$)")
 SENTENCE_END = re.compile(r"(?<!\be\.g)(?<!\bi\.e)(?<!\betc)(?<!\bviz)(?<!\bcf)(?<!\bvs)[.?!](?=[\s\"”’']|$)", re.I)
 
 
 def _sentences(pieces):
-    """Slot lists per sentence (split at a full stop in the prose)."""
+    """Slot lists per sentence (split at every full stop in the prose, E38)."""
     out, cur = [], []
     for p in pieces:
         if isinstance(p, dict):
             cur.append(p)
         else:
-            for _ in SENTENCE_END.finditer(p):
+            for _ in SPLIT_END.finditer(p):
                 out.append(cur)
                 cur = []
     out.append(cur)
@@ -1221,18 +1229,19 @@ def main():
     a = ap.parse_args()
     if a.as_of is not None:
         valid_date(a.as_of)
-    law = load_law(a.law)
+    try:
+        law = load_law(a.law)
+        rows = read_rows(a.examples)                                        # E40
+    except EmptyInput as err:
+        print(f"FAIL input: {err}")
+        sys.exit(1)
     bad = 0
-    with open(a.examples) as f:
-        for line in f:
-            if not line.strip():
-                continue
-            e = json.loads(line)
-            errs = check(e, law, a.as_of)
-            if errs:
-                bad += 1
-                print(f"FAIL {e.get('id')}: " + "; ".join(errs))
-    print(f"{bad} failing")
+    for e in rows:
+        errs = check(e, law, a.as_of)
+        if errs:
+            bad += 1
+            print(f"FAIL {e.get('id')}: " + "; ".join(errs))
+    print(f"{bad} failing of {len(rows)}")
     sys.exit(1 if bad else 0)
 
 

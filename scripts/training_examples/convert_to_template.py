@@ -334,8 +334,17 @@ def _v2_answers(src):
     path = re.sub(r"\.jsonl$", "", src) + "_v2_answers.jsonl"
     if not os.path.exists(path):
         return {}
-    with open(path) as f:
-        return {r["id"]: r for r in (json.loads(x) for x in f if x.strip())}
+    return {r["id"]: r for r in _rows(path)}                               # E40
+
+
+def _rows(path):
+    """The rows of a .jsonl input; empty or placeholder files raise c.EmptyInput (E40)."""
+    return c.read_rows(path)
+
+
+def blocks_write(restore_problems):
+    """E39: any failed restore stops every write, so the saved originals survive."""
+    return restore_problems > 0
 
 
 def main():
@@ -346,23 +355,26 @@ def main():
     ap.add_argument("--name", required=True, help="plain output name, e.g. batch01")
     ap.add_argument("src")
     a = ap.parse_args()
-    LAW.update(c.load_law(a.law))
+    try:
+        LAW.update(c.load_law(a.law))
+        v2_by_id = _v2_answers(a.src)
+        src_rows = _rows(a.src)                                             # E40
+    except c.EmptyInput as err:
+        print(f"FAIL input: {err}")
+        sys.exit(1)
     rewrites = {}
     if a.rewrites:
         with open(a.rewrites) as f:
             rewrites = json.load(f)
-    v2_by_id = _v2_answers(a.src)
-    rows, report, problems = [], [], 0
-    with open(a.src) as f:
-        lines = [x for x in f if x.strip()]
-    for line in lines:
-        e = json.loads(line)
+    rows, report, problems, restore_problems = [], [], 0, 0
+    for e in src_rows:
         v2row = v2_by_id.get(e["id"]) or {}
         original = e.get("answer_v2") or v2row.get("answer_v2") or e["answer"]
         e["answer"] = original
         for msg in restore_originals(e, v2row):
             print(f"UNRESOLVED {e['id']} {msg}")
             problems += 1
+            restore_problems += 1
         claims_v2 = claims_v2_of(e)
         claim_changes = apply_rewrites(e, rewrites)
         rendered_changes, claim_problems = convert_claims(e)
@@ -394,6 +406,11 @@ def main():
         e["answer_v2"] = original
         e["claims_v2"] = claims_v2
         rows.append(e)
+    if blocks_write(restore_problems):                                      # E39
+        # A failed restore must not overwrite the only saved originals: write nothing, so
+        # the next run reports the same UNRESOLVED.
+        print(f"{len(rows)} examples, {restore_problems} restore problem(s): no file written")
+        sys.exit(1)
     train, v2 = split_v2(rows)
     dump = lambda rs: "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rs)  # noqa: E731
     head = (f"# Option C conversion: answers that changed ({len(report)} of {len(rows)})\n\n"
