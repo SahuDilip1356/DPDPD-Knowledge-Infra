@@ -350,3 +350,80 @@ Known gap: a label written onto the word ("partb") is not read as a reference.
 121 tests pass, and the mutation run kills 77 of 77 (two of them converter mutants).
 Batches 01 to 04 report 0 failing, and the converter reruns on 01 and 02 leave every row
 and v2 file byte-identical.
+
+## Fail closed on part (pending Dilip's approval)
+
+Asked for by Dilip on 2026-11-29 ("Fail closed on part") after the PR #19 review at 926580b
+returned Rethink. F10 survived two fixes. Each fix taught the label reader more English, and
+each time a neighbour still passed. These pass at 926580b, in answers and claims alike:
+
+| Kind | Prose that passes today |
+|---|---|
+| possessive | `part b's duty`, `part B's duty`, `Part B’s duty`, `part ii's duty`, `parts a's duty` |
+| range | `part a to c`, `part a through c` |
+| mark before "a" | `part-a`, `part—a`, `part: a` |
+| "a" before a word | `Follow part a too.`, `See part a of the duty.` |
+| run together | `partb` |
+
+The review also found one regression and one optional fix:
+
+- **F13.** Since round 3, "e.g.", "etc." and "vs." no longer end a sentence anywhere, so two
+  sentences joined by one count as one for E10. `From {date:rules-r7}, report within
+  {period:rules-r7|seventy-two hours} etc. See {ref:rules-r7}.` passes at 926580b and fails
+  on main.
+- **Converter.** When a restore is UNRESOLVED, the converter still writes its files. The
+  second run then finds nothing wrong, and the only saved original can be lost.
+
+Moving the repository out of iCloud showed one more hole. Python reads an iCloud placeholder
+as an empty file without an error, and a batch with no rows reports "0 failing".
+
+So "part" stops being read for labels. Like "section" and "rule" (E5), it becomes a
+reference word that prose may not use, with a short list of English exceptions.
+
+**Pass/fail checks**
+- E36. In prose (the answer template and each claim's text template, with slots removed),
+  a word that starts with "part", "subpart" or "sub-part", or ends in "-part", fails as a
+  part reference. Two exceptions pass, matched case-insensitively:
+  - these whole words: party, parties, partly, partial, partially, particular,
+    particularly, participant(s), participate(s), participated, participating,
+    participation, partner(s), partnership(s), part-time;
+  - "part" or "parts" in one of these phrases, one space between words: "part of", "parts
+    of", "part and parcel", "take part", "takes part", "took part", "taking part", and "in
+    part" when a comma, semicolon, full stop or the end of the text comes straight after it.
+
+  Every row of the table above fails, along with every round 2 repro and "in part b",
+  "counter-part" and "in part because". Text a slot renders is not prose, so the
+  Fourth Schedule's "Part B" through a `{ref:}` slot passes. "in part, because",
+  "part-time", "counterpart", "partly", "apart" and "department" pass.
+- E37. E36 replaces the round 2 and round 3 label reader: `PART_REF`, `PART_TOKEN`,
+  `PART_JOIN`, `_part_labels_in`, the short-word list and the "a", "mi" and "mix" exemptions.
+  The `{ref:}` part check in claims (E30, F9) stays as it is.
+- E38. The sentence split behind E10 ends a sentence at every full stop, question mark or
+  exclamation mark followed by a space or the end of the text, including after "e.g.",
+  "i.e.", "etc.", "viz.", "cf." and "vs.". The abbreviation-aware split is used only to
+  decide whether a word starts a sentence, for the capital rule. The F13 repro fails, and so
+  do the same text with "e.g. Then" and with "vs.".
+- E39. When any restore is UNRESOLVED, the converter writes no file and exits 1. The
+  previous output and v2 files stay byte-identical, so the second run reports the same
+  UNRESOLVED. This is the review's repro: run 1 on a copy with one claim's quote shortened,
+  then run 2 on run 1's output.
+- E40. A batch file that is empty, holds no rows, or is an iCloud placeholder fails the run
+  with a reason and exits 1, in both the checker and the converter. So does a law file that
+  yields no provisions. A batch can no longer report "0 failing" without checking a row.
+- E41. Mutation run: each of these makes at least one test fail.
+  - allowing every "part" word (switching off E36);
+  - letting "in part" pass before any word;
+  - putting the abbreviation-aware split back into the E10 split (E38);
+  - writing files on UNRESOLVED (E39);
+  - passing an empty batch (E40).
+- E42. Batches 01 to 04 are run again. Two rows newly fail E36 and are reworded through the
+  rewrites file, then get a legal fix check:
+  - T-001: "The DPDP Act does not have a part with that number" becomes "The DPDP Act has no
+    provision with that number".
+  - Q-00037: "Its parts start in stages" becomes "Its provisions start in stages".
+
+  The seven uses of "part of", and "particular", "partly" and "parties", still pass. Any
+  other row that fails is listed by id and reason before anything changes.
+
+E1 to E18 and E20 to E35 stay as they are and must stay green, except the F10 label cases
+in E29, which E36 now covers.
