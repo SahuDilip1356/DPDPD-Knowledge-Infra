@@ -445,3 +445,45 @@ the reviewed sentence and swaps one word: "does not have a provision with that n
 original. The batch 01 v2 file stays byte-identical, and a second converter run leaves
 batch 01 byte-identical. Q-00037 was written as a template, so its template and answer were
 edited directly. Batches 01 to 04 report 0 failing.
+
+## Fail closed on part, amendment for F14 (pending Dilip's approval)
+
+Asked for by Dilip on 2026-11-29 ("Yes, send F14") after the round 4 review at cc7ac33
+returned Fix first. The two phrase exemptions in E36 check the word before "part" but not
+what follows it, so a label can follow the phrase. These pass at cc7ac33 and fail at
+926580b:
+
+| Exemption | Prose that passes today |
+|---|---|
+| "take part" | `They take part b.`, `Firms take part B duties.`, `She took part ii.`, `Taking part a is required.`, `They take part a, b and c.` |
+| hyphen before the phrase | `re-take part b` |
+| "in part" before a comma | `It applies in part, b.` |
+
+**Pass/fail checks**
+- E43. E36's two phrase exemptions tighten. Nothing else in E36 changes.
+  - The word before "part" must stand alone. "take", "takes", "took", "taking" or "in" must
+    have the start of the text, a space or a mark other than a hyphen before it. So
+    `re-take part b` and `built-in part` fail.
+  - "take part" passes only when " in", a comma, semicolon, full stop or the end of the text
+    comes straight after it. "in part" passes only when a comma, semicolon, full stop or the
+    end comes straight after it.
+  - Either way, the next word after the phrase must not look like a label. A label here is
+    a single letter, a Roman numeral ("ii", "iv", "mix"), "one", or a two-letter word that is
+    not a short English word (am, an, as, at, be, by, do, go, he, if, in, is, it, me, my, no,
+    of, oh, ok, on, or, so, to, up, us, we). For "take part in", the next word is the one
+    after "in". The check fails closed: "in part, mix" fails though "mix" is English.
+
+  Every row of the table fails, as do `They take part in b.`, `It applies in part, bb.`
+  and `Firms take part. B duties follow.`. These still pass: `They take part in it.`,
+  `They take part.`, `She took part.`, `Take part, as needed.`, `It applies in part`
+  (the end of the text), `It applies in part, because of consent.` and `It applies in
+  part; the rest waits.`.
+- E44. Mutation run: each of these makes at least one test fail.
+  - dropping the check on what follows "take part";
+  - letting a hyphen stand before "take" or "in";
+  - dropping the label check on the next word;
+  - dropping the label check after "take part in".
+- E45. Batches 01 to 04 are run again. Any row that newly fails is listed by id and reason
+  before anything changes.
+
+E1 to E42 stay as they are and must stay green.
