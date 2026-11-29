@@ -43,8 +43,10 @@ The prose between the slots may not contain:
 - any word that starts with "part" or "subpart", or ends in "-part" ("part b", "partb",
   "part B's", "counter-part"), except party, parties, partly, partial(ly), particular(ly),
   participant, participate, participation, partner, partnership, part-time, and "part of",
-  "parts of", "part and parcel", "take part", and "in part" before a comma, semicolon, full
-  stop or the end (E36).
+  "parts of", "part and parcel", "take part" (before " in", a comma, semicolon, full stop or
+  the end) and "in part" (before a comma, semicolon, full stop or the end). The word before
+  "part" may not carry a hyphen ("re-take part"), and the next word may not look like a
+  label: a single letter, a Roman numeral, "one" or an unknown two-letter word (E36, E43).
 
 "the Rules" is allowed; the singular "rule" is not. A figure slot must share its sentence
 with a ref or name slot for the same provision, and every full stop ends a sentence for this

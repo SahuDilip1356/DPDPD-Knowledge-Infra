@@ -839,11 +839,12 @@ class TestClaimsRound3(Base):
            "See parts a.", "Read parts a to the end.", "See part a.", "See part a, then the rest.",
            "It is in part a.")
     GOOD = ("It is part of the duty.", "It is part-time work.",
-            "It is, in part, a matter of design.", "Apart from that, nothing.",
+            "Apart from that, nothing.",
             "Its counterpart is the same.", "Take part, as needed.",
             "It is part and parcel of the duty.", "Some parts of it follow.")
     # Passed in round 3; E36 fails them closed.
-    NOW_BAD = ("It is in part a matter of design.", "Both parts mix.", "We did our part. A notice follows.")
+    NOW_BAD = ("It is in part a matter of design.", "Both parts mix.", "We did our part. A notice follows.",
+               "It is, in part, a matter of design.")   # E43: "a" after "in part," reads as a label
 
     def test_part_label_forms_fail_in_claims_and_answers(self):             # E29, F10
         for t in self.BAD:
@@ -879,12 +880,20 @@ class TestFailClosedPart(Base):
            "See part a of the duty.", "See partb.", "See PartB.", "It applies in part b.",
            "Its counter-part is the same.", "It applies in part because of consent.",
            "The particles of it matter.", "Took parts in it.", "It is subparts all the way.",
-           "We did our part.", "The parts start in stages.", "It has no part with that number.")
+           "We did our part.", "The parts start in stages.", "It has no part with that number.",
+           # E43, F14: the phrase exemptions checked only the word before "part"
+           "They take part b.", "Firms take part B duties.", "She took part ii.", "Taking part a is required.",
+           "They take part a, b and c.", "It is re-take part b.", "It applies in part, b.", "They take part in b.",
+           "It applies in part, bb.", "Firms take part. B duties follow.", "It is a built-in part.",
+           "It applies in part, mix.", "They take part in ii.", "They took part, a too.",
+           "Firms take part the duties.", "They take part with consent.")   # E43: only " in", a mark or the end may follow
     GOOD = ("It applies in part, because of consent.", "It applies in part; the rest waits.",
             "It applies only in part.", "It is part-time work.", "Its counterpart is the same.",
             "It is partly done.", "Apart from that, nothing.", "The department decides.",
             "Part of it applies.", "Parts of it apply.", "Both parties agree.", "In particular, it applies.",
-            "They take part in it.", "She took part.", "It is part and parcel of the duty.")
+            "They take part in it.", "She took part.", "It is part and parcel of the duty.",
+            "They take part.", "Take part, as needed.", "It applies in part, because of consent.",
+            "They take part in the process.")
 
     def test_part_words_fail_in_claims_and_answers(self):                   # E36
         for t in self.BAD + TestClaimsRound3.BAD:
@@ -901,6 +910,13 @@ class TestFailClosedPart(Base):
         self.assertEqual(list(c._part_words_in("It applies in part.")), [])
         self.assertEqual(list(c._part_words_in("It applies in part  ")), ["part"])   # a slot follows
         self.assertEqual(list(c._part_words_in("It applies in part a")), ["part"])
+
+    def test_label_tokens_after_a_phrase(self):                            # E43
+        for w in ("b", "B", "ii", "iv", "mix", "one", "bb", "zz"):
+            self.assertTrue(c._looks_like_label(w), w)
+        for w in ("it", "as", "the", "because", "rest", "process"):
+            self.assertFalse(c._looks_like_label(w), w)
+        self.assertEqual(list(c._part_words_in("It applies in part")), [])   # the end of the text
 
     def test_old_label_reader_is_gone(self):                                # E37
         for name in ("PART_REF", "PART_TOKEN", "PART_JOIN", "PART_SEP", "PART_PAREN", "PART_SHORT_WORDS",

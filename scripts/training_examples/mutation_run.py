@@ -107,6 +107,10 @@ MUTANTS = {
         mm.group(0).lower() == "part" and prose[:mm.start()].lower().endswith("in ")))(m._part_word_ok)),
     "E36 part before any word": lambda m: setattr(m, "_part_word_ok", (lambda f: lambda prose, mm: f(prose, mm) or
         mm.group(0).lower() in ("part", "parts"))(m._part_word_ok)),
+    "E43 what follows take part": lambda m: setattr(m, "_TAKE_PART_FOLLOW", re.compile(r"")),
+    "E43 hyphen before take or in": lambda m: setattr(m, "PHRASE_START", r"(?<![A-Za-z])"),
+    "E43 label check on the next word": lambda m: setattr(m, "_next_word_ok", lambda after: True),
+    "E43 label check after take part in": lambda m: setattr(m, "_take_part_in_ok", lambda after: True),
     "E38 E10 split skips e.g.": lambda m: setattr(m, "SPLIT_END", m.SENTENCE_END),
     "E40 empty input": lambda m: setattr(m, "read_rows", lambda path: [__import__("json").loads(x) for x in open(path) if x.strip()]),
     "E10 e.g. is not a sentence end": lambda m: setattr(m, "SENTENCE_END", re.compile(r"[.?!](?=\s|$)")),

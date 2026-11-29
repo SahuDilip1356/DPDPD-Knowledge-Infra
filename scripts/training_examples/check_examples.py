@@ -744,9 +744,38 @@ def _part_word_ok(prose, m):                                                # E3
         return False
     if re.match(r" and parcel(?![A-Za-z])", after, re.I):
         return True
-    if re.search(r"(?<![A-Za-z])(?:take|takes|took|taking) $", before, re.I):
-        return True
-    return bool(re.search(r"(?<![A-Za-z])in $", before, re.I) and re.match(r"[,;.]|$", after))
+    # E43: the word before "part" stands alone (no hyphen glued on), what follows is checked,
+    # and the next word may not look like a label.
+    if re.search(PHRASE_START + r"(?:take|takes|took|taking) $", before, re.I):
+        if re.match(r" in(?![A-Za-z])", after, re.I):
+            return _take_part_in_ok(after)
+        return bool(_TAKE_PART_FOLLOW.match(after)) and _next_word_ok(after)
+    if re.search(PHRASE_START + r"in $", before, re.I):
+        return bool(re.match(r"[,;.]|$", after)) and _next_word_ok(after)
+    return False
+
+
+PHRASE_START = r"(?<![A-Za-z-])"                     # E43: "re-take part" does not qualify
+_TAKE_PART_FOLLOW = re.compile(r"[,;.]|$")           # E43: after "take part": a mark or the end
+LABEL_SHORT_WORDS = set("am an as at be by do go he if in is it me my no of oh ok on or so to up us we".split())
+
+
+def _looks_like_label(word):                                                # E43
+    """A single letter, a Roman numeral, "one", or a two-letter word that is not short English."""
+    low = word.lower()
+    return (len(low) == 1 or low == "one" or bool(ROMAN_LOWER.fullmatch(low))
+            or (len(low) == 2 and low not in LABEL_SHORT_WORDS))
+
+
+def _next_word_ok(after):                                                   # E43
+    """True unless the first word after an exempt phrase (past its mark) looks like a label."""
+    m = re.match(r"[^A-Za-z]*([A-Za-z]+)", after)
+    return not (m and _looks_like_label(m.group(1)))
+
+
+def _take_part_in_ok(after):                                                # E43
+    """ "take part in": the word after "in" may not look like a label ("take part in b")."""
+    return _next_word_ok(after[len(" in"):])
 
 
 def _part_words_in(prose):                                                  # E36

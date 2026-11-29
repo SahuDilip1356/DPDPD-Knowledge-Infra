@@ -446,7 +446,7 @@ original. The batch 01 v2 file stays byte-identical, and a second converter run 
 batch 01 byte-identical. Q-00037 was written as a template, so its template and answer were
 edited directly. Batches 01 to 04 report 0 failing.
 
-## Fail closed on part, amendment for F14 (pending Dilip's approval)
+## Fail closed on part, amendment for F14 (approved by Dilip on 2026-11-29)
 
 Asked for by Dilip on 2026-11-29 ("Yes, send F14") after the round 4 review at cc7ac33
 returned Fix first. The two phrase exemptions in E36 check the word before "part" but not
@@ -487,3 +487,12 @@ what follows it, so a label can follow the phrase. These pass at cc7ac33 and fai
   before anything changes.
 
 E1 to E42 stay as they are and must stay green.
+
+**Build result (2026-11-29).** Every row of the table fails, as do the three extra cases
+and "Firms take part the duties." The listed passes still pass. One sentence that passed
+before now fails under the rule as written: "It is, in part, a matter of design.", because
+"a" after the comma is a single letter. It moved to the round 3 "now fails" list. 136 tests
+pass, and the mutation run kills 81 of 81, four of them new for E43. The first run left the
+"what follows take part" mutant alive, because the label check also caught every case. The
+added case "Firms take part the duties." kills it. E45: no row in batches 01 to 04 uses "take
+part" or "in part", and all four report 0 failing.
