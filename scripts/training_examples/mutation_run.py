@@ -14,6 +14,8 @@ import unittest
 sys.path.insert(0, os.path.dirname(__file__))
 import check_examples as c  # noqa: E402
 import test_check_examples  # noqa: E402
+import convert_to_template as conv  # noqa: E402
+import test_convert_to_template  # noqa: E402
 
 NEVER = re.compile(r"(?!x)x")
 
@@ -54,7 +56,6 @@ MUTANTS = {
     "E5 unit and reference words": _prose_check(2),
     "E5 word list": lambda m: setattr(m, "UNIT_WORDS", {}),
     "E5 per cent": lambda m: setattr(m, "PER_CENT", NEVER),
-    "E5 Part X": lambda m: setattr(m, "PART_REF", NEVER),
     "E6 fuzzy": _prose_check(3),
     "E6 exempt list": lambda m: setattr(m, "FUZZY_EXEMPT", set()),
     "E6 length floor": lambda m: setattr(m, "FUZZY_MIN", 99),
@@ -92,6 +93,42 @@ MUTANTS = {
     "E7 high ordinals": lambda m: setattr(m, "HIGH_ORDINAL", NEVER),
     "E7 number+unit joined": lambda m: setattr(m, "_NUMBER_UNIT", NEVER),
     "E9 part structure": lambda m: setattr(m, "_marker_kind", lambda mk, parent: "num" if mk.isdigit() else "letter"),
+    # Slots in claims, review round 2
+    "E30 claim part holds its quote": lambda m: setattr(m, "_claim_part_holds_quote", lambda slots, law, cite, quote: []),
+    "E10 capital only at sentence start": lambda m: setattr(m, "_starts_sentence", lambda pieces, slot: True),
+    "E29 invented names in claims": lambda m: setattr(m, "_claim_prose_errs", (lambda f: lambda t, pieces, law: [
+        e for e in f(t, pieces, law) if "not in the law text" not in e])(m._claim_prose_errs)),
+    # Slots in claims, review round 3
+    # Fail closed on part (E41)
+    "E36 part words": lambda m: setattr(m, "PART_WORD", NEVER),
+    "E36 subpart and x-part heads": lambda m: setattr(m, "PART_WORD", re.compile(r"(?i)(?<![A-Za-z])part[A-Za-z]*")),
+    "E36 run-together labels": lambda m: setattr(m, "PART_WORD", re.compile(r"(?i)(?<![A-Za-z])(?:[A-Za-z]+-)?(?:sub-?)?parts?(?![A-Za-z])")),
+    "E36 in part before any word": lambda m: setattr(m, "_part_word_ok", (lambda f: lambda prose, mm: f(prose, mm) or (
+        mm.group(0).lower() == "part" and prose[:mm.start()].lower().endswith("in ")))(m._part_word_ok)),
+    "E36 part before any word": lambda m: setattr(m, "_part_word_ok", (lambda f: lambda prose, mm: f(prose, mm) or
+        mm.group(0).lower() in ("part", "parts"))(m._part_word_ok)),
+    "E43 what follows take part": lambda m: setattr(m, "_TAKE_PART_FOLLOW", re.compile(r"")),
+    "E43 hyphen before take or in": lambda m: setattr(m, "PHRASE_START", r"(?<![A-Za-z])"),
+    "E43 label check on the next word": lambda m: setattr(m, "_next_word_ok", lambda after: True),
+    "E43 label check after take part in": lambda m: setattr(m, "_take_part_in_ok", lambda after: True),
+    "E38 E10 split skips e.g.": lambda m: setattr(m, "SPLIT_END", m.SENTENCE_END),
+    "E40 empty input": lambda m: setattr(m, "read_rows", lambda path: [__import__("json").loads(x) for x in open(path) if x.strip()]),
+    "E10 e.g. is not a sentence end": lambda m: setattr(m, "SENTENCE_END", re.compile(r"[.?!](?=\s|$)")),
+    "E10 opening quote after a full stop": lambda m: setattr(m, "_starts_sentence", lambda pieces, slot: (lambda b: not b or bool([x for x in m.SENTENCE_END.finditer(b)]) and [x for x in m.SENTENCE_END.finditer(b)][-1].end() == len(b))("".join(p if isinstance(p, str) else "x" for p in pieces[:[i for i, p in enumerate(pieces) if p is slot][0]]).rstrip())),
+    # Slots in claims (E34); E19 and E25 are retired by E33
+    "E28 claim rendering": lambda m: setattr(m, "_claim_rendering_errs", lambda text, rendered: []),
+    "E29 claim prose checks": lambda m: setattr(m, "_claim_prose_errs", lambda t, pieces, law: []),
+    "E29 claim whole-render": lambda m: setattr(m, "_claim_span_errs", lambda text, spans: []),
+    "E30 claim slots own provision": lambda m: setattr(m, "_claim_own_provision", lambda slots, cite: []),
+    # Fail-closed round 3 (E26)
+    "E23 whitespace separates slots": lambda m: setattr(m, "_slots_separated", lambda gap: True),
+    "E24 one slot per figure word": lambda m: setattr(m, "_in_one_span", lambda owners: True),
+    "E10 ASCII digits in values": lambda m: setattr(m, "PERIOD_VALUE", re.compile(m.PERIOD_VALUE.pattern)),
+    "E2 ASCII slot targets": lambda m: setattr(m, "TARGET", re.compile(m.TARGET.pattern)),
+    # Whole-render check (E21)
+    "E16/E17 whole-render boundary check": lambda m: setattr(m, "check_rendered_spans", lambda text, spans: []),
+    "E20 checked fields only": lambda m: setattr(m, "check_fields", lambda e: []),
+    "E18 May before a number word": lambda m: setattr(m, "_number_after_may", lambda w: w in {"first", "second", "third"}),
     # Round 3 review
     "E5 bracket after a slot": lambda m: setattr(m, "check_slot_suffix", lambda t: []),
     # Round 2 review
@@ -102,8 +139,24 @@ MUTANTS = {
 }
 
 
-def suite_passes():
-    suite = unittest.defaultTestLoader.loadTestsFromModule(test_check_examples)
+def _positional_restore(e, v2row):
+    """The round 2 code: originals put back by position (F12)."""
+    for cl, x in zip(e.get("claims") or [], (v2row or {}).get("claims_v2") or []):
+        cl["text"] = x["text"] if isinstance(x, dict) else x
+    return []
+
+
+CONVERTER_MUTANTS = {
+    "F12 restore by cite and quote": lambda m: setattr(m, "restore_originals", _positional_restore),
+    "F12 leftover originals reported": lambda m: setattr(m, "restore_originals", (lambda f: lambda e, v: [
+        p for p in f(e, v) if "match no claim" not in p])(m.restore_originals)),
+    "E39 no write on UNRESOLVED": lambda m: setattr(m, "blocks_write", lambda n: False),
+    "E40 converter empty batch": lambda m: setattr(m, "_rows", lambda path: [__import__("json").loads(x) for x in open(path) if x.strip()]),
+}
+
+
+def suite_passes(module=None):
+    suite = unittest.defaultTestLoader.loadTestsFromModule(module or test_check_examples)
     result = unittest.TextTestRunner(stream=io.StringIO(), verbosity=0).run(suite)
     return result.wasSuccessful(), result.testsRun
 
@@ -124,7 +177,17 @@ def main():
         if passed:
             survivors.append(name)
     importlib.reload(c)
-    print(f"{len(MUTANTS) - len(survivors)} of {len(MUTANTS)} mutants killed ({n} tests).")
+    for name, mutate in CONVERTER_MUTANTS.items():
+        importlib.reload(conv)
+        mutate(conv)
+        test_convert_to_template.conv = conv
+        passed, _ = suite_passes(test_convert_to_template)
+        print(f"{'SURVIVED' if passed else 'killed  '}  {name}")
+        if passed:
+            survivors.append(name)
+    importlib.reload(conv)
+    total = len(MUTANTS) + len(CONVERTER_MUTANTS)
+    print(f"{total - len(survivors)} of {total} mutants killed ({n} tests).")
     sys.exit(1 if survivors else 0)
 
 

@@ -39,14 +39,33 @@ The prose between the slots may not contain:
   swapped letter away from one ("hourss", "yeras", "secton");
 - a number word other than "one", in English or Hinglish, or a Roman numeral;
 - a month name in any case or short form, or an ordinal past "third";
-- a part marker such as "(q)", or "cl", "sec", "sch", "Part-A".
+- a part marker such as "(q)", or "cl", "sec", "sch", "Part-A";
+- any word that starts with "part" or "subpart", or ends in "-part" ("part b", "partb",
+  "part B's", "counter-part"), except party, parties, partly, partial(ly), particular(ly),
+  participant, participate, participation, partner, partnership, part-time, and "part of",
+  "parts of", "part and parcel", "take part" (before " in", a comma, semicolon, full stop or
+  the end) and "in part" (before a comma, semicolon, full stop or the end). The word before
+  "part" may not carry a hyphen ("re-take part"), and the next word may not look like a
+  label: a single letter, a Roman numeral, "one" or an unknown two-letter word (E36, E43).
 
 "the Rules" is allowed; the singular "rule" is not. A figure slot must share its sentence
-with a ref or name slot for the same provision; an amount must come from a quote that names
+with a ref or name slot for the same provision, and every full stop ends a sentence for this
+rule, "e.g." and "etc." included (E38); an amount must come from a quote that names
 rupees, a count from one that does not. A date slot's provision must be cited by a claim or
 brought into force by a quoted part of Rule 1. A cited provision that is not in force
 on the check date needs a `date` slot for it, or for the part a claim relies on
 (`applies_from`). The check date is `--as-of` or today; an example cannot set its own.
+
+The checks then run again on the rendered answer: every digit, number word, unit word,
+month, reference and notification must lie inside a slot's span, and no letter, digit,
+hyphen or other slot may touch a slot ("Rule 7A", "l72 hours" and "72 hours72 hours"
+fail). Only whitespace separates two slots, and each figure-bearing word must lie inside
+one slot. Slot values and targets take ASCII digits only.
+
+Claim text is a template too (`text_template`, rendered into `text`), checked by the same
+prose and whole-render code as the answer. A claim's slots may name only that claim's own
+provision, and its own quote must back each figure; a claim may not cite a notification. A row may carry only fields the checker
+reads, so the old free-text `answer_v2` lives in its own file.
 
 The claim checks are unchanged. A quote is one unbroken run of at least 6 words, in the
 same case, from the cited provision, starting and ending on whole words, and never cutting
@@ -60,14 +79,23 @@ exists, so CI, which has no law-import folder, skips them; run them locally.
 
 ## Converting free-text answers
 
-`convert_to_template.py` turns a v2 batch into templates. It keeps the old text as
-`answer_v2` and writes a report of every answer whose rendering differs, or whose date or
-figure it had to attribute to a provision named in another sentence ("check attribution"). Rewordings for
-prose the new checks ban go in a JSON file of `{id: [[old, new], ...]}`.
+`convert_to_template.py` turns a v2 batch into templates and writes three files into
+gitignored `staging/training-examples/` through `scripts/safe_output.py`:
+`<name>.jsonl` (the training rows), `<name>_v2_answers.jsonl` (the reviewed v2 answers by
+id, with each claim's original text keyed by its cite and quote; never read for training) and `<name>_c_changes.md` (every answer whose rendering
+differs from v2, whose claim text was changed, or whose date or figure was attributed
+across sentences: "check attribution"). Rewordings go in a JSON file: `{id: [[old, new]]}`
+changes the answer and `{"<id>#claimN": [[old, new]]}` changes claim N's text.
+
+If a claim's saved original cannot be restored (UNRESOLVED), the converter writes no file
+and exits 1, so the saved originals survive for the next run (E39). The checker and the
+converter both stop with exit 1 on an input file that is empty, holds no rows or is an
+iCloud placeholder, and on a law file with no provisions (E40): Python reads a placeholder
+as an empty file without an error.
 
 ```bash
 python3 scripts/training_examples/convert_to_template.py --law "$L" --as-of 2026-11-27 \
-  --rewrites staging/training-examples/c_rewrites.json --report changes.md in.jsonl out.jsonl
+  --rewrites staging/training-examples/c_rewrites.json --name batch01 staging/training-examples/batch01.jsonl
 ```
 
 ## What it cannot catch (left to the legal read and Dilip)
