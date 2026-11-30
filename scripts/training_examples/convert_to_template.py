@@ -342,9 +342,17 @@ def _rows(path):
     return c.read_rows(path)
 
 
-def blocks_write(restore_problems):
-    """E39: any failed restore stops every write, so the saved originals survive."""
-    return restore_problems > 0
+def blocks_write(restore_problems, row_problems, missing_originals):
+    """E39, E50: write nothing unless every original was restored, every row passes the checker
+    and is not UNRESOLVED, and every row that already has a template has its saved v2 original.
+    So a failing run never overwrites the batch, the v2 file or the changes report."""
+    return restore_problems > 0 or row_problems > 0 or missing_originals > 0
+
+
+def _has_saved_original(e, v2row):                                         # E50, P1
+    """A row that already has a template must carry its reviewed v2 answer, in the row or in
+    the v2 file; otherwise the rendered text would be taken as the reviewed original."""
+    return not e.get("answer_template") or bool(e.get("answer_v2") or v2row.get("answer_v2"))
 
 
 def main():
@@ -366,9 +374,13 @@ def main():
     if a.rewrites:
         with open(a.rewrites) as f:
             rewrites = json.load(f)
-    rows, report, problems, restore_problems = [], [], 0, 0
+    rows, report, problems, restore_problems, missing_originals = [], [], 0, 0, 0
     for e in src_rows:
         v2row = v2_by_id.get(e["id"]) or {}
+        if not _has_saved_original(e, v2row):                               # E50, P1
+            print(f"UNRESOLVED {e['id']} has a template but no saved v2 original "
+                  "(is <name>_v2_answers.jsonl missing?)")
+            missing_originals += 1
         original = e.get("answer_v2") or v2row.get("answer_v2") or e["answer"]
         e["answer"] = original
         for msg in restore_originals(e, v2row):
@@ -406,10 +418,12 @@ def main():
         e["answer_v2"] = original
         e["claims_v2"] = claims_v2
         rows.append(e)
-    if blocks_write(restore_problems):                                      # E39
-        # A failed restore must not overwrite the only saved originals: write nothing, so
-        # the next run reports the same UNRESOLVED.
-        print(f"{len(rows)} examples, {restore_problems} restore problem(s): no file written")
+    row_problems = problems - restore_problems
+    if blocks_write(restore_problems, row_problems, missing_originals):     # E39, E50
+        # Fail closed: a failing run writes nothing, so the batch, the saved originals and
+        # the report stay as they were and the next run reports the same problems.
+        print(f"{len(rows)} examples: {restore_problems} restore problem(s), {row_problems} failing "
+              f"or unresolved row(s), {missing_originals} missing original(s); no file written")
         sys.exit(1)
     train, v2 = split_v2(rows)
     dump = lambda rs: "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rs)  # noqa: E731

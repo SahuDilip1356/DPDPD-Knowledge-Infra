@@ -128,7 +128,7 @@ PART_WORD = re.compile(r"(?i)(?<![A-Za-z])(?:[A-Za-z]+-)?(?:sub-?)?part[A-Za-z]*
 PART_WORDS_OK = set(
     "party parties partly partial partially particular particularly participant participants "
     "participate participates participated participating participation partner partners "
-    "partnership partnerships part-time".split())
+    "partnership partnerships part-time particulars".split())             # E49: + particulars
 # A part marker such as (q), (zz) or (xiv) in prose names a clause outside any slot.
 PART_MARKER = re.compile(r"(?<![A-Za-z])\(\s*(?:[a-z]{1,2}|[ivxlcdm]{1,6}|[IVXLCDM]{1,6})\s*\)"
                          r"|(?<=[A-Za-z])\((?!s\)|es\))\s*\w{1,6}\s*\)")
@@ -728,12 +728,15 @@ def check_characters(prose):                                                # E4
     return []
 
 
-def _part_word_ok(prose, m):                                                # E36
-    """True if the "part" word at m is fixed English: an exempt word, or "part"/"parts" in
-    "part of", "parts of", "part and parcel", "take part" (takes, took, taking) or "in part"
-    with a comma, semicolon, full stop or the end of the text straight after."""
+def _part_word_ok(prose, m):                                                # E36, E43, E46, E47, E49
+    """True if the "part" word at m is fixed English:
+    - a word on PART_WORDS_OK, or a hyphen prefix before one ("third-party", E49);
+    - "part of", "parts of", "part and parcel";
+    - "take part" (takes, took, taking) before " in" (E46), a comma, semicolon, full stop or
+      the end; "in part" before a comma, semicolon, full stop or the end. The word before
+      "part" carries no hyphen, and the next word may not read as a label (E43, E47)."""
     word = m.group(0).lower()
-    if word in PART_WORDS_OK:
+    if word in PART_WORDS_OK or _prefixed_ok(word):
         return True
     if word not in ("part", "parts"):
         return False
@@ -767,15 +770,56 @@ def _looks_like_label(word):                                                # E4
             or (len(low) == 2 and low not in LABEL_SHORT_WORDS))
 
 
-def _next_word_ok(after):                                                   # E43
-    """True unless the first word after an exempt phrase (past its mark) looks like a label."""
-    m = re.match(r"[^A-Za-z]*([A-Za-z]+)", after)
-    return not (m and _looks_like_label(m.group(1)))
+JOINERS = {"to", "through", "and", "or"}            # E46, E47: "a to c", "I and ii" stay labels
+TAKE_IN_ARTICLES = {"a", "A", "I", "one", "One"}     # E46: pass after "take part in" before a word
+CAPITAL_AFTER_MARK = {".": {"A", "I"}, ",": {"I"}, ";": {"I"}}   # E47
 
 
-def _take_part_in_ok(after):                                                # E43
-    """ "take part in": the word after "in" may not look like a label ("take part in b")."""
-    return _next_word_ok(after[len(" in"):])
+def _prefixed_ok(word):                                                     # E49
+    """A hyphen prefix before a listed word: "third-party", "multi-party". Not "counter-part"."""
+    head, sep, rest = word.partition("-")
+    return bool(sep) and rest in PART_WORDS_OK
+
+
+def _word_then_word(text):
+    """(first word, the word after it if only spaces separate them) at the start of text."""
+    m = re.match(r"([A-Za-z]+)(?:[ ]+([A-Za-z]+))?", text)
+    return (m.group(1), m.group(2)) if m else (None, None)
+
+
+def _next_word_ok(after):                                                   # E43, E47
+    """True unless the first word after an exempt phrase (past its mark) looks like a label.
+    After a full stop a capital "A" or "I", and after a comma or semicolon a capital "I",
+    passes when a word other than to, through, and, or follows (E47)."""
+    m = re.match(r"([,;.]?)([^A-Za-z]*)([A-Za-z].*)?", after, re.S)
+    mark, gap, rest = m.group(1), m.group(2), m.group(3) or ""
+    w, nxt = _word_then_word(rest)
+    if w is None:
+        return True
+    if (mark and gap.strip() == "" and w in CAPITAL_AFTER_MARK.get(mark, ())
+            and nxt and nxt.lower() not in JOINERS):
+        return True
+    return not _looks_like_label(w)
+
+
+def _take_in_label(word):                                                   # E46
+    """After "take part in", only a word that stands as a label alone fails: a single letter
+    or a Roman numeral (the articles are handled by the caller)."""
+    return len(word) == 1 or bool(ROMAN_LOWER.fullmatch(word.lower()))
+
+
+def _take_part_in_ok(after):                                                # E46
+    """ "take part in X": a bracketed X fails; "a", "A", "I" and "one" pass before another word
+    that is not a joiner; any other single letter or Roman numeral fails; the rest pass."""
+    rest = after[len(" in"):]
+    if re.match(r"\s*\(", rest):
+        return False
+    w, nxt = _word_then_word(rest.lstrip())
+    if w is None:
+        return True
+    if w in TAKE_IN_ARTICLES:
+        return bool(nxt) and nxt.lower() not in JOINERS
+    return not _take_in_label(w)
 
 
 def _part_words_in(prose):                                                  # E36

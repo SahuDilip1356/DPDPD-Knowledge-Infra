@@ -497,7 +497,7 @@ pass, and the mutation run kills 81 of 81, four of them new for E43. The first r
 added case "Firms take part the duties." kills it. E45: no row in batches 01 to 04 uses "take
 part" or "in part", and all four report 0 failing.
 
-## Strict side of part, and a fail-closed converter (pending Dilip's approval)
+## Strict side of part, and a fail-closed converter (approved by Dilip on 2026-11-30)
 
 Asked for by Dilip on 2026-11-30 ("Yes, send them") after the review of 013ab14, merged as
 cb1a2d2. Three findings, all from the review records:
@@ -558,3 +558,13 @@ cb1a2d2. Three findings, all from the review records:
 
 E1 to E45 stay as they are and must stay green, except where E46, E47 and E49 now let the
 cases above pass.
+
+**Build result (2026-11-30).** Every F17 and F15 example now passes. Every F14 repro, every
+case listed to keep failing and the F18 additions still fail. The E48 strict fails stay,
+each pinned by a test. 140 tests pass, and the mutation run kills 88 of 88: five new for
+E46, E47 and E49, two for E50, and the E39 mutant changed to the new signature. The first
+run left the E39 mutant alive, because its test row also failed the checker. That test now
+stubs the checker, so only the restore can block the write. E50 on real data: run on a copy
+of batch01 with no v2 file beside it, the converter reports 50 missing originals, exits 1
+and writes nothing, and the real batch01 files stay byte-identical. Normal reruns on
+batches 01 and 02 leave all six files byte-identical. Batches 01 to 04 report 0 failing.
