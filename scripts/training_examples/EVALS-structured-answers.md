@@ -496,3 +496,75 @@ pass, and the mutation run kills 81 of 81, four of them new for E43. The first r
 "what follows take part" mutant alive, because the label check also caught every case. The
 added case "Firms take part the duties." kills it. E45: no row in batches 01 to 04 uses "take
 part" or "in part", and all four report 0 failing.
+
+## Strict side of part, and a fail-closed converter (approved by Dilip on 2026-11-30)
+
+Asked for by Dilip on 2026-11-30 ("Yes, send them") after the review of 013ab14, merged as
+cb1a2d2. Three findings, all from the review records:
+
+- **F17.** E43's label check fails ordinary English after the two phrases. Today these fail:
+  "They take part in a hearing.", "They take part in one audit.", "They take part in AI
+  work.", "It applies in part, I think." and "They take part. A notice follows."
+- **F15.** E36 fails real words. "third-party", "counter-party" and "multi-party" fail
+  through the hyphen prefix, and "particulars" fails, though the Rules use it five times.
+- **P1 and A2.** The converter writes rows it should not. If `<name>_v2_answers.jsonl` is
+  missing, it takes the rendered text as the reviewed original. Run on batch01 with the v2
+  file moved aside, it exits 1 but still writes all three files, and answer_v2 changes on
+  10 of 50 rows (P1). It also writes rows that fail the checker or raise UNRESOLVED, and
+  with the README's in-place usage that overwrites the batch (A2).
+
+**Pass/fail checks**
+- E46. The next word after "take part in" fails only if it reads as a label on its own. A
+  label here is a bracketed token such as "(b)", a single letter other than "a", "A" or
+  "I", or a Roman numeral other than "i" and "I". "a", "A", "I" and "one" pass only when
+  another word follows that is not "to", "through", "and" or "or". Two-letter words such as
+  "AI" pass here. So "They take part in a hearing.", "They take part in one audit." and
+  "They take part in AI work." pass. "They take part in b.", "They take part in (b).",
+  "They take part in ii." and "They take part in a to c." fail.
+- E47. After "in part" or "take part" and a mark, E43's label check stays, with two
+  exceptions for a new sentence or a first person:
+  - after a full stop, a capital "A" or "I" passes when another word follows that is not
+    "to", "through", "and" or "or";
+  - after a comma or semicolon, a capital "I" passes on the same terms.
+
+  So "It applies in part, I think." and "They take part. A notice follows." pass. "It
+  applies in part, b.", "It applies in part; ii.", "It applies in part, (b).", "It applies
+  in part, — b.", "Firms take part. B duties follow." and "They took part, a too." fail.
+  Every F14 repro still fails.
+- E48. These stay as accepted strict fails, for Dilip to keep or reopen: a lower-case "a"
+  after "in part," ("It is, in part, a matter of design."), "in part because" with no
+  comma, "particles", and "in part, mix". None appears in batches 01 to 04.
+- E49. A word made of a hyphen prefix and a word on E36's list passes: "third-party",
+  "counter-party", "multi-party", "third-parties". "particulars" joins the list. A prefix
+  before "part" itself still fails: "counter-part", "mid-part b", "counter–part b" and "It
+  is re-take part.".
+- E50. The converter writes nothing, and exits 1, unless every row passes the checker,
+  none is UNRESOLVED, and every row that already has an `answer_template` has its saved v2
+  original (an `answer_v2` in the row or in `<name>_v2_answers.jsonl`). The batch file, the
+  v2 file and the changes report stay byte-identical. The FAIL and UNRESOLVED lines still
+  print. Each path gets a test: a check failure, an UNRESOLVED template and a missing v2
+  file. Running on batch01 with its v2 file moved aside writes nothing.
+- E51. Mutation run: each of these makes at least one test fail.
+  - reading "a", "A", "I" or "one" after "take part in" as a label (E46);
+  - letting any letter pass after "take part in" (E46);
+  - dropping the capital "A" and "I" exceptions (E47);
+  - letting the capital exceptions pass before "to" (E47);
+  - dropping the hyphen-prefix allowance (E49);
+  - writing despite a failing row (E50, A2);
+  - writing despite a missing v2 original (E50, P1).
+
+  Batches 01 to 04 are run again, and any row that newly fails is listed by id. The stale
+  docstring of `_part_word_ok` is brought up to date (F19).
+
+E1 to E45 stay as they are and must stay green, except where E46, E47 and E49 now let the
+cases above pass.
+
+**Build result (2026-11-30).** Every F17 and F15 example now passes. Every F14 repro, every
+case listed to keep failing and the F18 additions still fail. The E48 strict fails stay,
+each pinned by a test. 140 tests pass, and the mutation run kills 88 of 88: five new for
+E46, E47 and E49, two for E50, and the E39 mutant changed to the new signature. The first
+run left the E39 mutant alive, because its test row also failed the checker. That test now
+stubs the checker, so only the restore can block the write. E50 on real data: run on a copy
+of batch01 with no v2 file beside it, the converter reports 50 missing originals, exits 1
+and writes nothing, and the real batch01 files stay byte-identical. Normal reruns on
+batches 01 and 02 leave all six files byte-identical. Batches 01 to 04 report 0 failing.

@@ -111,6 +111,11 @@ MUTANTS = {
     "E43 hyphen before take or in": lambda m: setattr(m, "PHRASE_START", r"(?<![A-Za-z])"),
     "E43 label check on the next word": lambda m: setattr(m, "_next_word_ok", lambda after: True),
     "E43 label check after take part in": lambda m: setattr(m, "_take_part_in_ok", lambda after: True),
+    "E46 articles after take part in read as labels": lambda m: setattr(m, "TAKE_IN_ARTICLES", set()),
+    "E46 any letter passes after take part in": lambda m: setattr(m, "_take_in_label", lambda w: False),
+    "E47 capital A and I after a mark": lambda m: setattr(m, "CAPITAL_AFTER_MARK", {}),
+    "E46/E47 joiners after a capital or article": lambda m: setattr(m, "JOINERS", set()),
+    "E49 hyphen prefix before a listed word": lambda m: setattr(m, "_prefixed_ok", lambda w: False),
     "E38 E10 split skips e.g.": lambda m: setattr(m, "SPLIT_END", m.SENTENCE_END),
     "E40 empty input": lambda m: setattr(m, "read_rows", lambda path: [__import__("json").loads(x) for x in open(path) if x.strip()]),
     "E10 e.g. is not a sentence end": lambda m: setattr(m, "SENTENCE_END", re.compile(r"[.?!](?=\s|$)")),
@@ -150,7 +155,9 @@ CONVERTER_MUTANTS = {
     "F12 restore by cite and quote": lambda m: setattr(m, "restore_originals", _positional_restore),
     "F12 leftover originals reported": lambda m: setattr(m, "restore_originals", (lambda f: lambda e, v: [
         p for p in f(e, v) if "match no claim" not in p])(m.restore_originals)),
-    "E39 no write on UNRESOLVED": lambda m: setattr(m, "blocks_write", lambda n: False),
+    "E39 no write on UNRESOLVED": lambda m: setattr(m, "blocks_write", lambda r, p, mo: p > 0 or mo > 0),
+    "E50 no write on a failing row (A2)": lambda m: setattr(m, "blocks_write", lambda r, p, mo: r > 0 or mo > 0),
+    "E50 no write without a saved original (P1)": lambda m: setattr(m, "_has_saved_original", lambda e, v: True),
     "E40 converter empty batch": lambda m: setattr(m, "_rows", lambda path: [__import__("json").loads(x) for x in open(path) if x.strip()]),
 }
 

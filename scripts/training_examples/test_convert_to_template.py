@@ -133,8 +133,10 @@ class TestOutputs(unittest.TestCase):
         self.assertNotIn("answer_v2", train[0])
         self.assertEqual(v2, [{"id": "X", "answer_v2": "old", "claims_v2": []}])
 
-    def _run_main(self, src_rows, v2_rows=None):
-        """Run the converter on a temp batch; return (exit code, write_files calls)."""
+    def _run_main(self, src_rows, v2_rows=None, check_errs=None, unresolved=False):
+        """Run the converter on a temp batch; return (exit code, write_files calls).
+        check_errs stubs the checker's answer for every row (None runs the real checker);
+        unresolved makes the answer conversion raise Unresolved."""
         import json
         import tempfile
         from unittest import mock
@@ -150,8 +152,19 @@ class TestOutputs(unittest.TestCase):
             with mock.patch.object(sys, "argv", argv), \
                     mock.patch.object(conv.c, "load_law", return_value=LAW), \
                     mock.patch.object(conv.safe_output, "write_files", side_effect=lambda *a, **k: calls.append(a)):
-                with self.assertRaises(SystemExit) as cm:
-                    conv.main()
+                stubs = []
+                if check_errs is not None:
+                    stubs.append(mock.patch.object(conv.c, "check", return_value=check_errs))
+                if unresolved:
+                    stubs.append(mock.patch.object(conv, "convert", side_effect=conv.Unresolved("no slot fits")))
+                for st in stubs:
+                    st.start()
+                try:
+                    with self.assertRaises(SystemExit) as cm:
+                        conv.main()
+                finally:
+                    for st in stubs:
+                        st.stop()
         return cm.exception.code, calls
 
     def test_unresolved_restore_writes_nothing(self):                       # E39
@@ -161,15 +174,35 @@ class TestOutputs(unittest.TestCase):
         saved = {"id": "X", "answer_v2": "Apply under the Rules.", "claims_v2": conv.claims_v2_of(row)}
         row["claims"][0]["quote"] = Q4[:-6]
         for _ in range(2):                    # the second run must report the same problem
-            code, calls = self._run_main([row], [saved])
+            code, calls = self._run_main([row], [saved], check_errs=[])   # only the restore can block
             self.assertEqual(code, 1)
             self.assertEqual(calls, [])
 
-    def test_a_clean_restore_still_writes(self):                            # E39, the other side
-        row = {"id": "X", "answer": "Apply under the Rules.",
-               "claims": [{"text": "Apply.", "cite": "rules-r4", "quote": Q4}]}
-        code, calls = self._run_main([row])
-        self.assertEqual(len(calls), 1)
+    def _row(self):
+        return {"id": "X", "answer": "Apply under the Rules.",
+                "claims": [{"text": "Apply.", "cite": "rules-r4", "quote": Q4}]}
+
+    def test_a_clean_run_still_writes(self):                                # E39, E50, the other side
+        code, calls = self._run_main([self._row()], check_errs=[])
+        self.assertEqual((code, len(calls)), (0, 1))
+
+    def test_a_failing_row_writes_nothing(self):                            # E50, A2
+        code, calls = self._run_main([self._row()], check_errs=["prose has 'part'"])
+        self.assertEqual((code, calls), (1, []))
+
+    def test_an_unresolved_template_writes_nothing(self):                   # E50, A2
+        code, calls = self._run_main([self._row()], check_errs=[], unresolved=True)
+        self.assertEqual((code, calls), (1, []))
+
+    def test_a_template_without_its_v2_original_writes_nothing(self):       # E50, P1
+        """The review's repro: the v2 file moved aside, so a row that already has a template
+        would take its rendered text as the reviewed original."""
+        row = dict(self._row(), answer_template="Apply under the Rules.")
+        code, calls = self._run_main([row], check_errs=[])
+        self.assertEqual((code, calls), (1, []))
+        saved = {"id": "X", "answer_v2": "Apply under the Rules.", "claims_v2": conv.claims_v2_of(row)}
+        code, calls = self._run_main([row], [saved], check_errs=[])
+        self.assertEqual((code, len(calls)), (0, 1))
 
     def test_empty_batch_fails_and_writes_nothing(self):                     # E40
         code, calls = self._run_main([])

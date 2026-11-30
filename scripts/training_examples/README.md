@@ -42,11 +42,15 @@ The prose between the slots may not contain:
 - a part marker such as "(q)", or "cl", "sec", "sch", "Part-A";
 - any word that starts with "part" or "subpart", or ends in "-part" ("part b", "partb",
   "part B's", "counter-part"), except party, parties, partly, partial(ly), particular(ly),
-  participant, participate, participation, partner, partnership, part-time, and "part of",
+  participant, participate, participation, partner, partnership, part-time, particulars, a
+  hyphen prefix before one of these ("third-party", E49), and "part of",
   "parts of", "part and parcel", "take part" (before " in", a comma, semicolon, full stop or
   the end) and "in part" (before a comma, semicolon, full stop or the end). The word before
   "part" may not carry a hyphen ("re-take part"), and the next word may not look like a
   label: a single letter, a Roman numeral, "one" or an unknown two-letter word (E36, E43).
+  After "take part in" only a bracketed token, a single letter or a Roman numeral fails, and
+  "a", "A", "I" and "one" pass before another word (E46). After a full stop a capital "A" or
+  "I", and after a comma or semicolon a capital "I", may start the next words (E47).
 
 "the Rules" is allowed; the singular "rule" is not. A figure slot must share its sentence
 with a ref or name slot for the same provision, and every full stop ends a sentence for this
@@ -87,8 +91,10 @@ differs from v2, whose claim text was changed, or whose date or figure was attri
 across sentences: "check attribution"). Rewordings go in a JSON file: `{id: [[old, new]]}`
 changes the answer and `{"<id>#claimN": [[old, new]]}` changes claim N's text.
 
-If a claim's saved original cannot be restored (UNRESOLVED), the converter writes no file
-and exits 1, so the saved originals survive for the next run (E39). The checker and the
+The converter writes nothing and exits 1 unless every claim original is restored, every
+row passes the checker and is not UNRESOLVED, and every row that already has a template has
+its saved v2 original (E39, E50). So a failing run, or a run with the v2 file missing, never
+overwrites the batch, the saved originals or the report. The checker and the
 converter both stop with exit 1 on an input file that is empty, holds no rows or is an
 iCloud placeholder, and on a law file with no provisions (E40): Python reads a placeholder
 as an empty file without an error.

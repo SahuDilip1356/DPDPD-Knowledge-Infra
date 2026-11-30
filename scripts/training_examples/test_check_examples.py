@@ -886,14 +886,24 @@ class TestFailClosedPart(Base):
            "They take part a, b and c.", "It is re-take part b.", "It applies in part, b.", "They take part in b.",
            "It applies in part, bb.", "Firms take part. B duties follow.", "It is a built-in part.",
            "It applies in part, mix.", "They take part in ii.", "They took part, a too.",
-           "Firms take part the duties.", "They take part with consent.")   # E43: only " in", a mark or the end may follow
+           "Firms take part the duties.", "They take part with consent.",
+           # E46, E47, E49, F18: still labels after the strict side was eased
+           "They take part in (b).", "They take part in a to c.", "They take part in one.",
+           "They take part in a.", "It applies in part; ii.", "It applies in part, (b).",
+           "It applies in part, — b.", "It is re-take part.", "It applies in part. A to c applies.",
+           "It applies in part, I.", "See mid-part b.", "See counter–part b.")   # E43: only " in", a mark or the end may follow
     GOOD = ("It applies in part, because of consent.", "It applies in part; the rest waits.",
             "It applies only in part.", "It is part-time work.", "Its counterpart is the same.",
             "It is partly done.", "Apart from that, nothing.", "The department decides.",
             "Part of it applies.", "Parts of it apply.", "Both parties agree.", "In particular, it applies.",
             "They take part in it.", "She took part.", "It is part and parcel of the duty.",
             "They take part.", "Take part, as needed.", "It applies in part, because of consent.",
-            "They take part in the process.")
+            "They take part in the process.",
+            # F17 (E46, E47) and F15 (E49): ordinary English that E43 and E36 failed
+            "They take part in a hearing.", "They take part in one audit.", "They take part in AI work.",
+            "It applies in part, I think.", "They take part. A notice follows.",
+            "A third-party processor applies.", "A counter-party agrees.", "It is a multi-party deal.",
+            "The third-parties agree.", "The particulars of the notice follow.")
 
     def test_part_words_fail_in_claims_and_answers(self):                   # E36
         for t in self.BAD + TestClaimsRound3.BAD:
@@ -910,6 +920,11 @@ class TestFailClosedPart(Base):
         self.assertEqual(list(c._part_words_in("It applies in part.")), [])
         self.assertEqual(list(c._part_words_in("It applies in part  ")), ["part"])   # a slot follows
         self.assertEqual(list(c._part_words_in("It applies in part a")), ["part"])
+
+    def test_accepted_strict_fails(self):                                  # E48
+        for t in ("It is, in part, a matter of design.", "It applies in part because of consent.",
+                  "The particles of it matter.", "It applies in part, mix."):
+            self.bad(self.c7(t), "claim 1")
 
     def test_label_tokens_after_a_phrase(self):                            # E43
         for w in ("b", "B", "ii", "iv", "mix", "one", "bb", "zz"):
