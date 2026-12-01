@@ -728,98 +728,25 @@ def check_characters(prose):                                                # E4
     return []
 
 
-def _part_word_ok(prose, m):                                                # E36, E43, E46, E47, E49
-    """True if the "part" word at m is fixed English:
-    - a word on PART_WORDS_OK, or a hyphen prefix before one ("third-party", E49);
-    - "part of", "parts of", "part and parcel";
-    - "take part" (takes, took, taking) before " in" (E46), a comma, semicolon, full stop or
-      the end; "in part" before a comma, semicolon, full stop or the end. The word before
-      "part" carries no hyphen, and the next word may not read as a label (E43, E47)."""
+def _part_word_ok(prose, m):                                                # E36, E49, E52
+    """True if the "part" word at m is fixed English: a word on PART_WORDS_OK, a hyphen prefix
+    before one ("third-party", E49), or "part of", "parts of", "part and parcel". "take part"
+    and "in part" always fail (E52): writers use "participate" and "partly"."""
     word = m.group(0).lower()
     if word in PART_WORDS_OK or _prefixed_ok(word):
         return True
     if word not in ("part", "parts"):
         return False
-    before, after = prose[:m.start()], prose[m.end():]
+    after = prose[m.end():]
     if re.match(r" of(?![A-Za-z])", after, re.I):
         return True
-    if word != "part":
-        return False
-    if re.match(r" and parcel(?![A-Za-z])", after, re.I):
-        return True
-    # E43: the word before "part" stands alone (no hyphen glued on), what follows is checked,
-    # and the next word may not look like a label.
-    if re.search(PHRASE_START + r"(?:take|takes|took|taking) $", before, re.I):
-        if re.match(r" in(?![A-Za-z])", after, re.I):
-            return _take_part_in_ok(after)
-        return bool(_TAKE_PART_FOLLOW.match(after)) and _next_word_ok(after)
-    if re.search(PHRASE_START + r"in $", before, re.I):
-        return bool(re.match(r"[,;.]|$", after)) and _next_word_ok(after)
-    return False
-
-
-PHRASE_START = r"(?<![A-Za-z-])"                     # E43: "re-take part" does not qualify
-_TAKE_PART_FOLLOW = re.compile(r"[,;.]|$")           # E43: after "take part": a mark or the end
-LABEL_SHORT_WORDS = set("am an as at be by do go he if in is it me my no of oh ok on or so to up us we".split())
-
-
-def _looks_like_label(word):                                                # E43
-    """A single letter, a Roman numeral, "one", or a two-letter word that is not short English."""
-    low = word.lower()
-    return (len(low) == 1 or low == "one" or bool(ROMAN_LOWER.fullmatch(low))
-            or (len(low) == 2 and low not in LABEL_SHORT_WORDS))
-
-
-JOINERS = {"to", "through", "and", "or"}            # E46, E47: "a to c", "I and ii" stay labels
-TAKE_IN_ARTICLES = {"a", "A", "I", "one", "One"}     # E46: pass after "take part in" before a word
-CAPITAL_AFTER_MARK = {".": {"A", "I"}, ",": {"I"}, ";": {"I"}}   # E47
+    return word == "part" and bool(re.match(r" and parcel(?![A-Za-z])", after, re.I))
 
 
 def _prefixed_ok(word):                                                     # E49
     """A hyphen prefix before a listed word: "third-party", "multi-party". Not "counter-part"."""
     head, sep, rest = word.partition("-")
     return bool(sep) and rest in PART_WORDS_OK
-
-
-def _word_then_word(text):
-    """(first word, the word after it if only spaces separate them) at the start of text."""
-    m = re.match(r"([A-Za-z]+)(?:[ ]+([A-Za-z]+))?", text)
-    return (m.group(1), m.group(2)) if m else (None, None)
-
-
-def _next_word_ok(after):                                                   # E43, E47
-    """True unless the first word after an exempt phrase (past its mark) looks like a label.
-    After a full stop a capital "A" or "I", and after a comma or semicolon a capital "I",
-    passes when a word other than to, through, and, or follows (E47)."""
-    m = re.match(r"([,;.]?)([^A-Za-z]*)([A-Za-z].*)?", after, re.S)
-    mark, gap, rest = m.group(1), m.group(2), m.group(3) or ""
-    w, nxt = _word_then_word(rest)
-    if w is None:
-        return True
-    if (mark and gap.strip() == "" and w in CAPITAL_AFTER_MARK.get(mark, ())
-            and nxt and nxt.lower() not in JOINERS):
-        return True
-    return not _looks_like_label(w)
-
-
-def _take_in_label(word):                                                   # E46
-    """After "take part in", only a word that stands as a label alone fails: a single letter
-    or a Roman numeral (the articles are handled by the caller)."""
-    return len(word) == 1 or bool(ROMAN_LOWER.fullmatch(word.lower()))
-
-
-def _take_part_in_ok(after):                                                # E46
-    """ "take part in X": a bracketed X fails; "a", "A", "I" and "one" pass before another word
-    that is not a joiner; any other single letter or Roman numeral fails; the rest pass."""
-    rest = after[len(" in"):]
-    if re.match(r"\s*\(", rest):
-        return False
-    w, nxt = _word_then_word(rest.lstrip())
-    if w is None:
-        return True
-    if w in TAKE_IN_ARTICLES:
-        return bool(nxt) and nxt.lower() not in JOINERS
-    return not _take_in_label(w)
 
 
 def _part_words_in(prose):                                                  # E36
@@ -842,7 +769,8 @@ def check_unit_words(prose):                                                # E5
             break
     for ref in _part_words_in(prose):
         errs.append(f"prose has {ref!r}: \"part\" is a reference word; a part may only enter "
-                    "through a slot (allowed: part of, parts of, in part, take part, part-time)")
+                    "through a slot (allowed: part of, parts of, part-time, third-party; write "
+                    "'participate' or 'partly' for 'take part' or 'in part')")
         break
     for pat, why in ((PER_CENT, "a percentage"), (PART_MARKER, "a part marker")):
         m = pat.search(prose)
