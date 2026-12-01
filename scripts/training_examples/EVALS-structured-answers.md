@@ -569,7 +569,7 @@ of batch01 with no v2 file beside it, the converter reports 50 missing originals
 and writes nothing, and the real batch01 files stay byte-identical. Normal reruns on
 batches 01 and 02 leave all six files byte-identical. Batches 01 to 04 report 0 failing.
 
-## Drop the take part and in part exceptions (pending Dilip's approval)
+## Drop the take part and in part exceptions (approved by Dilip on 2026-12-01)
 
 The review of PR #20 at 2bd6da1 found labels leaking through the relaxed exceptions, the third
 time a label has come in through a "part" exception (F10, F14, now F21 to F23). On Dilip's
@@ -588,3 +588,10 @@ again makes a test fail. These all fail:
 - F22: "They take part in a b.", "They take part in one ii.", "It applies in part, I b.",
   "They take part. A B applies."
 - F23: "They take part in bb."
+
+**Build result (2026-12-01).** E43's phrase rules, E46 and E47 are removed with their constants
+and helpers. Every F14, F21, F22 and F23 repro fails. The cases those rules let pass now fail
+as accepted strict fails. "participate" and "partly" pass, as do "part of", "parts of",
+"part and parcel", "third-party" and "particulars". 140 tests pass. The mutation run kills 81
+of 81: eight mutants for the withdrawn rules are gone, and one for E52 is new. Batches 01 to
+06 report 0 failing at check dates 2026-12-01 and 2027-06-01.

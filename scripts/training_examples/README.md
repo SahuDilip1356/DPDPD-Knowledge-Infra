@@ -43,14 +43,9 @@ The prose between the slots may not contain:
 - any word that starts with "part" or "subpart", or ends in "-part" ("part b", "partb",
   "part B's", "counter-part"), except party, parties, partly, partial(ly), particular(ly),
   participant, participate, participation, partner, partnership, part-time, particulars, a
-  hyphen prefix before one of these ("third-party", E49), and "part of",
-  "parts of", "part and parcel", "take part" (before " in", a comma, semicolon, full stop or
-  the end) and "in part" (before a comma, semicolon, full stop or the end). The word before
-  "part" may not carry a hyphen ("re-take part"), and the next word may not look like a
-  label: a single letter, a Roman numeral, "one" or an unknown two-letter word (E36, E43).
-  After "take part in" only a bracketed token, a single letter or a Roman numeral fails, and
-  "a", "A", "I" and "one" pass before another word (E46). After a full stop a capital "A" or
-  "I", and after a comma or semicolon a capital "I", may start the next words (E47).
+  hyphen prefix before one of these ("third-party", E49), and "part of", "parts of" and
+  "part and parcel". "take part" and "in part" always fail; write "participate" and "partly"
+  (E52).
 
 "the Rules" is allowed; the singular "rule" is not. A figure slot must share its sentence
 with a ref or name slot for the same provision, and every full stop ends a sentence for this

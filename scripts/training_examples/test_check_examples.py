@@ -5,6 +5,7 @@ Each test class names the eval in EVALS-structured-answers.md it covers.
 """
 
 import os
+import re
 import subprocess
 import sys
 import unittest
@@ -199,7 +200,7 @@ class TestE5UnitAndReferenceWords(Base):
             self.bad(self.t(w), "prose has")
 
     def test_the_rules_and_ordinary_words_pass(self):
-        for w in ("under the Rules", "under the DPDP Rules", "today", "on Monday", "in part,", "first",
+        for w in ("under the Rules", "under the DPDP Rules", "today", "on Monday", "partly,", "first",
                   "the second step", "part of the duty"):
             self.ok(self.t(w))
 
@@ -840,11 +841,11 @@ class TestClaimsRound3(Base):
            "It is in part a.")
     GOOD = ("It is part of the duty.", "It is part-time work.",
             "Apart from that, nothing.",
-            "Its counterpart is the same.", "Take part, as needed.",
+            "Its counterpart is the same.",
             "It is part and parcel of the duty.", "Some parts of it follow.")
     # Passed in round 3; E36 fails them closed.
     NOW_BAD = ("It is in part a matter of design.", "Both parts mix.", "We did our part. A notice follows.",
-               "It is, in part, a matter of design.")   # E43: "a" after "in part," reads as a label
+               "It is, in part, a matter of design.", "Take part, as needed.")   # E52: both phrases fail
 
     def test_part_label_forms_fail_in_claims_and_answers(self):             # E29, F10
         for t in self.BAD:
@@ -910,28 +911,33 @@ class TestFailClosedPart(Base):
             self.bad(self.c7(t), "claim 1")
             self.bad(ex("From {date:rules-r7}, report {ref:rules-r7}. " + t, [claim("rules-r7")]), "prose has")
 
-    def test_fixed_english_passes(self):                                    # E36
-        for t in self.GOOD:
+    def test_fixed_english_passes(self):                                    # E36, E52
+        for t in (t for t in self.GOOD if t not in self.E52_STRICT):
             self.ok(self.c7(t))
             self.ok(ex("From {date:rules-r7}, report {ref:rules-r7}. " + t, [claim("rules-r7")]))
 
-    def test_in_part_needs_punctuation_or_the_end(self):                   # E36
-        self.assertEqual(list(c._part_words_in("It applies in part")), [])
-        self.assertEqual(list(c._part_words_in("It applies in part.")), [])
-        self.assertEqual(list(c._part_words_in("It applies in part  ")), ["part"])   # a slot follows
-        self.assertEqual(list(c._part_words_in("It applies in part a")), ["part"])
+    # E52: "take part" and "in part" always fail. The cases E43, E46 and E47 let pass are kept
+    # here as accepted strict fails, and every leak the reviews found fails too.
+    E52_STRICT = tuple(t for t in GOOD if re.search(r"(?i)\b(?:take|takes|took|taking|in) part\b", t)) + (
+        "It is, in part, a matter of design.", "It applies in part because of consent.",
+        "It applies in part, mix.", "It applies in part", "It applies in part.")
+    E52_LEAKS = ("They take part in — b.", "They take part in “b”.", "They take part in: b.",   # F21
+                 "They take part in a b.", "They take part in one ii.", "It applies in part, I b.",  # F22
+                 "They take part. A B applies.", "They take part in bb.")                          # F23
+
+    def test_take_part_and_in_part_always_fail(self):                      # E52
+        self.assertTrue(len(self.E52_STRICT) >= 12)
+        for t in self.E52_STRICT + self.E52_LEAKS:
+            self.bad(self.c7(t), "claim 1")
+            self.bad(ex("From {date:rules-r7}, report {ref:rules-r7}. " + t, [claim("rules-r7")]), "prose has")
 
     def test_accepted_strict_fails(self):                                  # E48
-        for t in ("It is, in part, a matter of design.", "It applies in part because of consent.",
-                  "The particles of it matter.", "It applies in part, mix."):
-            self.bad(self.c7(t), "claim 1")
+        self.bad(self.c7("The particles of it matter."), "claim 1")
 
-    def test_label_tokens_after_a_phrase(self):                            # E43
-        for w in ("b", "B", "ii", "iv", "mix", "one", "bb", "zz"):
-            self.assertTrue(c._looks_like_label(w), w)
-        for w in ("it", "as", "the", "because", "rest", "process"):
-            self.assertFalse(c._looks_like_label(w), w)
-        self.assertEqual(list(c._part_words_in("It applies in part")), [])   # the end of the text
+    def test_participate_and_partly_pass(self):                            # E52
+        for t in ("They participate in a hearing.", "It applies partly, because of consent.",
+                  "It is part of the duty.", "Some parts of it follow.", "It is part and parcel of the duty."):
+            self.ok(self.c7(t))
 
     def test_old_label_reader_is_gone(self):                                # E37
         for name in ("PART_REF", "PART_TOKEN", "PART_JOIN", "PART_SEP", "PART_PAREN", "PART_SHORT_WORDS",
