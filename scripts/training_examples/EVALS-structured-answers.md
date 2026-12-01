@@ -568,3 +568,23 @@ stubs the checker, so only the restore can block the write. E50 on real data: ru
 of batch01 with no v2 file beside it, the converter reports 50 missing originals, exits 1
 and writes nothing, and the real batch01 files stay byte-identical. Normal reruns on
 batches 01 and 02 leave all six files byte-identical. Batches 01 to 04 report 0 failing.
+
+## Drop the take part and in part exceptions (pending Dilip's approval)
+
+The review of PR #20 at 2bd6da1 found labels leaking through the relaxed exceptions, the third
+time a label has come in through a "part" exception (F10, F14, now F21 to F23). On Dilip's
+instruction the review session decided: drop both exceptions. **E52.** "take part" (takes,
+took, taking) and "in part" always fail in prose; writers use "participate" and "partly".
+E43's phrase rules, E46 and E47 are withdrawn, with their constants and helpers. E49
+("third-party", "particulars"), "part of", "parts of", "part and parcel" and E50 stay. Every
+case E43, E46 and E47 let pass ("They take part in a hearing.", "It applies in part, I
+think.", "in part, because" and the rest) moves to the accepted strict fails. Batches 01 to 06
+use neither phrase, and all are rerun on the new checker. Mutation run: allowing either phrase
+again makes a test fail. These all fail:
+
+- F14: "They take part b.", "Firms take part B duties.", "She took part ii.", "Taking part a
+  is required.", "They take part a, b and c.", "It is re-take part b.", "It applies in part, b."
+- F21: "They take part in — b.", "They take part in “b”.", "They take part in: b."
+- F22: "They take part in a b.", "They take part in one ii.", "It applies in part, I b.",
+  "They take part. A B applies."
+- F23: "They take part in bb."
