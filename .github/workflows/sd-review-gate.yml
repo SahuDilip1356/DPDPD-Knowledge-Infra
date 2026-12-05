@@ -1,0 +1,65 @@
+name: sd-review-gate
+
+# Dilip's `/ship <sha>` comment on a PR marks that exact head commit as reviewed
+# (status `sd-review` = success). The ruleset on main requires that status, set by
+# GitHub Actions, before any merge. See specs/merge-gate/.
+#
+# Safety: runs from the default branch (issue_comment always does), never checks out
+# or runs PR code, uses no third-party actions, and passes comment text only through
+# the event file, never into the shell. Statuses are tied to the sha that was read, so runs
+# need no ordering: a push after the read leaves the new head unmarked.
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  statuses: write
+  pull-requests: read
+  issues: write
+
+jobs:
+  judge:
+    name: sd-review gate
+    # Only the owner's /ship starts a run, so nobody else can make the bot reply or queue runs.
+    if: >-
+      github.event.issue.pull_request &&
+      github.event.comment.author_association == 'OWNER' &&
+      startsWith(github.event.comment.body, '/ship')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      PR: ${{ github.event.issue.number }}
+      OWNER: ${{ github.repository_owner }}
+      DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+    steps:
+      - name: Fetch the judge from the default branch
+        run: |
+          gh api -H "Accept: application/vnd.github.raw" \
+            "repos/$REPO/contents/scripts/sd_review_gate/judge.py?ref=$DEFAULT_BRANCH" > "$RUNNER_TEMP/judge.py"
+
+      - name: Judge the comment against the PR's current head
+        id: judge
+        run: |
+          head=$(gh api "repos/$REPO/pulls/$PR" --jq .head.sha)
+          python3 -I "$RUNNER_TEMP/judge.py" --event "$GITHUB_EVENT_PATH" --head "$head" --owner "$OWNER" \
+            > "$RUNNER_TEMP/verdict.json"
+          cat "$RUNNER_TEMP/verdict.json"
+          echo "action=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["action"])' "$RUNNER_TEMP/verdict.json")" >> "$GITHUB_OUTPUT"
+
+      - name: Mark the head
+        if: steps.judge.outputs.action == 'set'
+        run: |
+          sha=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["sha"])' "$RUNNER_TEMP/verdict.json")
+          gh api -X POST "repos/$REPO/statuses/$sha" \
+            -f state=success -f context=sd-review -f description="Ship accepted by $OWNER via /ship"
+
+      - name: Reply with the reason
+        if: steps.judge.outputs.action == 'refuse'
+        run: |
+          python3 -c 'import json,sys; print("sd-review gate: not marked. " + json.load(open(sys.argv[1]))["reason"])' \
+            "$RUNNER_TEMP/verdict.json" > "$RUNNER_TEMP/reply.md"
+          gh api -X POST "repos/$REPO/issues/$PR/comments" -F "body=@$RUNNER_TEMP/reply.md"

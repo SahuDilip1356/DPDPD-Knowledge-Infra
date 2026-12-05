@@ -7,6 +7,10 @@ on:
   push:
     branches: [main]
 
+# Read-only token: only sd-review-gate.yml may set statuses (specs/merge-gate, F2).
+permissions:
+  contents: read
+
 jobs:
   wiki:
     name: DPDPA Wiki — build, citation guard, tests
