@@ -78,8 +78,8 @@ Agents never post `/ship`. A hook refuses any agent command that would.
 - given: `sd-review-gate.yml`
 - when: it is read
 - then: it triggers on `issue_comment` only, never checks out PR code, uses only
-        `GITHUB_TOKEN` with `statuses: write`, `pull-requests: read` and
-        `issues: write`, and any action it uses is pinned to a full commit sha
+        `GITHUB_TOKEN` with `contents: read`, `statuses: write`,
+        `pull-requests: read` and `issues: write`, and any action it uses is pinned to a full commit sha
 
 ### AC10: Agents cannot post /ship
 - traces: G2

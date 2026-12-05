@@ -19,28 +19,28 @@ on main, so the gate can pass from day one.
 - verify: gh api repos/SahuDilip1356/DPDPD-Knowledge-Infra/rulesets --jq '.[]|{name,enforcement}'
 
 ### T2: The /ship workflow
-- status: todo
+- status: done
 - implements: AC3, AC4, AC5, AC8, AC9
 - depends_on: none
 - files: .github/workflows/sd-review-gate.yml, scripts/sd_review_gate/judge.py,
-         scripts/sd_review_gate/test_judge.py, scripts/sd_review_gate/fixtures/
+         scripts/sd_review_gate/test_judge.py
 - risk: tier1
 - notes: judge.py takes the event payload and the PR head and returns set or refuse with
          a reason; the workflow only wires it to the API, so the logic is unit-tested
 - verify: python3 -m unittest scripts/sd_review_gate/test_judge.py
 
 ### T3: Agent hook against /ship comments
-- status: todo
+- status: done
 - implements: AC10
 - depends_on: none
-- files: ~/.claude/hooks/sd/ship_comment_guard.py, ~/.claude/hooks/sd/test_ship_comment_guard.py,
+- files: ~/.claude/hooks/sd/ship_comment_guard.py, ~/.claude/hooks/sd/tests/test_ship_comment_guard.py,
          ~/.claude/settings.json
 - risk: tier1
 - notes: adds a block, removes none; registered next to merge_gate.py
-- verify: python3 -m unittest ~/.claude/hooks/sd/test_ship_comment_guard.py
+- verify: python3 ~/.claude/hooks/sd/tests/test_ship_comment_guard.py
 
 ### T4: sd-ship merge step
-- status: todo
+- status: done
 - implements: AC3
 - depends_on: T2
 - files: ~/.claude/skills/sd-ship/SKILL.md
