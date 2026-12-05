@@ -34,9 +34,12 @@ works from his phone. CI that runs today keeps running.
 
 ## Non-goals
 
-### NG1: Not a defence against a hostile agent holding Dilip's token
-Such an agent could edit the ruleset or post as Dilip. This closes the accident that
-happened (a merge at a Fix-first head), not a deliberate attack.
+### NG1: Not a defence against a hostile agent with Dilip's token or push rights
+Such an agent could edit the ruleset, post as Dilip, or push a branch whose own workflow
+sets `sd-review` (the check is pinned to GitHub Actions as a whole, not to one workflow).
+This closes the accident that happened (a merge at a Fix-first head), not a deliberate
+attack. A new workflow with `statuses: write` is a review finding; a dedicated GitHub App
+would close the gap if it is ever needed.
 
 ### NG2: No change to the review itself
 sd-code-review, sd-security and the `.sd/review.md` record stay as they are. The
@@ -53,7 +56,8 @@ The repo is public, so rulesets and required status checks are on the free plan.
 
 ### A2: A required check can be pinned to GitHub Actions
 A required status check can name the GitHub Actions app (id 15368) as its only source,
-so a status posted with Dilip's personal token does not satisfy it.
+so a status posted with Dilip's personal token does not satisfy it. Any Actions workflow
+in the repo can still satisfy it (NG1).
 - validate_by: T5: AC7, run by Dilip in his own terminal
 
 ### A3: issue_comment workflows run from main, not from the PR

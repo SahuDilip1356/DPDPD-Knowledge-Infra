@@ -2,12 +2,16 @@
 
 A comment marks the head only when all of these hold:
 - it is a new comment (action "created") on a pull request, not an issue;
-- its first line is exactly `/ship <sha>`, with 7 to 40 hex characters;
 - its author is the repo owner, by login and by author_association OWNER;
-- the sha is the start of the PR's current head.
+- its first line is exactly `/ship <sha>` with the full 40-character sha;
+- the sha is the PR's current head.
+
+A short sha is refused: an attacker can make a commit with the same 7-character prefix and
+push it between the comment and the run (security review of e66f259, F1).
 
 judge() returns (action, reason): "set" marks the head, "refuse" replies with the reason,
-"ignore" does nothing (the comment is not a /ship command). As a script it prints one JSON line
+"ignore" does nothing (not a /ship command, or not from the owner: no reply, so nobody can make
+the bot spam a PR). As a script it prints one JSON line
 {"action", "reason", "sha"} for the workflow; any error refuses.
 """
 import argparse
@@ -15,8 +19,8 @@ import json
 import re
 import sys
 
-COMMAND = re.compile(r"/ship(?=\s|$)")
-LINE = re.compile(r"/ship[ \t]+([0-9a-fA-F]{7,40})[ \t]*")
+COMMAND = re.compile(r"/ship(?=\s|$)", re.IGNORECASE)
+LINE = re.compile(r"/ship[ \t]+([0-9a-fA-F]{40})[ \t]*", re.IGNORECASE)
 FULL_SHA = re.compile(r"[0-9a-f]{40}")
 
 
@@ -33,16 +37,16 @@ def judge(event, head, owner):
 
     login = ((comment.get("user") or {}).get("login") or "")
     if not owner or login.lower() != owner.lower() or comment.get("author_association") != "OWNER":
-        return "refuse", f"/ship counts only from the repo owner ({owner or 'unknown'}); this comment is from {login or 'unknown'}"
+        return "ignore", f"/ship counts only from the repo owner ({owner or 'unknown'}); this comment is from {login or 'unknown'}"
     head = (head or "").lower()
     if not FULL_SHA.fullmatch(head):
         return "refuse", "could not read the PR's head commit"
     m = LINE.fullmatch(first)
     if not m:
-        return "refuse", f"write the first line as `/ship <sha>` with 7 to 40 characters of the head, e.g. `/ship {head[:7]}`"
+        return "refuse", f"write the first line as `/ship` and the full 40-character head: `/ship {head}`"
     sha = m.group(1).lower()
-    if not head.startswith(sha):
-        return "refuse", f"{sha} is not the PR's current head; the head is {head[:7]} (`/ship {head[:7]}`)"
+    if sha != head:
+        return "refuse", f"{sha[:12]} is not the PR's current head; the head is {head} (`/ship {head}`)"
     return "set", f"/ship {head[:7]} by {login}"
 
 

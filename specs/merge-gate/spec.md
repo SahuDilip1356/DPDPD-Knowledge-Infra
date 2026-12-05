@@ -1,6 +1,6 @@
 # Spec: merge gate on main
 
-**Status:** draft, evals pending Dilip's approval
+**Status:** AC1-AC11 approved 2026-12-05; AC3, AC4, AC5, AC7, AC10 amended after review round 1, pending approval
 **Intent:** ./intent.md
 **Date:** 2026-12-05
 
@@ -10,10 +10,12 @@ A ruleset on the default branch requires a pull request and a passing `sd-review
 status, set by GitHub Actions, on the PR's head commit. Nobody is on its bypass list.
 
 When the review says Ship and Dilip accepts, Dilip comments `/ship <sha>` on the PR,
-where `<sha>` is at least 7 characters of the head. The workflow `sd-review-gate.yml`
-runs on that comment. It sets `sd-review` to success on the head only if the commenter
-is the repo owner and the sha matches the current head. Otherwise it sets nothing and
-replies with the reason.
+where `<sha>` is the full 40-character head; the agent gives him the line to paste. A short
+sha is refused: a PR author can make a commit with the same 7-character prefix and push it
+between the comment and the run. The workflow `sd-review-gate.yml` runs only on the owner's
+`/ship` comments. It sets `sd-review` to success on the head only if the sha equals the
+current head. Otherwise it sets nothing and replies with the reason. Other people's `/ship`
+comments start no run and get no reply.
 
 Agents never post `/ship`. A hook refuses any agent command that would.
 
@@ -38,21 +40,22 @@ Agents never post `/ship`. A hook refuses any agent command that would.
 ### AC3: Dilip's /ship with the right sha marks the head
 - traces: G1, G3
 - given: the throwaway PR at head H
-- when: Dilip comments `/ship <first 7 of H>`
+- when: Dilip comments `/ship <H, all 40 characters>`
 - then: within 2 minutes H has status `sd-review` = success, created by
         `github-actions[bot]`, and `mergeStateStatus` is `CLEAN`
 
 ### AC4: A wrong or stale sha marks nothing
 - traces: G1
 - given: the throwaway PR at head H
-- when: Dilip comments `/ship <sha of an older commit>` and `/ship abc1234`
-- then: H gets no success status, and the workflow replies naming the expected head
+- when: Dilip comments `/ship <first 7 of H>`, `/ship <full sha of an older commit>`, and
+        `/ship <H>` after a commit T with H's 7-character prefix replaced H (unit test)
+- then: no success status is set, and the workflow replies naming the expected head
 
-### AC5: Someone else's /ship marks nothing
+### AC5: Someone else's /ship marks nothing and gets no reply
 - traces: G2
-- given: a recorded `issue_comment` payload whose author_association is not OWNER
-- when: `judge.py` reads it (unit test)
-- then: it returns refuse with the reason, and the workflow sets no status
+- given: an `issue_comment` payload whose author_association is not OWNER
+- when: the workflow's `if:` and `judge.py` read it (unit test, and the `if:` by reading)
+- then: the job does not start, `judge.py` returns ignore, and nothing is posted
 
 ### AC6: A push after /ship needs a new /ship
 - traces: G1
@@ -65,7 +68,9 @@ Agents never post `/ship`. A hook refuses any agent command that would.
 - given: the throwaway PR at a head with no mark
 - when: Dilip, in his own terminal, posts status `sd-review` = success on the head with
         `gh api repos/.../statuses/<sha>`
-- then: `mergeStateStatus` stays `BLOCKED`
+- then: `mergeStateStatus` stays `BLOCKED`. (The pin is to the GitHub Actions app, so a status
+        from any other Actions workflow would count: NG1 covers that, and only
+        `sd-review-gate.yml` holds `statuses: write`.)
 
 ### AC8: A PR cannot change its own judge
 - traces: G2
@@ -84,9 +89,12 @@ Agents never post `/ship`. A hook refuses any agent command that would.
 ### AC10: Agents cannot post /ship
 - traces: G2
 - given: the agent hook `ship_comment_guard.py` and its tests
-- when: an agent Bash command posts a PR or issue comment, or a review, whose body has
-        `/ship` (inline, `--body-file`, heredoc, or through `gh api`)
-- then: the hook denies it, and `test_ship_comment_guard.py` passes
+- when: an agent posts a PR or issue comment holding `/ship` and a sha or a shell value,
+        through Bash or the terminal panel (inline, line continuation, heredoc, body file,
+        `gh api`, curl, a one-liner), or types `/ship <sha>` through the browser,
+        computer-use or a GitHub connector
+- then: the hook denies it; reading comments, `gh pr create` and `gh pr review` still pass;
+        `test_ship_comment_guard.py` passes
 
 ### AC11: Today's CI still runs
 - traces: G3

@@ -6,6 +6,10 @@ on:
   push:
     branches: [main, master]
 
+# Read-only token: only sd-review-gate.yml may set statuses (specs/merge-gate, F2).
+permissions:
+  contents: read
+
 jobs:
   validate:
     name: Validate spec chains

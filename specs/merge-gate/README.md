@@ -19,8 +19,9 @@ Or create it by hand in Settings → Rules → Rulesets with the same values:
 ## Use it
 
 1. The review says Ship and you accept.
-2. On the PR, comment `/ship` and the first 7 characters of the head, e.g. `/ship 587c198`.
-   The agent gives you the exact line.
+2. On the PR, comment `/ship` and the full 40-character head. The agent gives you the exact
+   line to paste. A short sha is refused, because a look-alike commit could be pushed in
+   between.
 3. Within a minute the PR shows `sd-review` green, and the merge is open to you or the agent.
 
 A wrong or old sha gets a reply naming the current head. Any new push needs a new review and
