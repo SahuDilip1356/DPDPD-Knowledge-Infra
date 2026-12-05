@@ -1,6 +1,6 @@
 # Spec: merge gate on main
 
-**Status:** AC1-AC11 approved 2026-12-05; AC3, AC4, AC5, AC7, AC10 amended after review rounds 1 to 3 and AC12 added, pending approval
+**Status:** AC1-AC11 approved 2026-12-05; AC3, AC4, AC5, AC7, AC10 amended after review rounds 1 to 5 and AC12 added, approved by Dilip 2026-12-05 (PR #22)
 **Intent:** ./intent.md
 **Date:** 2026-12-05
 
