@@ -1,0 +1,95 @@
+# Spec: merge gate on main
+
+**Status:** draft, evals pending Dilip's approval
+**Intent:** ./intent.md
+**Date:** 2026-12-05
+
+## Behavior
+
+A ruleset on the default branch requires a pull request and a passing `sd-review`
+status, set by GitHub Actions, on the PR's head commit. Nobody is on its bypass list.
+
+When the review says Ship and Dilip accepts, Dilip comments `/ship <sha>` on the PR,
+where `<sha>` is at least 7 characters of the head. The workflow `sd-review-gate.yml`
+runs on that comment. It sets `sd-review` to success on the head only if the commenter
+is the repo owner and the sha matches the current head. Otherwise it sets nothing and
+replies with the reason.
+
+Agents never post `/ship`. A hook refuses any agent command that would.
+
+## Acceptance criteria (the evals)
+
+### AC1: The ruleset is active with no bypass
+- traces: G1
+- given: Dilip has created the ruleset from `ruleset.json`
+- when: `gh api repos/SahuDilip1356/DPDPD-Knowledge-Infra/rulesets/<id>` is read
+- then: enforcement is `active`, the target includes `~DEFAULT_BRANCH`, `bypass_actors`
+        is empty, and the rules hold `pull_request` and `required_status_checks` with
+        context `sd-review` and integration_id 15368
+
+### AC2: A PR without the mark cannot be merged
+- traces: G1
+- given: a throwaway docs-only PR whose CI has passed and with no `/ship` comment
+- when: `gh pr view <n> --json mergeStateStatus` is read, and Dilip tries the Merge
+        button on GitHub
+- then: the state is `BLOCKED` and the button is disabled, naming the required
+        `sd-review` check
+
+### AC3: Dilip's /ship with the right sha marks the head
+- traces: G1, G3
+- given: the throwaway PR at head H
+- when: Dilip comments `/ship <first 7 of H>`
+- then: within 2 minutes H has status `sd-review` = success, created by
+        `github-actions[bot]`, and `mergeStateStatus` is `CLEAN`
+
+### AC4: A wrong or stale sha marks nothing
+- traces: G1
+- given: the throwaway PR at head H
+- when: Dilip comments `/ship <sha of an older commit>` and `/ship abc1234`
+- then: H gets no success status, and the workflow replies naming the expected head
+
+### AC5: Someone else's /ship marks nothing
+- traces: G2
+- given: a recorded `issue_comment` payload whose author_association is not OWNER
+- when: `judge.py` reads it (unit test)
+- then: it returns refuse with the reason, and the workflow sets no status
+
+### AC6: A push after /ship needs a new /ship
+- traces: G1
+- given: the throwaway PR after AC3
+- when: a new commit is pushed
+- then: the new head has no `sd-review` status and `mergeStateStatus` is `BLOCKED`
+
+### AC7: A status posted with a personal token does not count
+- traces: G2
+- given: the throwaway PR at a head with no mark
+- when: Dilip, in his own terminal, posts status `sd-review` = success on the head with
+        `gh api repos/.../statuses/<sha>`
+- then: `mergeStateStatus` stays `BLOCKED`
+
+### AC8: A PR cannot change its own judge
+- traces: G2
+- given: a PR that edits `sd-review-gate.yml` to always succeed
+- when: Dilip comments `/ship abc1234` (a wrong sha) on it
+- then: the version on main runs and no success status is set
+
+### AC9: The workflow is small and holds no secrets
+- traces: G2
+- given: `sd-review-gate.yml`
+- when: it is read
+- then: it triggers on `issue_comment` only, never checks out PR code, uses only
+        `GITHUB_TOKEN` with `statuses: write`, `pull-requests: read` and
+        `issues: write`, and any action it uses is pinned to a full commit sha
+
+### AC10: Agents cannot post /ship
+- traces: G2
+- given: the agent hook `ship_comment_guard.py` and its tests
+- when: an agent Bash command posts a PR or issue comment, or a review, whose body has
+        `/ship` (inline, `--body-file`, heredoc, or through `gh api`)
+- then: the hook denies it, and `test_ship_comment_guard.py` passes
+
+### AC11: Today's CI still runs
+- traces: G3
+- given: the throwaway PR
+- when: its checks are listed
+- then: release-gate, spec-chain and Vercel ran as before, and none became required
