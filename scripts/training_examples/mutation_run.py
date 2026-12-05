@@ -107,14 +107,8 @@ MUTANTS = {
         mm.group(0).lower() == "part" and prose[:mm.start()].lower().endswith("in ")))(m._part_word_ok)),
     "E36 part before any word": lambda m: setattr(m, "_part_word_ok", (lambda f: lambda prose, mm: f(prose, mm) or
         mm.group(0).lower() in ("part", "parts"))(m._part_word_ok)),
-    "E43 what follows take part": lambda m: setattr(m, "_TAKE_PART_FOLLOW", re.compile(r"")),
-    "E43 hyphen before take or in": lambda m: setattr(m, "PHRASE_START", r"(?<![A-Za-z])"),
-    "E43 label check on the next word": lambda m: setattr(m, "_next_word_ok", lambda after: True),
-    "E43 label check after take part in": lambda m: setattr(m, "_take_part_in_ok", lambda after: True),
-    "E46 articles after take part in read as labels": lambda m: setattr(m, "TAKE_IN_ARTICLES", set()),
-    "E46 any letter passes after take part in": lambda m: setattr(m, "_take_in_label", lambda w: False),
-    "E47 capital A and I after a mark": lambda m: setattr(m, "CAPITAL_AFTER_MARK", {}),
-    "E46/E47 joiners after a capital or article": lambda m: setattr(m, "JOINERS", set()),
+    "E52 take part and in part allowed again": lambda m: setattr(m, "_part_word_ok", (lambda f: lambda prose, mm: f(prose, mm) or (
+        mm.group(0).lower() == "part" and bool(re.search(r"(?i)(?:\b(?:take|takes|took|taking|in)) $", prose[:mm.start()]))))(m._part_word_ok)),
     "E49 hyphen prefix before a listed word": lambda m: setattr(m, "_prefixed_ok", lambda w: False),
     "E38 E10 split skips e.g.": lambda m: setattr(m, "SPLIT_END", m.SENTENCE_END),
     "E40 empty input": lambda m: setattr(m, "read_rows", lambda path: [__import__("json").loads(x) for x in open(path) if x.strip()]),
