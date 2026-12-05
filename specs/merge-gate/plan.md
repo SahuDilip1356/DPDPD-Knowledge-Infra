@@ -29,14 +29,15 @@ on main, so the gate can pass from day one.
          a reason; the workflow only wires it to the API, so the logic is unit-tested
 - verify: python3 -m unittest scripts/sd_review_gate/test_judge.py
 
-### T3: Agent hook against /ship comments
+### T3: Agent hook against /ship comments (courtesy)
 - status: done
 - implements: AC10
 - depends_on: none
 - files: ~/.claude/hooks/sd/ship_comment_guard.py, ~/.claude/hooks/sd/tests/test_ship_comment_guard.py,
          ~/.claude/settings.json
 - risk: tier1
-- notes: adds a block, removes none; registered next to merge_gate.py
+- notes: adds a block, removes none; registered next to merge_gate.py and on every MCP tool;
+         cut to a courtesy check after review round 3, since AC12 is the lock
 - verify: python3 ~/.claude/hooks/sd/tests/test_ship_comment_guard.py
 
 ### T4: sd-ship merge step
@@ -51,10 +52,23 @@ on main, so the gate can pass from day one.
 
 ### T5: Live evals on a throwaway PR
 - status: todo
-- implements: AC2, AC6, AC7, AC11
-- depends_on: T1
+- implements: AC2, AC5, AC6, AC7, AC11, AC12
+- depends_on: T1, T6
 - files: specs/merge-gate/evidence.md
 - risk: tier1
-- notes: Dilip runs AC2's button check and AC7 in his own terminal; the PR is closed
-         unmerged afterwards
+- notes: Dilip runs AC2's button check and AC7 in his own terminal, and posts `/ship <H>`
+         once from the GitHub website and once from the mobile app: both must set the status
+         (AC5, the app-posted check must not drop them). An agent's `/ship` must set nothing
+         (AC12). The PR is closed unmerged afterwards
 - verify: gh pr view <throwaway> --json mergeStateStatus
+
+### T6: Agent account and its token
+- status: todo
+- implements: AC12
+- depends_on: none
+- files: ~/.claude/hooks/sd/gh_guard.py, ~/.claude/hooks/sd/tests/test_gh_guard_identity.py,
+         specs/merge-gate/README.md
+- risk: tier1
+- notes: the gh_guard switch is built; Dilip creates the account, invites it, makes the
+         classic `public_repo` token and stores it in the Keychain (README steps)
+- verify: python3 ~/.claude/hooks/sd/tests/test_gh_guard_identity.py

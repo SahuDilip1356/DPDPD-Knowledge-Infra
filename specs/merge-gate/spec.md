@@ -1,6 +1,6 @@
 # Spec: merge gate on main
 
-**Status:** AC1-AC11 approved 2026-12-05; AC3, AC4, AC5, AC7, AC10 amended after review rounds 1 and 2, pending approval
+**Status:** AC1-AC11 approved 2026-12-05; AC3, AC4, AC5, AC7, AC10 amended after review rounds 1 to 3 and AC12 added, pending approval
 **Intent:** ./intent.md
 **Date:** 2026-12-05
 
@@ -88,22 +88,29 @@ Agents never post `/ship`. A hook refuses any agent command that would.
         `GITHUB_TOKEN` with `contents: read`, `statuses: write`,
         `pull-requests: read` and `issues: write`, and any action it uses is pinned to a full commit sha
 
-### AC10: Agents cannot post /ship
+### AC10: The hook stops an agent's plain /ship attempt (courtesy)
 - traces: G2
 - given: the agent hook `ship_comment_guard.py` and its tests
-- when: an agent posts a PR or issue comment holding `/ship` and a sha or a built value
-        (shell value, f-string, `+`, `.format`, a variable set to `/ship`), through Bash or
-        the terminal panel (inline, line continuation, heredoc, a body file named after a
-        `cd` or written earlier in the command, `gh api` REST or GraphQL `addComment`, curl,
-        a Python or Node one-liner), or types or sends it through any MCP tool that writes
-        (browser, computer-use, agent-desktop, any GitHub connector)
-- then: the hook denies it; reading comments (`gh api -X GET`, curl without a write flag,
-        read-only MCP tools), `gh pr create`, `gh pr review` and statements that only mention
-        `/ship` still pass; `test_ship_comment_guard.py` passes. A command that writes its own
-        HTTP client gets past the hook (NG1)
+- when: an agent's shell command runs `gh pr|issue comment`, `gh api` with comments or
+        `addComment`, or curl to github.com with `/ship` and a sha or built value in the same
+        call; or a comment, review or typing MCP tool sends such text
+- then: the hook denies it and tells the agent to give Dilip the line. Commands that start
+        with git, grep, cat and similar, `gh pr create`, `gh pr review`, reads, messages to
+        Dilip, docs and widgets pass. It does not follow files, variables or scripts: AC12 is
+        the lock. `test_ship_comment_guard.py` passes, including a 3-second cap on huge input
 
 ### AC11: Today's CI still runs
 - traces: G3
 - given: the throwaway PR
 - when: its checks are listed
 - then: release-gate, spec-chain and Vercel ran as before, and none became required
+
+### AC12: Agents act on GitHub as the agent account
+- traces: G2
+- given: the agent account is a collaborator and its token is in the login Keychain as
+         `sd-agent-github`
+- when: an agent (CLAUDECODE, AI_AGENT or CODEX_* set) runs `gh`
+- then: gh runs with the agent account's token, Dilip's own terminal is untouched, a missing
+        Keychain item is reported on stderr, and the token is never printed
+        (`test_gh_guard_identity.py`); on the throwaway PR a `/ship <H>` posted by an agent is
+        ignored by the workflow and sets nothing

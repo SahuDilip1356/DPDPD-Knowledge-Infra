@@ -16,6 +16,37 @@ Or create it by hand in Settings → Rules → Rulesets with the same values:
 - require a pull request (0 approvals);
 - require the status check `sd-review` from GitHub Actions.
 
+## Give agents their own GitHub account (Dilip, once)
+
+The workflow counts `/ship` only from you. Agents run `gh` as a separate account, so
+nothing an agent posts can mark a PR. About 15 minutes.
+
+1. **Create the account.** Sign out of GitHub (or use a private window), sign up at
+   github.com/signup with an email of yours that has no GitHub account yet; a Gmail
+   `+agent` address works. Pick a username such as `sahudilip-agent`. GitHub allows one
+   free machine account per person. Turn on two-factor authentication for it.
+2. **Invite it.** As yourself: the repo's Settings → Collaborators → Add people → the agent
+   username. Sign in as the agent and accept the invitation (from its email or
+   github.com/notifications). It gets write access: push, open PRs, comment, merge once
+   `sd-review` is green.
+3. **Make its token.** As the agent: Settings → Developer settings → Personal access tokens
+   → Tokens (classic) → Generate new token (classic). Note `sd agent gh`, expiry 90 days,
+   scope `public_repo` only. Copy the token. A fine-grained token will not work: GitHub
+   does not let one reach a repository the account only collaborates on.
+4. **Store it in the Keychain**, in your own terminal (it asks for the token, so it never
+   lands in shell history):
+
+   ```bash
+   security add-generic-password -s sd-agent-github -a sahudilip-agent -w
+   ```
+
+5. **Check it.** In a Claude session, ask the agent to run `gh api user --jq .login`. It
+   should print the agent username. Your own terminal still prints yours.
+
+When the token expires, make a new one (step 3) and replace it: run
+`security delete-generic-password -s sd-agent-github`, then step 4 again. To stop using
+the agent account, delete that Keychain item: agents fall back to your login and say so.
+
 ## Use it
 
 1. The review says Ship and you accept.

@@ -39,7 +39,8 @@ def judge(event, head, owner):
     if not owner or login.lower() != owner.lower() or comment.get("author_association") != "OWNER":
         return "ignore", f"/ship counts only from the repo owner ({owner or 'unknown'}); this comment is from {login or 'unknown'}"
     if comment.get("performed_via_github_app"):
-        # An app acting with Dilip's token (a cloud agent, an integration) is not Dilip typing.
+        # Posted through a GitHub App (an integration acting for Dilip), not typed by him. A personal or
+        # gh token leaves this field empty; agents are kept out by running as the agent account (AC12).
         return "ignore", "/ship posted through an app does not count"
     head = (head or "").lower()
     if not FULL_SHA.fullmatch(head):
