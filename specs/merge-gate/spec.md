@@ -1,6 +1,6 @@
 # Spec: merge gate on main
 
-**Status:** AC1-AC11 approved 2026-12-05; AC3, AC4, AC5, AC7, AC10 amended after review round 1, pending approval
+**Status:** AC1-AC11 approved 2026-12-05; AC3, AC4, AC5, AC7, AC10 amended after review rounds 1 and 2, pending approval
 **Intent:** ./intent.md
 **Date:** 2026-12-05
 
@@ -53,9 +53,11 @@ Agents never post `/ship`. A hook refuses any agent command that would.
 
 ### AC5: Someone else's /ship marks nothing and gets no reply
 - traces: G2
-- given: an `issue_comment` payload whose author_association is not OWNER
+- given: an `issue_comment` payload whose author_association is not OWNER, or Dilip's
+  `/ship <H>` posted through a GitHub App (`performed_via_github_app` set)
 - when: the workflow's `if:` and `judge.py` read it (unit test, and the `if:` by reading)
-- then: the job does not start, `judge.py` returns ignore, and nothing is posted
+- then: for a non-owner the job does not start; in both cases `judge.py` returns ignore and
+  nothing is posted. T5 checks that `/ship` typed on the website and in the mobile app still sets
 
 ### AC6: A push after /ship needs a new /ship
 - traces: G1
@@ -89,12 +91,16 @@ Agents never post `/ship`. A hook refuses any agent command that would.
 ### AC10: Agents cannot post /ship
 - traces: G2
 - given: the agent hook `ship_comment_guard.py` and its tests
-- when: an agent posts a PR or issue comment holding `/ship` and a sha or a shell value,
-        through Bash or the terminal panel (inline, line continuation, heredoc, body file,
-        `gh api`, curl, a one-liner), or types `/ship <sha>` through the browser,
-        computer-use or a GitHub connector
-- then: the hook denies it; reading comments, `gh pr create` and `gh pr review` still pass;
-        `test_ship_comment_guard.py` passes
+- when: an agent posts a PR or issue comment holding `/ship` and a sha or a built value
+        (shell value, f-string, `+`, `.format`, a variable set to `/ship`), through Bash or
+        the terminal panel (inline, line continuation, heredoc, a body file named after a
+        `cd` or written earlier in the command, `gh api` REST or GraphQL `addComment`, curl,
+        a Python or Node one-liner), or types or sends it through any MCP tool that writes
+        (browser, computer-use, agent-desktop, any GitHub connector)
+- then: the hook denies it; reading comments (`gh api -X GET`, curl without a write flag,
+        read-only MCP tools), `gh pr create`, `gh pr review` and statements that only mention
+        `/ship` still pass; `test_ship_comment_guard.py` passes. A command that writes its own
+        HTTP client gets past the hook (NG1)
 
 ### AC11: Today's CI still runs
 - traces: G3

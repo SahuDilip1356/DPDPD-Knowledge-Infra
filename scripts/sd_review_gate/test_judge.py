@@ -46,6 +46,17 @@ class TestJudge(unittest.TestCase):
     def test_capital_command_sets(self):
         self.assertEqual(self.verdict(event("/Ship " + HEAD))[0], "set")
 
+    # AC5: an app posting as Dilip (security A1)
+    def test_posted_through_an_app_ignored(self):
+        ev = event("/ship " + HEAD)
+        ev["comment"]["performed_via_github_app"] = {"slug": "claude"}
+        self.assertEqual(self.verdict(ev)[0], "ignore")
+
+    def test_no_app_field_still_sets(self):
+        ev = event("/ship " + HEAD)
+        ev["comment"]["performed_via_github_app"] = None
+        self.assertEqual(self.verdict(ev)[0], "set")
+
     # AC4: short, wrong or stale sha
     def test_short_sha_refused(self):
         action, reason = self.verdict(event("/ship 587c198"))
