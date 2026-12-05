@@ -27,7 +27,9 @@ push leaves the new head without it.
 The mark comes from Dilip's own comment `/ship <sha>` on the PR, checked by a workflow
 on main. A status posted with a personal token does not count. Agents act on GitHub as a
 separate agent account, so a `/ship` from an agent is not Dilip's and the workflow ignores
-it; a local hook also stops the attempt as a courtesy.
+it; a local hook also stops the attempt as a courtesy. The agent account covers `gh` run
+through Dilip's gh guard by an agent that marks itself (Claude Code, Codex, an AI_AGENT
+setting). The paths it does not cover are listed under AC12.
 
 ### G3: Today's flow stays short
 Review, Ship verdict, Dilip's comment, merge. One line typed by Dilip on the PR, which
@@ -69,7 +71,9 @@ cannot change the check that judges it.
 ### A5: The agent account can work through a classic token
 GitHub's fine-grained tokens cannot reach a repository the account only collaborates on
 (docs: "Managing your personal access tokens", limitations), so the agent account uses a
-classic token with only `public_repo`, which its collaborator role limits to this repo.
+classic token with only `public_repo`. On Dilip's repos the collaborator role limits it to
+this one; it can also write to the agent's own public repos and comment on any public repo
+as the agent, which never counts as Dilip.
 - validate_by: T6: `gh api user --jq .login` from an agent prints the agent account, and
   `gh pr view` on this repo works
 

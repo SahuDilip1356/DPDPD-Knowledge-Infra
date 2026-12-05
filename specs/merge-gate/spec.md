@@ -112,5 +112,15 @@ Agents never post `/ship`. A hook refuses any agent command that would.
 - when: an agent (CLAUDECODE, AI_AGENT or CODEX_* set) runs `gh`
 - then: gh runs with the agent account's token, Dilip's own terminal is untouched, a missing
         Keychain item is reported on stderr, and the token is never printed
-        (`test_gh_guard_identity.py`); on the throwaway PR a `/ship <H>` posted by an agent is
-        ignored by the workflow and sets nothing
+        (`test_gh_guard_identity.py`); an agent cannot run `gh auth token -u`, `auth switch`,
+        `auth login` or `auth status --show-token`; on the throwaway PR a `/ship <H>` posted by
+        an agent is ignored by the workflow and sets nothing
+- known gaps, where an honest agent still acts as Dilip and only the courtesy hook (Claude
+  Code only) stands in the way:
+  - `git push` uses Dilip's saved git login; a push cannot post a comment
+  - gh run by its full path, or from a shell where `~/.local/bin` is not first on PATH
+  - an agent that sets no marker (Cursor until T6 checks it; the terminal panel until T6
+    checks it)
+  - Dilip's signed-in browser driven by an agent, and a GitHub MCP connector signed in as
+    Dilip (none connected today)
+  - no agent token in the Keychain: gh says so and runs as Dilip

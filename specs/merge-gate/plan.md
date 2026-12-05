@@ -70,5 +70,9 @@ on main, so the gate can pass from day one.
          specs/merge-gate/README.md
 - risk: tier1
 - notes: the gh_guard switch is built; Dilip creates the account, invites it, makes the
-         classic `public_repo` token and stores it in the Keychain (README steps)
+         classic `public_repo` token and stores it in the Keychain (README steps). Then, as
+         an agent: `gh api user --jq .login` prints the agent account from Claude Code, from
+         the terminal panel and from Cursor (a surface that prints Dilip is written down as a
+         gap in AC12); `gh pr create` and `gh pr comment` with a harmless body work on the
+         throwaway PR, so `public_repo` is enough
 - verify: python3 ~/.claude/hooks/sd/tests/test_gh_guard_identity.py

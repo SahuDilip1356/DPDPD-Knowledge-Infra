@@ -24,7 +24,8 @@ nothing an agent posts can mark a PR. About 15 minutes.
 1. **Create the account.** Sign out of GitHub (or use a private window), sign up at
    github.com/signup with an email of yours that has no GitHub account yet; a Gmail
    `+agent` address works. Pick a username such as `sahudilip-agent`. GitHub allows one
-   free machine account per person. Turn on two-factor authentication for it.
+   free machine account per person. Confirm the email GitHub sends, then turn on
+   two-factor authentication for the account.
 2. **Invite it.** As yourself: the repo's Settings → Collaborators → Add people → the agent
    username. Sign in as the agent and accept the invitation (from its email or
    github.com/notifications). It gets write access: push, open PRs, comment, merge once
@@ -42,6 +43,10 @@ nothing an agent posts can mark a PR. About 15 minutes.
 
 5. **Check it.** In a Claude session, ask the agent to run `gh api user --jq .login`. It
    should print the agent username. Your own terminal still prints yours.
+
+What it does not cover: `git push` still uses your saved git login (a push cannot post a
+comment), and an agent in Cursor or the terminal panel runs as the agent only if it marks
+itself; T6 checks both, and the spec's AC12 lists every gap.
 
 When the token expires, make a new one (step 3) and replace it: run
 `security delete-generic-password -s sd-agent-github`, then step 4 again. To stop using
