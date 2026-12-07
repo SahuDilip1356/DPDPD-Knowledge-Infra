@@ -1,6 +1,6 @@
 # Intent: no merge into main without a Ship review of the exact head
 
-**Status:** draft, evals pending Dilip's approval
+**Status:** approved by Dilip 2026-12-05 (PR #22)
 **Owner:** Dilip Sahu
 **Date:** 2026-12-05
 

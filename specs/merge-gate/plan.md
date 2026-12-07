@@ -1,6 +1,6 @@
 # Plan: merge gate on main
 
-**Status:** draft, evals pending Dilip's approval
+**Status:** approved by Dilip 2026-12-05 and built in PR #22; T1, T5 and T6 still open
 **Spec:** ./spec.md
 **Date:** 2026-12-05
 
