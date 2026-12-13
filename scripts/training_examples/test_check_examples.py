@@ -5,7 +5,6 @@ Each test class names the eval in EVALS-structured-answers.md it covers.
 """
 
 import os
-import re
 import subprocess
 import sys
 import unittest
@@ -893,16 +892,11 @@ class TestFailClosedPart(Base):
            "They take part in a.", "It applies in part; ii.", "It applies in part, (b).",
            "It applies in part, — b.", "It is re-take part.", "It applies in part. A to c applies.",
            "It applies in part, I.", "See mid-part b.", "See counter–part b.")   # E43: only " in", a mark or the end may follow
-    GOOD = ("It applies in part, because of consent.", "It applies in part; the rest waits.",
-            "It applies only in part.", "It is part-time work.", "Its counterpart is the same.",
+    GOOD = ("It is part-time work.", "Its counterpart is the same.",
             "It is partly done.", "Apart from that, nothing.", "The department decides.",
             "Part of it applies.", "Parts of it apply.", "Both parties agree.", "In particular, it applies.",
-            "They take part in it.", "She took part.", "It is part and parcel of the duty.",
-            "They take part.", "Take part, as needed.", "It applies in part, because of consent.",
-            "They take part in the process.",
-            # F17 (E46, E47) and F15 (E49): ordinary English that E43 and E36 failed
-            "They take part in a hearing.", "They take part in one audit.", "They take part in AI work.",
-            "It applies in part, I think.", "They take part. A notice follows.",
+            "It is part and parcel of the duty.",
+            # F15 (E49): ordinary English that E36 failed
             "A third-party processor applies.", "A counter-party agrees.", "It is a multi-party deal.",
             "The third-parties agree.", "The particulars of the notice follow.")
 
@@ -912,24 +906,36 @@ class TestFailClosedPart(Base):
             self.bad(ex("From {date:rules-r7}, report {ref:rules-r7}. " + t, [claim("rules-r7")]), "prose has")
 
     def test_fixed_english_passes(self):                                    # E36, E52
-        for t in (t for t in self.GOOD if t not in self.E52_STRICT):
+        for t in self.GOOD:
             self.ok(self.c7(t))
             self.ok(ex("From {date:rules-r7}, report {ref:rules-r7}. " + t, [claim("rules-r7")]))
 
-    # E52: "take part" and "in part" always fail. The cases E43, E46 and E47 let pass are kept
-    # here as accepted strict fails, and every leak the reviews found fails too.
-    E52_STRICT = tuple(t for t in GOOD if re.search(r"(?i)\b(?:take|takes|took|taking|in) part\b", t)) + (
-        "It is, in part, a matter of design.", "It applies in part because of consent.",
-        "It applies in part, mix.", "It applies in part", "It applies in part.")
+    # E52: "take part" and "in part" always fail. The sentences E43, E46 and E47 once let pass
+    # (they sat in GOOD before E52) are kept here as accepted strict fails, and every leak the
+    # reviews found fails too.
+    E52_STRICT = ("It applies in part, because of consent.", "It applies in part; the rest waits.",
+                  "It applies only in part.", "They take part in it.", "She took part.", "They take part.",
+                  "Take part, as needed.", "They take part in the process.",
+                  "They take part in a hearing.", "They take part in one audit.", "They take part in AI work.",
+                  "It applies in part, I think.", "They take part. A notice follows.",
+                  "It is, in part, a matter of design.", "It applies in part because of consent.",
+                  "It applies in part, mix.", "It applies in part", "It applies in part.")
     E52_LEAKS = ("They take part in — b.", "They take part in “b”.", "They take part in: b.",   # F21
                  "They take part in a b.", "They take part in one ii.", "It applies in part, I b.",  # F22
-                 "They take part. A B applies.", "They take part in bb.")                          # F23
+                 "They take part. A B applies.", "They take part in bb.",                          # F23
+                 "It applies within part.", "Begin part two.")                                  # PR #26 review
 
     def test_take_part_and_in_part_always_fail(self):                      # E52
         self.assertTrue(len(self.E52_STRICT) >= 12)
         for t in self.E52_STRICT + self.E52_LEAKS:
             self.bad(self.c7(t), "claim 1")
             self.bad(ex("From {date:rules-r7}, report {ref:rules-r7}. " + t, [claim("rules-r7")]), "prose has")
+
+    def test_part_error_lists_every_allowed_phrase(self):                  # E36, PR #21 N2
+        errs = c.check_unit_words("We did our part.")
+        self.assertTrue(errs)
+        for phrase in ("part of", "parts of", "part and parcel", "part-time", "third-party"):
+            self.assertIn(phrase, errs[0])
 
     def test_accepted_strict_fails(self):                                  # E48
         self.bad(self.c7("The particles of it matter."), "claim 1")
