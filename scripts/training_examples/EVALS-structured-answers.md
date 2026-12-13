@@ -595,3 +595,32 @@ as accepted strict fails. "participate" and "partly" pass, as do "part of", "par
 "part and parcel", "third-party" and "particulars". 140 tests pass. The mutation run kills 81
 of 81: eight mutants for the withdrawn rules are gone, and one for E52 is new. Batches 01 to
 06 report 0 failing at check dates 2026-12-01 and 2027-06-01.
+
+## Close the "part of" gap (approved by Dilip on 2026-12-13)
+
+E36 let "part of" and "parts of" pass whatever followed, so "It is part of b.", "Parts of b and
+c apply." and "It is part of iv." passed. Batches 01 to 06 use the phrase only before "a",
+"the" and "another". Following REVIEW.md, the fix is a list of what may follow.
+
+- **E53.** After "part of" or "parts of", the next word must be one of: a, an, the, another,
+  any, each, every, this, that, these, those, its, their, our, your, his, her, my, it, them.
+  A label, a number word, punctuation or the end of the text fails. "part and parcel" is
+  unchanged. The error message lists the allowed words.
+- **E54.** After one of those words other than "it" and "them", the next word may not be one or
+  two letters or a valid roman numeral ("part of a b", "part of the iv").
+
+These pass: "It is part of a class.", "It is part of the Data Protection Board's work.", "It is
+part of the DPDP Act.", "It is part of the design.", "It is part of another notice.", "Parts of
+the notice are late.", "Part of it is late.", "It is part and parcel of the duty.", "It is part
+of any civil claim.", "It is part of their duty." These fail: "It is part of b.", "It is part of
+B.", "Parts of b and c apply.", "It is part of iv.", "It is part of IV.", "It is part of xiv.",
+"It is part of bb.", "It is part of b of the Rules.", "It is part of a b.", "It is part of the
+iv.", "It is part of one.", "It is part of.", "It is part of “b”.", "It is part of — b."
+Accepted strict fails: "It is part of a mix." ("mix" is a roman numeral), "It is part of Data
+Protection.", "It is part of what we do."
+
+**Build result (2026-12-13).** Each must-fail sentence failed and each must-pass sentence passed
+once the rule was in; the two new tests failed before it. 143 tests pass across the folder (121
+in the checker's file). The mutation run kills 83 of 83, two of them new: letting any word follow
+"part of" (E53) and dropping the label check after a determiner (E54). Batches 01 to 06 report 0
+failing at check dates 2026-12-01 and 2027-06-01, with no row reworded.

@@ -111,6 +111,9 @@ MUTANTS = {
         mm.group(0).lower() in ("part", "parts"))(m._part_word_ok)),
     "E52 take part and in part allowed again": lambda m: setattr(m, "_part_word_ok", (lambda f: lambda prose, mm: f(prose, mm) or (
         mm.group(0).lower() == "part" and bool(re.search(r"(?i)(?:\b(?:take|takes|took|taking|in)) $", prose[:mm.start()]))))(m._part_word_ok)),
+    "E53 any word after part of": lambda m: setattr(m, "PART_OF_NEXT", type("AnyWord", (list,), {
+        "__contains__": lambda self, w: True})(m.PART_OF_NEXT)),
+    "E54 no label check after a determiner": lambda m: setattr(m, "LABEL_SHAPE", re.compile(r"(?!)")),
     "E49 hyphen prefix before a listed word": lambda m: setattr(m, "_prefixed_ok", lambda w: False),
     "E38 E10 split skips e.g.": lambda m: setattr(m, "SPLIT_END", m.SENTENCE_END),
     "E40 empty input": lambda m: setattr(m, "read_rows", lambda path: [__import__("json").loads(x) for x in open(path) if x.strip()]),

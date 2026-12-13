@@ -945,6 +945,32 @@ class TestFailClosedPart(Base):
                   "It is part of the duty.", "Some parts of it follow.", "It is part and parcel of the duty."):
             self.ok(self.c7(t))
 
+    # E53, E54: the word after "part of" / "parts of" comes from a fixed list, and a word shaped
+    # like a label may not follow a determiner on it.
+    E53_GOOD = ("It is part of a class.", "It is part of the Data Protection Board's work.",
+                "It is part of the DPDP Act.", "It is part of the design.", "It is part of another notice.",
+                "Parts of the notice are late.", "Part of it is late.", "It is part and parcel of the duty.",
+                "It is part of any civil claim.", "It is part of their duty.")
+    E53_BAD = ("It is part of b.", "It is part of B.", "Parts of b and c apply.", "It is part of iv.",
+               "It is part of IV.", "It is part of xiv.", "It is part of bb.", "It is part of b of the Rules.",
+               "It is part of a b.", "It is part of the iv.", "It is part of one.", "It is part of.",
+               "It is part of “b”.", "It is part of — b.")
+    E53_STRICT = ("It is part of a mix.", "It is part of Data Protection.", "It is part of what we do.")
+
+    def test_part_of_takes_only_listed_words(self):                        # E53, E54
+        for t in self.E53_GOOD:
+            self.assertEqual(c.check_unit_words(t), [], t)
+        for t in self.E53_BAD + self.E53_STRICT:
+            errs = c.check_unit_words(t)
+            self.assertTrue(errs, t)
+            self.assertIn("after \"part of\"", errs[0], t)
+            self.assertIn("another", errs[0], t)
+
+    def test_part_of_leaks_fail_in_claims_and_answers(self):               # E53, E54
+        for t in self.E53_BAD:
+            self.bad(self.c7(t), "claim 1")
+            self.bad(ex("From {date:rules-r7}, report {ref:rules-r7}. " + t, [claim("rules-r7")]), "prose has")
+
     def test_old_label_reader_is_gone(self):                                # E37
         for name in ("PART_REF", "PART_TOKEN", "PART_JOIN", "PART_SEP", "PART_PAREN", "PART_SHORT_WORDS",
                      "_part_labels_in", "_is_part_label"):

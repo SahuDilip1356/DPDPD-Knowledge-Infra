@@ -129,6 +129,11 @@ PART_WORDS_OK = set(
     "party parties partly partial partially particular particularly participant participants "
     "participate participates participated participating participation partner partners "
     "partnership partnerships part-time particulars".split())             # E49: + particulars
+# E53: the only words that may follow "part of" or "parts of". E54: after a determiner on this
+# list (all but "it" and "them"), the next word may not be shaped like a label.
+PART_OF_NEXT = ("a an the another any each every this that these those its their our your his "
+                "her my it them").split()
+LABEL_SHAPE = re.compile(r"(?i)[a-z]{1,2}|m{0,4}(?:cm|cd|d?c{0,3})(?:xc|xl|l?x{0,3})(?:ix|iv|v?i{0,3})")
 # A part marker such as (q), (zz) or (xiv) in prose names a clause outside any slot.
 PART_MARKER = re.compile(r"(?<![A-Za-z])\(\s*(?:[a-z]{1,2}|[ivxlcdm]{1,6}|[IVXLCDM]{1,6})\s*\)"
                          r"|(?<=[A-Za-z])\((?!s\)|es\))\s*\w{1,6}\s*\)")
@@ -730,7 +735,8 @@ def check_characters(prose):                                                # E4
 
 def _part_word_ok(prose, m):                                                # E36, E49, E52
     """True if the "part" word at m is fixed English: a word on PART_WORDS_OK, a hyphen prefix
-    before one ("third-party", E49), or "part of", "parts of", "part and parcel". "take part"
+    before one ("third-party", E49), "part of" or "parts of" before a listed word (E53, E54), or
+    "part and parcel". "take part"
     and "in part" always fail (E52): writers use "participate" and "partly"."""
     word = m.group(0).lower()
     if word in PART_WORDS_OK or _prefixed_ok(word):
@@ -738,8 +744,12 @@ def _part_word_ok(prose, m):                                                # E3
     if word not in ("part", "parts"):
         return False
     after = prose[m.end():]
-    if re.match(r" of(?![A-Za-z])", after, re.I):
-        return True
+    of = re.match(r" of ([A-Za-z]+)(?: ([A-Za-z]+))?", after, re.I)
+    if of:                                                                  # E53, E54
+        nxt, then = of.group(1).lower(), of.group(2)
+        if nxt not in PART_OF_NEXT:
+            return False
+        return nxt in ("it", "them") or not (then and LABEL_SHAPE.fullmatch(then))
     return word == "part" and bool(re.match(r" and parcel(?![A-Za-z])", after, re.I))
 
 
@@ -770,7 +780,8 @@ def check_unit_words(prose):                                                # E5
     for ref in _part_words_in(prose):
         errs.append(f"prose has {ref!r}: \"part\" is a reference word; a part may only enter "
                     "through a slot (allowed: part of, parts of, part and parcel, part-time, third-party; write "
-                    "'participate' or 'partly' for 'take part' or 'in part')")
+                    "'participate' or 'partly' for 'take part' or 'in part'; after \"part of\" write one "
+                    "of: " + ", ".join(PART_OF_NEXT) + ", and no label after it)")
         break
     for pat, why in ((PER_CENT, "a percentage"), (PART_MARKER, "a part marker")):
         m = pat.search(prose)
