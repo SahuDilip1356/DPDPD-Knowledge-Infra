@@ -5,7 +5,6 @@ Each test class names the eval in EVALS-structured-answers.md it covers.
 """
 
 import os
-import re
 import subprocess
 import sys
 import unittest
@@ -923,7 +922,8 @@ class TestFailClosedPart(Base):
                   "It applies in part, mix.", "It applies in part", "It applies in part.")
     E52_LEAKS = ("They take part in — b.", "They take part in “b”.", "They take part in: b.",   # F21
                  "They take part in a b.", "They take part in one ii.", "It applies in part, I b.",  # F22
-                 "They take part. A B applies.", "They take part in bb.")                          # F23
+                 "They take part. A B applies.", "They take part in bb.",                          # F23
+                 "It applies within part.", "Begin part two.")                                  # PR #26 review
 
     def test_take_part_and_in_part_always_fail(self):                      # E52
         self.assertTrue(len(self.E52_STRICT) >= 12)
