@@ -769,7 +769,7 @@ def check_unit_words(prose):                                                # E5
             break
     for ref in _part_words_in(prose):
         errs.append(f"prose has {ref!r}: \"part\" is a reference word; a part may only enter "
-                    "through a slot (allowed: part of, parts of, part-time, third-party; write "
+                    "through a slot (allowed: part of, parts of, part and parcel, part-time, third-party; write "
                     "'participate' or 'partly' for 'take part' or 'in part')")
         break
     for pat, why in ((PER_CENT, "a percentage"), (PART_MARKER, "a part marker")):

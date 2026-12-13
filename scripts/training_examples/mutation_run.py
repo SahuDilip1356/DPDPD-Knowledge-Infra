@@ -103,6 +103,7 @@ MUTANTS = {
     "E36 part words": lambda m: setattr(m, "PART_WORD", NEVER),
     "E36 subpart and x-part heads": lambda m: setattr(m, "PART_WORD", re.compile(r"(?i)(?<![A-Za-z])part[A-Za-z]*")),
     "E36 run-together labels": lambda m: setattr(m, "PART_WORD", re.compile(r"(?i)(?<![A-Za-z])(?:[A-Za-z]+-)?(?:sub-?)?parts?(?![A-Za-z])")),
+    # Overlaps the E52 mutant below but is kept: only this one also lets "within part" through.
     "E36 in part before any word": lambda m: setattr(m, "_part_word_ok", (lambda f: lambda prose, mm: f(prose, mm) or (
         mm.group(0).lower() == "part" and prose[:mm.start()].lower().endswith("in ")))(m._part_word_ok)),
     "E36 part before any word": lambda m: setattr(m, "_part_word_ok", (lambda f: lambda prose, mm: f(prose, mm) or
