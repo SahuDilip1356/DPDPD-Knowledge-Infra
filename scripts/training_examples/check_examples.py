@@ -129,11 +129,13 @@ PART_WORDS_OK = set(
     "party parties partly partial partially particular particularly participant participants "
     "participate participates participated participating participation partner partners "
     "partnership partnerships part-time particulars".split())             # E49: + particulars
-# E53: the only words that may follow "part of" or "parts of". E54: after a determiner on this
-# list (all but "it" and "them"), the next word may not be shaped like a label.
-PART_OF_NEXT = ("a an the another any each every this that these those its their our your his "
-                "her my it them").split()
-LABEL_SHAPE = re.compile(r"(?i)[a-z]{1,2}|m{0,4}(?:cm|cd|d?c{0,3})(?:xc|xl|l?x{0,3})(?:ix|iv|v?i{0,3})")
+# E53 v2: "part" passes only as the start of one of the exact phrases the batches use. E54 v2:
+# after the phrase, the first word before a slot or a sentence end may not be shaped like a label.
+PART_PHRASES = ("part of a class", "part of another", "part of the Act", "part of the DPDP Act",
+                "part of the Data Principal", "part of the design")
+PART_PHRASE = re.compile(r"(?:part|Part) of (?:a class|another|the Act|the DPDP Act|the Data Principal|the design)"
+                         r"(?![A-Za-z])")
+LABEL_SHAPE = re.compile(r"(?i)[a-z]|([a-z])\1|m{0,4}(?:cm|cd|d?c{0,3})(?:xc|xl|l?x{0,3})(?:ix|iv|v?i{0,3})")
 # A part marker such as (q), (zz) or (xiv) in prose names a clause outside any slot.
 PART_MARKER = re.compile(r"(?<![A-Za-z])\(\s*(?:[a-z]{1,2}|[ivxlcdm]{1,6}|[IVXLCDM]{1,6})\s*\)"
                          r"|(?<=[A-Za-z])\((?!s\)|es\))\s*\w{1,6}\s*\)")
@@ -735,22 +737,26 @@ def check_characters(prose):                                                # E4
 
 def _part_word_ok(prose, m):                                                # E36, E49, E52
     """True if the "part" word at m is fixed English: a word on PART_WORDS_OK, a hyphen prefix
-    before one ("third-party", E49), "part of" or "parts of" before a listed word (E53, E54), or
-    "part and parcel". "take part"
+    before one ("third-party", E49), or the start of one of PART_PHRASES with no label after it
+    (E53 v2, E54 v2). "take part"
     and "in part" always fail (E52): writers use "participate" and "partly"."""
     word = m.group(0).lower()
     if word in PART_WORDS_OK or _prefixed_ok(word):
         return True
-    if word not in ("part", "parts"):
-        return False
-    after = prose[m.end():]
-    of = re.match(r" of ([A-Za-z]+)(?: ([A-Za-z]+))?", after, re.I)
-    if of:                                                                  # E53, E54
-        nxt, then = of.group(1).lower(), of.group(2)
-        if nxt not in PART_OF_NEXT:
+    phrase = PART_PHRASE.match(prose, m.start())                            # E53 v2
+    return bool(phrase) and not _label_after(prose[phrase.end():])
+
+
+def _label_after(rest):                                                     # E54 v2
+    """True if the first word after a part phrase, before a slot or a sentence end, is shaped like
+    a label. Spaces, quotes, commas, dashes and other marks in between are skipped."""
+    rest = re.sub(r"^['’]s(?![A-Za-z])", "", rest)                          # "the Data Principal's"
+    for ch_m in re.finditer(r"[A-Za-z]+|[{.?!]", rest):
+        tok = ch_m.group(0)
+        if not tok.isalpha():
             return False
-        return nxt in ("it", "them") or not (then and LABEL_SHAPE.fullmatch(then))
-    return word == "part" and bool(re.match(r" and parcel(?![A-Za-z])", after, re.I))
+        return bool(LABEL_SHAPE.fullmatch(tok))
+    return False
 
 
 def _prefixed_ok(word):                                                     # E49
@@ -779,9 +785,9 @@ def check_unit_words(prose):                                                # E5
             break
     for ref in _part_words_in(prose):
         errs.append(f"prose has {ref!r}: \"part\" is a reference word; a part may only enter "
-                    "through a slot (allowed: part of, parts of, part and parcel, part-time, third-party; write "
-                    "'participate' or 'partly' for 'take part' or 'in part'; after \"part of\" write one "
-                    "of: " + ", ".join(PART_OF_NEXT) + ", and no label after it)")
+                    "through a slot. \"part\" may appear only in: " + ", ".join(PART_PHRASES)
+                    + ", part-time, third-party (no label after the phrase); write 'participate' or "
+                    "'partly' for 'take part' or 'in part'")
         break
     for pat, why in ((PER_CENT, "a percentage"), (PART_MARKER, "a part marker")):
         m = pat.search(prose)

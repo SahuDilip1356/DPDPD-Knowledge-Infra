@@ -111,9 +111,10 @@ MUTANTS = {
         mm.group(0).lower() in ("part", "parts"))(m._part_word_ok)),
     "E52 take part and in part allowed again": lambda m: setattr(m, "_part_word_ok", (lambda f: lambda prose, mm: f(prose, mm) or (
         mm.group(0).lower() == "part" and bool(re.search(r"(?i)(?:\b(?:take|takes|took|taking|in)) $", prose[:mm.start()]))))(m._part_word_ok)),
-    "E53 any word after part of": lambda m: setattr(m, "PART_OF_NEXT", type("AnyWord", (list,), {
-        "__contains__": lambda self, w: True})(m.PART_OF_NEXT)),
-    "E54 no label check after a determiner": lambda m: setattr(m, "LABEL_SHAPE", re.compile(r"(?!)")),
+    "E53 v2 any part of phrase": lambda m: setattr(m, "PART_PHRASE", re.compile(r"(?i)parts? of ")),
+    "E54 v2 no label check after the phrase": lambda m: setattr(m, "_label_after", lambda rest: False),
+    "E54 v2 label check only after plain spaces": lambda m: setattr(m, "_label_after", lambda rest: (
+        lambda mm: bool(mm) and bool(m.LABEL_SHAPE.fullmatch(mm.group(1))))(re.match(r" +([A-Za-z]+)", rest))),
     "E49 hyphen prefix before a listed word": lambda m: setattr(m, "_prefixed_ok", lambda w: False),
     "E38 E10 split skips e.g.": lambda m: setattr(m, "SPLIT_END", m.SENTENCE_END),
     "E40 empty input": lambda m: setattr(m, "read_rows", lambda path: [__import__("json").loads(x) for x in open(path) if x.strip()]),
