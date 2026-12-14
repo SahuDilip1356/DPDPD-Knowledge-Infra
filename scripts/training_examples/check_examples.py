@@ -130,12 +130,13 @@ PART_WORDS_OK = set(
     "participate participates participated participating participation partner partners "
     "partnership partnerships part-time particulars".split())             # E49: + particulars
 # E53 v2: "part" passes only as the start of one of the exact phrases the batches use. E54 v2:
-# after the phrase, the first word before a slot or a sentence end may not be shaped like a label.
+# after the phrase, the first word before a sentence end may not be shaped like a label. The label
+# shapes are the ones the law text uses: a to z, za, zb, ob and roman numerals (PR #27 round 2).
 PART_PHRASES = ("part of a class", "part of another", "part of the Act", "part of the DPDP Act",
                 "part of the Data Principal", "part of the design")
 PART_PHRASE = re.compile(r"(?:part|Part) of (?:a class|another|the Act|the DPDP Act|the Data Principal|the design)"
                          r"(?![A-Za-z])")
-LABEL_SHAPE = re.compile(r"(?i)[a-z]|([a-z])\1|m{0,4}(?:cm|cd|d?c{0,3})(?:xc|xl|l?x{0,3})(?:ix|iv|v?i{0,3})")
+LABEL_SHAPE = re.compile(r"(?i)[a-z]|([a-z])\1|z[a-z]|ob|m{0,4}(?:cm|cd|d?c{0,3})(?:xc|xl|l?x{0,3})(?:ix|iv|v?i{0,3})")
 # A part marker such as (q), (zz) or (xiv) in prose names a clause outside any slot.
 PART_MARKER = re.compile(r"(?<![A-Za-z])\(\s*(?:[a-z]{1,2}|[ivxlcdm]{1,6}|[IVXLCDM]{1,6})\s*\)"
                          r"|(?<=[A-Za-z])\((?!s\)|es\))\s*\w{1,6}\s*\)")
@@ -748,10 +749,11 @@ def _part_word_ok(prose, m):                                                # E3
 
 
 def _label_after(rest):                                                     # E54 v2
-    """True if the first word after a part phrase, before a slot or a sentence end, is shaped like
-    a label. Spaces, quotes, commas, dashes and other marks in between are skipped."""
+    """True if the first word after a part phrase, before a sentence end, is shaped like a label.
+    Spaces, quotes, commas, dashes and other marks in between are skipped. A slot has already been
+    read as a space (prose_of). A . ? or ! ends the sentence only before a space, a quote or the end."""
     rest = re.sub(r"^['’]s(?![A-Za-z])", "", rest)                          # "the Data Principal's"
-    for ch_m in re.finditer(r"[A-Za-z]+|[{.?!]", rest):
+    for ch_m in re.finditer(r"[A-Za-z]+|[.?!](?=\s|[\"'’”]|$)", rest):
         tok = ch_m.group(0)
         if not tok.isalpha():
             return False

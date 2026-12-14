@@ -958,7 +958,14 @@ class TestFailClosedPart(Base):
                "It is part of the Act b.", "It is part of the design, iv.", "It is part of a class “b”.",
                "It is part of another — bb.", "It is part of the Act; b.",
                "It is part of the act.", "It is part of  the Act.", "It is part of a classes.",
-               "It is part of the designs.", "It is PART of the Act.")
+               "It is part of the designs.", "It is PART of the Act.",
+               # round 2 (F4, security F2): the Act's own labels za and zb, and ob
+               "It is part of the Act; zb.", "It is part of the Act, za.", "It is part of the Data Principal za.",
+               "Part of the design zb applies.", "It is part of the Act za.", "It is part of the DPDP Act, za, applies.",
+               "It is part of the design “zb”.", "Part of a class za applies.", "It is part of another za.",
+               "Part of the Data Principal-zb applies.", "It is part of the Act ob.",
+               # round 2 (security A3): a full stop with no space after it is not a sentence end
+               "It is part of the Act.iv applies.", "It is part of the Act.b", "It is part of the design?zb.")
     E53_STRICT = ("Parts of the notice are late.", "Part of it is late.", "It is part of any civil claim.",
                   "It is part of their duty.", "It is part and parcel of the duty.",
                   "It is part of the Data Protection Board's work.", "It is part of the design a firm uses.",
@@ -978,9 +985,13 @@ class TestFailClosedPart(Base):
 
     def test_no_label_after_a_phrase_whatever_the_separator(self):         # E54 v2, PR #27 F1
         for sep in self.SEPARATORS:
-            for label in ("b", "iv", "bb", "IV"):
+            for label in ("b", "iv", "bb", "IV", "za", "zb", "ob"):
                 self._part_bad(f"It is part of the Act{sep}{label}.")
-        self.assertEqual(c.check_unit_words("It is part of a class {ref:act-s2}."), [])
+        # a slot reads as a space (prose_of), so the word after it is checked
+        self._part_bad("It is part of a class   iv.")
+        self.assertEqual(c.check_unit_words("It is part of the design. A notice follows."), [])
+        self.assertEqual(c.check_unit_words("It is part of the design.” A notice follows."), [])
+        self.assertEqual(c.check_unit_words("Is it part of the design? Yes."), [])
 
     def test_part_of_leaks_fail_in_claims_and_answers(self):               # E53 v2, E54 v2
         for t in self.E53_BAD:
