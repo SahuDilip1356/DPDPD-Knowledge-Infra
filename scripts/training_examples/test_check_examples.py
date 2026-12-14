@@ -200,7 +200,7 @@ class TestE5UnitAndReferenceWords(Base):
 
     def test_the_rules_and_ordinary_words_pass(self):
         for w in ("under the Rules", "under the DPDP Rules", "today", "on Monday", "partly,", "first",
-                  "the second step", "part of the duty"):
+                  "the second step", "part of the design"):   # E53 v2
             self.ok(self.t(w))
 
 
@@ -811,7 +811,7 @@ class TestClaimsRound2(Base):
                   "See parts b and z.", "See part iv.", "See Part-b.", "See part B.", "See part (b)."):
             self.bad(self.c7(t), "claim 1")
             self.bad(ex("From {date:rules-r7}, " + t + " {ref:rules-r7}", [claim("rules-r7")]), "prose has")
-        self.ok(self.c7("It is part of the duty."))
+        self.ok(self.c7("It is part of the design."))                         # E53 v2
         for t in ("It is in part a matter of design.", "Other parts follow.", "Both parts mix."):  # E36
             self.bad(self.c7(t), "claim 1")
 
@@ -838,10 +838,9 @@ class TestClaimsRound3(Base):
            "See part a and b.", "See parts mix and b.", "See Part IV.", "See parts one and two.",
            "See parts a.", "Read parts a to the end.", "See part a.", "See part a, then the rest.",
            "It is in part a.")
-    GOOD = ("It is part of the duty.", "It is part-time work.",
+    GOOD = ("It is part of the design.", "It is part-time work.",          # E53 v2: only listed phrases
             "Apart from that, nothing.",
-            "Its counterpart is the same.",
-            "It is part and parcel of the duty.", "Some parts of it follow.")
+            "Its counterpart is the same.")
     # Passed in round 3; E36 fails them closed.
     NOW_BAD = ("It is in part a matter of design.", "Both parts mix.", "We did our part. A notice follows.",
                "It is, in part, a matter of design.", "Take part, as needed.")   # E52: both phrases fail
@@ -894,8 +893,7 @@ class TestFailClosedPart(Base):
            "It applies in part, I.", "See mid-part b.", "See counter–part b.")   # E43: only " in", a mark or the end may follow
     GOOD = ("It is part-time work.", "Its counterpart is the same.",
             "It is partly done.", "Apart from that, nothing.", "The department decides.",
-            "Part of it applies.", "Parts of it apply.", "Both parties agree.", "In particular, it applies.",
-            "It is part and parcel of the duty.",
+            "Both parties agree.", "In particular, it applies.",
             # F15 (E49): ordinary English that E36 failed
             "A third-party processor applies.", "A counter-party agrees.", "It is a multi-party deal.",
             "The third-parties agree.", "The particulars of the notice follow.")
@@ -934,7 +932,8 @@ class TestFailClosedPart(Base):
     def test_part_error_lists_every_allowed_phrase(self):                  # E36, PR #21 N2
         errs = c.check_unit_words("We did our part.")
         self.assertTrue(errs)
-        for phrase in ("part of", "parts of", "part and parcel", "part-time", "third-party"):
+        for phrase in ("part of a class", "part of another", "part of the Act", "part of the DPDP Act",
+                       "part of the Data Principal", "part of the design", "part-time", "third-party"):  # E53 v2
             self.assertIn(phrase, errs[0])
 
     def test_accepted_strict_fails(self):                                  # E48
@@ -942,7 +941,63 @@ class TestFailClosedPart(Base):
 
     def test_participate_and_partly_pass(self):                            # E52
         for t in ("They participate in a hearing.", "It applies partly, because of consent.",
-                  "It is part of the duty.", "Some parts of it follow.", "It is part and parcel of the duty."):
+                  "It is part of the design.", "Part of a class applies."):        # E53 v2
+            self.ok(self.c7(t))
+
+    # E53 v2, E54 v2 (PR #27 review): "part" passes only as the start of one of the exact phrases
+    # the batches use, and no label-shaped word may follow the phrase before a slot or sentence end.
+    E53_GOOD = ("It is part of a class.", "Part of a class applies.", "It is part of another, and gains a reference.",
+                "It is part of the Act, from the date of the notification.", "It is part of the DPDP Act and Rules.",
+                "It is part of the Data Principal's notice.", "It is part of the Data Principal’s notice.",
+                "It is part of the design.", "It is part of the design. A notice follows.")
+    SEPARATORS = ("  ", ", ", "; ", ": ", " '", " \"", " ‘", " “", " — ", " – ", " -", "—", "-")
+    E53_BAD = ("It is part of b.", "Parts of b and c apply.", "It is part of iv.", "It is part of the  b.",
+               "It is part of the “b”.", "It is part of the, b.", "It is part of the—b.", "It is part of the the b.",
+               "It is part of a the iv.", "It is part of the second.", "It is part of it b.",
+               "It is part of the said b.", "It is part and parcel of b.",
+               "It is part of the Act b.", "It is part of the design, iv.", "It is part of a class “b”.",
+               "It is part of another — bb.", "It is part of the Act; b.",
+               "It is part of the act.", "It is part of  the Act.", "It is part of a classes.",
+               "It is part of the designs.", "It is PART of the Act.",
+               # round 2 (F4, security F2): the Act's own labels za and zb, and ob
+               "It is part of the Act; zb.", "It is part of the Act, za.", "It is part of the Data Principal za.",
+               "Part of the design zb applies.", "It is part of the Act za.", "It is part of the DPDP Act, za, applies.",
+               "It is part of the design “zb”.", "Part of a class za applies.", "It is part of another za.",
+               "Part of the Data Principal-zb applies.", "It is part of the Act ob.",
+               # round 2 (security A3): a full stop with no space after it is not a sentence end
+               "It is part of the Act.iv applies.", "It is part of the Act.b", "It is part of the design?zb.")
+    E53_STRICT = ("Parts of the notice are late.", "Part of it is late.", "It is part of any civil claim.",
+                  "It is part of their duty.", "It is part and parcel of the duty.",
+                  "It is part of the Data Protection Board's work.", "It is part of the design a firm uses.",
+                  # once GOOD, before E53 v2
+                  "Part of it applies.", "Parts of it apply.", "Some parts of it follow.", "It is part of the duty.")
+
+    def _part_bad(self, t):
+        errs = c.check_unit_words(t)
+        self.assertTrue(errs, t)
+        self.assertIn("part of the Data Principal", errs[0], t)
+
+    def test_part_of_takes_only_the_listed_phrases(self):                  # E53 v2, E54 v2
+        for t in self.E53_GOOD:
+            self.assertEqual(c.check_unit_words(t), [], t)
+        for t in self.E53_BAD + self.E53_STRICT:
+            self._part_bad(t)
+
+    def test_no_label_after_a_phrase_whatever_the_separator(self):         # E54 v2, PR #27 F1
+        for sep in self.SEPARATORS:
+            for label in ("b", "iv", "bb", "IV", "za", "zb", "ob"):
+                self._part_bad(f"It is part of the Act{sep}{label}.")
+        # a slot reads as a space (prose_of), so the word after it is checked
+        self._part_bad("It is part of a class   iv.")
+        self.assertEqual(c.check_unit_words("It is part of the design. A notice follows."), [])
+        self.assertEqual(c.check_unit_words("It is part of the design.” A notice follows."), [])
+        self.assertEqual(c.check_unit_words("Is it part of the design? Yes."), [])
+
+    def test_part_of_leaks_fail_in_claims_and_answers(self):               # E53 v2, E54 v2
+        for t in self.E53_BAD:
+            self.bad(self.c7(t), "claim 1")
+            self.bad(ex("From {date:rules-r7}, report {ref:rules-r7}. " + t, [claim("rules-r7")]), "prose has")
+        for t in self.E53_GOOD:
             self.ok(self.c7(t))
 
     def test_old_label_reader_is_gone(self):                                # E37

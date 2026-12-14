@@ -595,3 +595,50 @@ as accepted strict fails. "participate" and "partly" pass, as do "part of", "par
 "part and parcel", "third-party" and "particulars". 140 tests pass. The mutation run kills 81
 of 81: eight mutants for the withdrawn rules are gone, and one for E52 is new. Batches 01 to
 06 report 0 failing at check dates 2026-12-01 and 2027-06-01.
+
+## Close the "part of" gap (approved by Dilip on 2026-12-13, revised and amended 2026-12-14)
+
+E36 let "part of" and "parts of" pass whatever followed, so "It is part of b.", "Parts of b and
+c apply." and "It is part of iv." passed, and so did "It is part and parcel of b.". A first fix
+(a list of words allowed after "part of", and a label check after a determiner) was built in PR
+#27 and failed both reviews: labels still came through after two spaces, punctuation, quotes,
+dashes, a second determiner, a number word or a word in between. This was the fifth fix to the
+"part" heuristic, so under REVIEW.md it became an allow-list of the exact phrases the data uses.
+
+- **E53 v2.** "part" (or "Part") passes only as the start of one of these phrases, with single
+  spaces and in this case: "part of a class", "part of another", "part of the Act", "part of the
+  DPDP Act", "part of the Data Principal", "part of the design". These are the only uses in
+  batches 01 to 06. "parts of", "part and parcel" and every other "part of" fail. The error
+  message lists the six phrases.
+- **E54 v2.** After the phrase, the checker skips spaces and marks to the first word, stopping at
+  a sentence end. That word may not be shaped like a label. A possessive "'s" right after the
+  phrase is skipped first.
+- **E54 amendment (round 2 review, approved by Dilip on 2026-12-14).** The label shapes come from
+  the labels the law text uses: one letter, a doubled letter, "z" plus a letter (the Act's (za)
+  and (zb)), "ob", or a valid roman numeral. A . ? or ! is a sentence end only before a space, a
+  quote or the end of the text, so "It is part of the Act.iv applies." fails. A slot is already
+  read as a space before this check, so the word after a slot is checked too.
+
+These pass: "It is part of a class.", "Part of a class applies.", "It is part of another, and
+gains a reference.", "It is part of the Act, from the date of the notification.", "It is part of
+the DPDP Act and Rules.", "It is part of the Data Principal's notice.", "It is part of the
+design." and "It is part of the design. A notice follows.". Every
+leak both reviews reported fails, as do labels after an allowed phrase ("It is part of the Act
+b.", "It is part of the Act; b."), the phrase with each of thirteen separators before a label,
+near misses ("the act", "a classes", two spaces), the Act's own labels after a phrase ("It is
+part of the Act; zb.", "Part of a class za applies.") and a full stop with no space after it. Accepted strict fails: "Parts of the notice
+are late.", "Part of it is late.", "It is part of any civil claim.", "It is part of their duty.",
+"It is part and parcel of the duty.", "It is part of the Data Protection Board's work.", "It is
+part of the design a firm uses.", and the earlier GOOD sentences "Part of it applies.", "Parts of
+it apply.", "Some parts of it follow.", "It is part of the duty.".
+
+**Build result (2026-12-14).** The new tests failed before the rule was in. 144 tests pass across
+the folder (122 in the checker's file). The mutation run kills 84 of 84; the three new mutants let
+any "part of" pass (E53 v2), drop the label check (E54 v2), and check only after plain spaces (E54
+v2). All 37 leak sentences from both reviews of 3bdac98 fail. Batches 01 to 06 report 0 failing at
+check dates 2026-12-01 and 2027-06-01, with no row reworded.
+
+**Amendment build (2026-12-14).** The new tests failed before the change. 144 tests pass across
+the folder. The mutation run kills 86 of 86; the two new mutants drop the za, zb and ob shapes, and
+treat any full stop as a sentence end. Every leak from rounds 1 and 2 fails, and every must-pass
+sentence passes. Batches 01 to 06 report 0 failing at check dates 2026-12-01 and 2027-06-01.
