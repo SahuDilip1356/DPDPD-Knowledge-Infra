@@ -3,6 +3,8 @@ import { Link } from "react-router-dom";
 import PublicShell from "../marketing/PublicShell";
 import { HERO, JOURNEYS, RESOURCES, COURSE, READINESS, FAQ, TRUST, CAPTURE } from "../../data/homeContent";
 import { listModules } from "../../lib/modules";
+import { subscriberRecord } from "../../lib/subscribe";
+import { PRIVACY, PRIVACY_PATH, DPO_EMAIL } from "../../data/privacyNotice";
 import CometCascadeHeroBackground from "../marketing/CometCascadeHeroBackground";
 import "../../styles/home.css";
 
@@ -43,12 +45,7 @@ function SubscribeForm({ intent = "checklist", score = null, compact = false }) 
 
     let error;
     try {
-      ({ error } = await supabase.from("subscribers").insert({
-        email: value,
-        intent,
-        source_path: window.location.pathname,
-        assessment_score: score
-      }));
+      ({ error } = await supabase.from("subscribers").insert(subscriberRecord({ email: value, intent, sourcePath: window.location.pathname, score })));
     } catch {
       setState("error");
       setMessage("We couldn't save that. Try again in a moment.");
@@ -245,7 +242,10 @@ export default function Home() {
           </div>
           <div>
             <SubscribeForm intent="checklist" />
-            <p className="capture-reassurance">{CAPTURE.reassurance}</p>
+            <p className="capture-notice">
+              {PRIVACY.formNotice.lead} <a href={`mailto:${DPO_EMAIL}`}>{DPO_EMAIL}</a>.{" "}
+              <Link to={PRIVACY_PATH}>{PRIVACY.formNotice.link}</Link>
+            </p>
           </div>
         </div>
       </section>

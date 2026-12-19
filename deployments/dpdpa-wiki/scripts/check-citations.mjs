@@ -7,13 +7,14 @@
  *   module lesson      may cite only the module's `provisions`
  *   module quiz item   may cite only labels in its `cites`, all within `provisions`
  *   scenarios page     src/content/scenarios.md, held to the module rules
+ *   privacy notice     src/data/privacyNotice.js, held to its own `cites`
  *
  * Modules are Markdown under src/content/modules/*.md with front-matter; lessons
  * are the `## ` sections of the body. Absent modules are fine (none authored yet).
  */
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { extractCitations, checkCitations, KNOWN_LABELS } from "../src/lib/citations.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -65,6 +66,17 @@ for (const [f, file] of files) {
       if (!listed.includes(l)) problems.push(`${f} quiz cites ${l}, outside the module's provisions`);
     }
   }
+}
+
+// ── Privacy notice ──
+// src/data/privacyNotice.js may cite only its own `cites` list.
+// CHECK_PRIVACY_FILE lets a test point the gate at a planted copy.
+const privacyFile = process.env.CHECK_PRIVACY_FILE || path.join(root, "src/data/privacyNotice.js");
+{
+  const { PRIVACY, noticeText } = await import(pathToFileURL(privacyFile).href);
+  const { offenders, unknownAllowed } = checkCitations(noticeText(PRIVACY), PRIVACY.cites);
+  for (const l of offenders) problems.push(`privacy notice cites ${l}, outside its list`);
+  for (const l of unknownAllowed) problems.push(`privacy notice cites list names unknown label ${l}`);
 }
 
 if (problems.length) {

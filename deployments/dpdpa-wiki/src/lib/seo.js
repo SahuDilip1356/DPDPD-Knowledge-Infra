@@ -3,6 +3,7 @@ import { FAQ } from "../data/homeContent";
 import { moduleRoutes, headForModule } from "./modules";
 import { SCENARIOS_PATH, headForScenarios } from "./scenarios";
 import { toolRoutes, headForTool } from "./tools";
+import { PRIVACY, PRIVACY_PATH } from "../data/privacyNotice";
 import {
   DOCS, CHAPTERS, listProvisions, getByRoute, provisionRoutes, documentOf, displayLabel,
   isInForce, pageTitle, heading, excerpt, routeFor,
@@ -118,6 +119,15 @@ export function headFor(path) {
     return term ? glossaryEntryHead(term) : "";
   }
 
+  if (clean === PRIVACY_PATH) {
+    return tags({
+      title: PRIVACY.title,
+      description: PRIVACY.description,
+      canonical: `${SITE}${PRIVACY_PATH}`,
+      ogType: "website",
+      jsonld: breadcrumbs([["Home", "/"], [PRIVACY.heading, PRIVACY_PATH]])
+    });
+  }
   if (clean === SCENARIOS_PATH) return tags(headForScenarios());
   if (clean === "/learn" || clean.startsWith("/learn/")) {
     const m = headForModule(clean);
@@ -272,6 +282,7 @@ export function publicRoutes() {
     "/rules",
     ...provisionRoutes(),
     "/glossary",
-    ...glossaryRoutes()
+    ...glossaryRoutes(),
+    PRIVACY_PATH
   ];
 }
