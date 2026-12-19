@@ -98,7 +98,7 @@ export const PRIVACY = {
         "raise a grievance (Section 13)."
       ],
       after: [
-        "We reply within 30 days. If we don't resolve your grievance, you may then complain to the Data Protection Board of India; the Act asks you to come to us first (Section 13(3))."
+        "We reply within 30 days. If we don't resolve your grievance, you may then complain to the Data Protection Board of India; the Act requires you to come to us first (Section 13(3))."
       ]
     },
     {

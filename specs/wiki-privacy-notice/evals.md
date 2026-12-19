@@ -1,6 +1,6 @@
 # dpdpa.wiki privacy notice: evals
 
-**Approved by Dilip on 2026-12-19** ("Approve, build"), drafted 2026-12-15. Branch: `fix/wiki-privacy-notice`.
+**Approved by Dilip on 2026-12-19** ("Approve, build"), drafted 2026-12-15. Amended 2026-12-19 after review: Section 13(3) "asks" became "requires" (Dilip's pick); the other review wording suggestions were declined. Dilip accepted the High-tier change without a second model. Branch: `fix/wiki-privacy-notice`.
 
 **Risk tier: High.** The change covers personal data, legal claims and a database policy.
 
@@ -57,7 +57,7 @@ We rely on your consent, which you give by pressing "Add me to the list" after r
 - nominate someone to act for you if you die or can't act yourself (Section 14);
 - raise a grievance (Section 13).
 
-We reply within 30 days. If we don't resolve your grievance, you may then complain to the Data Protection Board of India; the Act asks you to come to us first (Section 13(3)).
+We reply within 30 days. If we don't resolve your grievance, you may then complain to the Data Protection Board of India; the Act requires you to come to us first (Section 13(3)).
 
 **Changes.** The version and date are at the top of this page. If we add a new kind of data, purpose or service provider, we'll email everyone on the list before the change takes effect.
 
