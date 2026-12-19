@@ -1,0 +1,123 @@
+/**
+ * The DPDPA Wiki privacy notice: one source for the short notice at the
+ * checklist form (Home.jsx) and the full notice at /privacy (Privacy.jsx).
+ *
+ * Approved by Dilip on 2026-12-19 (specs/wiki-privacy-notice/evals.md).
+ * Change a word here and the version must change too: a sign-up records the
+ * version its person saw (src/lib/subscribe.js).
+ *
+ * Legal claims are checked against src/data/law/provisions.json; the citation
+ * gate (scripts/check-citations.mjs) holds every section cited here to `cites`.
+ * No "applies from" date is given for any section: the Act's commencement
+ * notification is not in the verified sources.
+ *
+ * Keep this file free of imports: the citation gate and a test load copies of
+ * it from outside the project.
+ */
+
+export const NOTICE_VERSION = "wiki-privacy-1.0";
+export const NOTICE_DATE = "19 December 2026";
+export const PRIVACY_PATH = "/privacy";
+export const DPO_EMAIL = "dpo@saralprivacy.com";
+
+export const PRIVACY = {
+  title: "Privacy notice | DPDPA Wiki",
+  heading: "Privacy notice",
+  description:
+    "Who holds the personal data DPDPA Wiki collects, why, where it is stored, how long it is kept, and how to withdraw consent, see or erase your data, or complain.",
+  version: `Version ${NOTICE_VERSION.replace("wiki-privacy-", "")}, ${NOTICE_DATE}`,
+  // Every section label the notice may cite.
+  cites: ["S6", "S11", "S12", "S13", "S14"],
+
+  // The short notice under the checklist form. Rendered as
+  // lead + " " + DPO_EMAIL link + ". " + link to /privacy.
+  formNotice: {
+    lead:
+      "The checklist isn't ready yet. Leave your email address and we'll send it once, when it is. " +
+      "Saral Privacy keeps your address, the page you signed up on and the time in our database in Mumbai, " +
+      "and deletes them once the checklist is sent, or after 12 months at the latest. " +
+      "To withdraw, see or delete your data, or raise a complaint, email",
+    link: "Privacy notice"
+  },
+
+  sections: [
+    {
+      id: "who",
+      heading: "Who we are",
+      paras: [
+        "DPDPA Wiki is published by Saral Privacy. For everything on this page, Saral Privacy is the Data Fiduciary: we decide why and how your personal data is used. Our Data Protection Officer is Dilip Sahu, at dpo@saralprivacy.com."
+      ]
+    },
+    {
+      id: "reading",
+      heading: "If you only read the site",
+      paras: [
+        "You don't sign in, and we set no cookies. Each time a page loads, your IP address and browser details reach Vercel, which hosts the site, and Google Fonts, which serves the typefaces. We don't keep those details ourselves. Your self-test answers stay in your own browser; clearing your browser data removes them."
+      ]
+    },
+    {
+      id: "checklist",
+      heading: "If you ask for the checklist",
+      table: {
+        head: ["What we keep", "Why"],
+        rows: [
+          ["Your email address", "To send you the checklist once, when it is ready"],
+          [
+            "The page you signed up on, the time, and the version of this notice you saw",
+            "To record when and where you agreed, and to what"
+          ]
+        ]
+      },
+      paras: [
+        "We rely on your consent, which you give by pressing \u201cAdd me to the list\u201d after reading the notice at the form. We send nothing else unless you ask."
+      ]
+    },
+    {
+      id: "recipients",
+      heading: "Who else receives it",
+      paras: [
+        "Supabase stores the record, in Mumbai, India. No email service has it yet: we haven't started sending. When we do, it will be named here first. We don't sell your data or share it for anyone's marketing."
+      ]
+    },
+    {
+      id: "retention",
+      heading: "How long we keep it",
+      paras: [
+        "Until the checklist is sent, and never more than 12 months after you sign up. You can ask us to delete it sooner."
+      ]
+    },
+    {
+      id: "rights",
+      heading: "Your rights",
+      paras: ["Email dpo@saralprivacy.com to:"],
+      list: [
+        "withdraw your consent at any time (Section 6(4));",
+        "get a summary of the personal data we hold about you (Section 11);",
+        "correct or erase it (Section 12);",
+        "nominate someone to act for you if you die or can't act yourself (Section 14);",
+        "raise a grievance (Section 13)."
+      ],
+      after: [
+        "We reply within 30 days. If we don't resolve your grievance, you may then complain to the Data Protection Board of India; the Act requires you to come to us first (Section 13(3))."
+      ]
+    },
+    {
+      id: "changes",
+      heading: "Changes",
+      paras: [
+        "The version and date are at the top of this page. If we add a new kind of data, purpose or service provider, we'll email everyone on the list before the change takes effect."
+      ]
+    }
+  ]
+};
+
+/** Every word of the notice as plain text, for the citation gate and the tests. */
+export function noticeText(notice = PRIVACY) {
+  const parts = [notice.heading, notice.version, notice.formNotice.lead, DPO_EMAIL, notice.formNotice.link];
+  for (const s of notice.sections) {
+    parts.push(s.heading, ...(s.paras || []));
+    if (s.table) parts.push(...s.table.head, ...s.table.rows.flat());
+    parts.push(...(s.list || []), ...(s.after || []));
+  }
+  return parts.join("\n");
+}

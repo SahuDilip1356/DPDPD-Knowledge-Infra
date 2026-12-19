@@ -100,7 +100,7 @@ export default function PublicShell({ children }) {
         <div className="pub-container pub-footer-base">
           <span>DPDPA Wiki · SaralPrivacy Knowledge Infra</span>
           <span className="pub-footer-legal">
-            Reference material, not legal advice.
+            Reference material, not legal advice. · <Link to="/privacy">Privacy notice</Link>
           </span>
         </div>
       </footer>
