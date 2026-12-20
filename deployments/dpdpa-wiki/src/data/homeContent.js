@@ -240,6 +240,5 @@ export const CAPTURE = {
   title: "Get the DPDP compliance checklist",
   body: "A working checklist covering notice, consent, retention, rights, and breach response. No sales sequence.",
   placeholder: "you@company.com",
-  cta: "Add me to the list",
-  reassurance: "We email the checklist when it is ready, and nothing else unless you ask."
+  cta: "Add me to the list"
 };

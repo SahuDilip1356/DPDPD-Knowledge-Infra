@@ -239,3 +239,12 @@
   .law-pager { grid-template-columns: 1fr; }
   .law-pager-next { text-align: left; align-items: flex-start; }
 }
+
+/* ── /privacy ─────────────────────────────────────────────────────── */
+.privacy section { margin-block: 0 28px; }
+.privacy h2 { font-family: var(--font-serif); font-size: 22px; color: var(--ink); margin: 0 0 10px; }
+.privacy a { text-decoration: underline; text-underline-offset: 2px; }
+.privacy ul { padding-inline-start: 20px; }
+.privacy-table { width: 100%; border-collapse: collapse; margin: 4px 0 14px; font-size: 15px; }
+.privacy-table th, .privacy-table td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--rule); }
+.privacy-table th { font-weight: 600; color: var(--ink); }

@@ -9,7 +9,7 @@ import "./styles/components.css";
 /* Public screens. Each is a chunk of its own, so a page loads its screen and
    not the others. */
 const SCREENS = import.meta.glob(
-  "./components/screens/{Home,GuideIndex,Guide,Provision,ProvisionIndex,Glossary,NotFound,LearnIndex,Module,Quiz,DecisionAid,Scenarios}.jsx"
+  "./components/screens/{Home,GuideIndex,Guide,Provision,ProvisionIndex,Glossary,NotFound,LearnIndex,Module,Quiz,DecisionAid,Scenarios,Privacy}.jsx"
 );
 const ALL_SCREENS = [];
 
@@ -51,6 +51,7 @@ const Module = screen("Module");
 const Scenarios = screen("Scenarios");
 const Quiz = screen("Quiz");
 const DecisionAid = screen("DecisionAid");
+const Privacy = screen("Privacy");
 
 // The founder's workspace is a separate bundle, loaded only under /workspace.
 const Workspace = lazy(() => import("./Workspace"));
@@ -91,6 +92,7 @@ export const routes = [
   page("/learn/:slug", Module, <Module />, moduleData),
   page("/learn/:slug/quiz", Quiz, <Quiz />, moduleData),
   page("/tools/:slug", DecisionAid, <DecisionAid />),
+  page("/privacy", Privacy, <Privacy />),
 
   // Workspace — reached by URL only, never from public navigation,
   // served with noindex (spec AC9, AC14).
