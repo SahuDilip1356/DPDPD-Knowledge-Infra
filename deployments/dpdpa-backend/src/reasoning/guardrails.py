@@ -55,7 +55,8 @@ URN_REGEX = re.compile(r"urn:ki:[a-zA-Z0-9_:\-]+")
 FOREIGN_TERMS = [
     (re.compile(r"\bDSARs?\b|\bdata subject access requests?\b", re.I), "DSAR"),
     (re.compile(r"\blegitimate interests?\b", re.I), "legitimate interest"),
-    (re.compile(r"\bdata subjects?\b", re.I), "data subject"),
+    # "data subject" inside "data subject access request" belongs to the DSAR term.
+    (re.compile(r"\bdata subjects?\b(?!\s+access\s+requests?)", re.I), "data subject"),
     (re.compile(r"\bdata controllers?\b", re.I), "data controller"),
 ]
 
@@ -64,10 +65,10 @@ FOREIGN_TERMS = [
 # heuristic (REVIEW.md rule 2; Dilip, 22 Dec 2026): any other use is flagged, and a
 # correct answer worded another way is marked ungrounded until its phrase is added here.
 _TERMS = {
-    "DSAR": ["DSAR", "data subject access request"],
+    "DSAR": ["DSAR", "DSARs", "data subject access request", "data subject access requests"],
     "legitimate interest": ["legitimate interest", "legitimate interests"],
-    "data subject": ["data subject"],
-    "data controller": ["data controller"],
+    "data subject": ["data subject", "data subjects"],
+    "data controller": ["data controller", "data controllers"],
 }
 _ALLOWED_TEMPLATES = [
     "there is no {t} ground",
@@ -79,27 +80,38 @@ _ALLOWED_TEMPLATES = [
     "does not recognize {t}",
     "does not use the term {t}",
     "does not use the term \"{t}\"",
-    "called a {t} in the GDPR",
-    "called the {t} in the GDPR",
-    "what the GDPR calls a {t}",
+    "called {t} in the GDPR",
 ]
+# Naming the GDPR's word for an Act concept is allowed only for the two role terms;
+# a ground or a request type named that way could still be asserted to apply.
+_NAMING_TEMPLATES = ["called a {t} in the GDPR", "called the {t} in the GDPR"]
+_NAMING_TERMS = ["data subject", "data subjects", "data controller", "data controllers"]
 ALLOWED_PHRASES = sorted(
-    {tpl.format(t=v).lower() for vs in _TERMS.values() for v in vs for tpl in _ALLOWED_TEMPLATES},
+    {tpl.format(t=v).lower() for vs in _TERMS.values() for v in vs for tpl in _ALLOWED_TEMPLATES}
+    | {tpl.format(t=v).lower() for v in _NAMING_TERMS for tpl in _NAMING_TEMPLATES},
     key=len, reverse=True,
 )
 
 SIX_HOURS = re.compile(r"\b(?:6|six)[- ]hours?\b", re.I)
 DPDP_CONTEXT = re.compile(
-    r"\bDPDP\b|\bRules?\s+\d|\bRules\b|\bthe Board\b|\bthe Act\b"
+    r"\bDPDP\b|\bRule\s+\d|\bthe Board\b|\bthe Act\b"
     r"|\bData Protection Board\b|\bData Fiduciar(?:y|ies)\b|\bData Principals?\b", re.I)
-CERT_IN = re.compile(r"\bCERT-?In\b", re.I)
+# A 6-hour deadline stated for another law's own rules is not misplaced.
+OTHER_REGIME = re.compile(r"\bCERT-?In\b|\bIT Rules\b|\bSPDI\b|\bInformation Technology\b", re.I)
+# Denying a 6-hour deadline is allowed, in these wordings only.
+_HOURS = ["6 hours", "six hours", "6-hour", "six-hour"]
+_HOURS_ALLOWED = ["do not set a {h}", "does not set a {h}", "no {h} deadline", "no {h} rule",
+                  "do not require notice within {h}", "does not require notice within {h}",
+                  "not within {h}"]
+HOURS_ALLOWED = sorted({t.format(h=h).lower() for h in _HOURS for t in _HOURS_ALLOWED},
+                       key=len, reverse=True)
 SENTENCES = re.compile(r"(?<=[.!?;])\s+")
 
 
-def _allowed_spans(text: str) -> List[Tuple[int, int]]:
+def _allowed_spans(text: str, phrases: List[str] = None) -> List[Tuple[int, int]]:
     low = text.lower()
     spans = []
-    for phrase in ALLOWED_PHRASES:
+    for phrase in (ALLOWED_PHRASES if phrases is None else phrases):
         start = low.find(phrase)
         while start != -1:
             spans.append((start, start + len(phrase)))
@@ -126,10 +138,13 @@ def foreign_terms(answer: str, query: str) -> List[str]:
                 break
     for sentence in SENTENCES.split(text):
         m = SIX_HOURS.search(sentence)
-        if m and DPDP_CONTEXT.search(sentence) and not CERT_IN.search(sentence):
-            phrase = m.group(0).lower()
-            if phrase not in found:
-                found.append(phrase)
+        if not m or not DPDP_CONTEXT.search(sentence) or OTHER_REGIME.search(sentence):
+            continue
+        if any(a <= m.start() and m.end() <= b for a, b in _allowed_spans(sentence, HOURS_ALLOWED)):
+            continue
+        phrase = m.group(0).lower()
+        if phrase not in found:
+            found.append(phrase)
     return found
 
 

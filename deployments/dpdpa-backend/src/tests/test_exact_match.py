@@ -77,3 +77,14 @@ def test_round_one_cases(query, expected):
 ])
 def test_round_two_cases(query, expected):
     assert find_provisions(query, KNOWN) == expected
+
+
+# PR #30 Bugbot
+@pytest.mark.parametrize("query, expected", [
+    ("Sections 8, 9, and 43 of the DPDP Act", ["S8", "S9", "S43"]),      # Oxford comma
+    ("सूचना प्रौद्योगिकी अधिनियम की धारा 43", []),                     # Hindi IT Act name
+    ("आईटी अधिनियम की धारा 43", []),
+    ("धारा 8 क्या कहती है। आईटी अधिनियम की धारा 43 भी देखें", ["S8"]),  # danda ends a clause
+])
+def test_bugbot_cases(query, expected):
+    assert find_provisions(query, KNOWN) == expected

@@ -103,3 +103,26 @@ def test_every_occurrence_needs_its_own_allowed_phrase():
 def test_round_three_gdpr_possessive_is_flagged(answer):
     ok, _s, violations = _inspect(answer)
     assert not ok and any("legitimate interest" in v for v in violations)
+
+
+# PR #30 Bugbot
+@pytest.mark.parametrize("answer, query", [
+    ("The Act does not use the term data subjects.", "Who are the people?"),
+    ("The Act does not use the term data controllers.", "Who decides?"),
+    ("The Act does not use the term DSARs.", "Access rights?"),
+    ("A data subject access request, as you put it, is a request under Section 11.", "How do I handle a DSAR?"),
+    ("The IT Rules require a report within 6 hours.", "What does the IT law say?"),
+    ("The DPDP Rules do not set a 6-hour deadline; Rule 7 asks for intimation without delay.", "Is there a 6 hour rule?"),
+])
+def test_bugbot_must_not_flag(answer, query):
+    ok, _s, violations = _inspect(answer, query)
+    assert ok, violations
+
+
+@pytest.mark.parametrize("answer, phrase", [
+    ("What the GDPR calls a legitimate interest is a valid ground under the DPDP Act.", "legitimate interest"),
+    ("You can rely on what the GDPR calls a legitimate interest.", "legitimate interest"),
+])
+def test_bugbot_must_flag(answer, phrase):
+    ok, _s, violations = _inspect(answer)
+    assert not ok and any(phrase in v for v in violations), violations
