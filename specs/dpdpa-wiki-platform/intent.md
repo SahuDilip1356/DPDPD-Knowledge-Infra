@@ -1,6 +1,6 @@
 # Intent: dpdpa.wiki as the connected DPDPA hub, with a shared grounded answer engine
 
-**Status:** draft (revision 2, 2026-12-22, after review against the repo and past decisions)
+**Status:** scope approved (Dilip, "Approve scope", 2026-12-22); evals pending
 **Owner:** Dilip Sahu
 **Date:** 2026-12-22
 
