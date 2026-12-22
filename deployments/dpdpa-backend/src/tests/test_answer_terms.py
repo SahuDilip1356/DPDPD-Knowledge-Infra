@@ -126,3 +126,18 @@ def test_bugbot_must_not_flag(answer, query):
 def test_bugbot_must_flag(answer, phrase):
     ok, _s, violations = _inspect(answer)
     assert not ok and any(phrase in v for v in violations), violations
+
+
+# Confirmation review N1: "called {t} in the GDPR" only for the role terms
+@pytest.mark.parametrize("answer, phrase", [
+    ("Under the DPDP Act you may rely on what is called legitimate interest in the GDPR.", "legitimate interest"),
+    ("Under the DPDP Act, handle what is called DSAR in the GDPR within 30 days.", "DSAR"),
+])
+def test_confirmation_review_naming_flagged(answer, phrase):
+    ok, _s, violations = _inspect(answer)
+    assert not ok and any(phrase in v for v in violations), violations
+
+
+def test_confirmation_review_role_naming_allowed():
+    ok, _s, violations = _inspect("A Data Principal is what is called data subject in the GDPR.", "Who is a Data Principal?")
+    assert ok, violations

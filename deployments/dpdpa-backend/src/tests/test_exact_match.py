@@ -88,3 +88,16 @@ def test_round_two_cases(query, expected):
 ])
 def test_bugbot_cases(query, expected):
     assert find_provisions(query, KNOWN) == expected
+
+
+# Confirmation review N4 / O3: आधार also means "basis"; ", &" lists
+@pytest.mark.parametrize("query, expected", [
+    ("धारा 7 किस आधार पर प्रसंस्करण की अनुमति देती है?", ["S7"]),
+    ("सहमति के आधार पर धारा 6 क्या कहती है?", ["S6"]),
+    ("धारा 8 पर आधारित दायित्व क्या हैं?", ["S8"]),
+    ("आधार अधिनियम की धारा 8", []),
+    ("आधार कार्ड पर धारा 8 लागू होती है?", []),
+    ("Sections 8, 9, & 43 of the DPDP Act", ["S8", "S9", "S43"]),
+])
+def test_confirmation_review_cases(query, expected):
+    assert find_provisions(query, KNOWN) == expected

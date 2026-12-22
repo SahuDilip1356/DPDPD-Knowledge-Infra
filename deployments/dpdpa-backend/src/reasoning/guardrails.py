@@ -80,11 +80,10 @@ _ALLOWED_TEMPLATES = [
     "does not recognize {t}",
     "does not use the term {t}",
     "does not use the term \"{t}\"",
-    "called {t} in the GDPR",
 ]
 # Naming the GDPR's word for an Act concept is allowed only for the two role terms;
 # a ground or a request type named that way could still be asserted to apply.
-_NAMING_TEMPLATES = ["called a {t} in the GDPR", "called the {t} in the GDPR"]
+_NAMING_TEMPLATES = ["called a {t} in the GDPR", "called the {t} in the GDPR", "called {t} in the GDPR"]
 _NAMING_TERMS = ["data subject", "data subjects", "data controller", "data controllers"]
 ALLOWED_PHRASES = sorted(
     {tpl.format(t=v).lower() for vs in _TERMS.values() for v in vs for tpl in _ALLOWED_TEMPLATES}
