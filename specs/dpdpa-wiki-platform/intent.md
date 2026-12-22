@@ -1,6 +1,6 @@
 # Intent: dpdpa.wiki as the connected DPDPA hub, with a shared grounded answer engine
 
-**Status:** scope approved (Dilip, "Approve scope", 2026-12-22); evals pending
+**Status:** scope approved (Dilip, "Approve scope", 2026-12-22); revision 3; evals pending
 **Owner:** Dilip Sahu
 **Date:** 2026-12-22
 
@@ -78,24 +78,27 @@ Unchanged from v2: answer titles show only once listed in `reviewed-questions.js
 ### A1: The official-sources fetcher can fill `sources/official.yaml`
 The registry is empty today. G1 needs at least the Act, the Rules and their notifications
 fetched and hashed by `official_sources.py fetch`, run by Dilip.
-- validate_by: T6: the updates and sources pages build from a registry with entries
+- validate_by: T7: the registry pages build from a registry with entries
 
-### A2: Hybrid retrieval lifts offline recall from 44.7% to 85% or more without a new model
-- validate_by: T3: `python3 evals/runner.py --corpus real --offline` before and after
+### A2: Fused retrieval finds the expected provisions in 85% of golden cases or more
+Offline, the share of cases whose expected provisions are retrieved rises from 72.5% to
+85% or more without a new model. (Offline provision recall cannot measure this: the mock
+model cites one object, so it is kept only as a no-regress ratchet.)
+- validate_by: T4: `python3 evals/runner.py --corpus real --offline` before and after
 
 ### A3: A 7–20B open-weight model can match the current API model on grounded answers
 Given the same retrieved context and a JSON schema, a small model can match on citation
 precision and refusals at lower cost.
-- validate_by: T9: the bake-off scorecard across at least three models
+- validate_by: T11: the bake-off scorecard across at least three models
 
 ### A4: Hindi and Hinglish questions retrieve the right provisions
 The corpus is English; Hindi questions may miss in keyword and exact matching.
-- validate_by: T8: the 20 Hindi and Hinglish benchmark cases, recall reported separately
+- validate_by: T9: the 20 Hindi and Hinglish benchmark cases, recall reported separately
 
 ## Success criterion
 
 - Leading (within days of each task): the chain validator passes; `/updates` and
-  `/sources` build; offline provision recall moves from 44.7% toward 85%; the benchmark
+  `/sources` build; expected-in-retrieved moves from 72.5% to 85% or more; the benchmark
   runs offline on all 100 cases.
 - Lagging (weeks): the bake-off scorecard names a model Dilip accepts for the reader, and
   at least one other SaralPrivacy site calls `/v1/ask` in production.

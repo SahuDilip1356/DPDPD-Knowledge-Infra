@@ -1,44 +1,55 @@
 # Spec: dpdpa.wiki connected hub and shared grounded answer engine
 
-**Status:** scope approved (Dilip, 2026-12-22); evals pending
+**Status:** scope approved (Dilip, 2026-12-22); revision 3 after plan review and EGM review; evals pending
 **Intent:** ./intent.md
 **Date:** 2026-12-22
 
 ## Behavior
 
-1. **Public updates and sources.** Two prerendered public pages read `sources/official.yaml`:
-   `/updates` (official developments, newest first) and `/sources` (every official
-   document, with its issuer, date and hash). An empty registry renders an honest empty
-   state, never sample data.
-2. **Hybrid retrieval.** `retrieve_context()` resolves the Pinecone host once per process,
-   runs vector, keyword and exact Section/Rule matching, fuses them with Reciprocal Rank
-   Fusion (RRF) and keeps only law-lane objects (layers 1–3).
-3. **Start dates in every context block.** Each retrieved provision tells the model its
-   start date and whether it is in force on the question's `as_of_date`.
-4. **One store contract.** The factory's publishing step emits objects that pass
-   `corpus_contract.py` without patching.
-5. **`POST /v1/ask`.** A versioned endpoint for allowed consumers, returning the existing
-   query result plus `as_of_date`, start-date status per citation and a `trace_id`.
-6. **Benchmark and bake-off.** A frozen 100-case benchmark and a runner that scores
-   several models on the same retrieved context, offline in CI and live only when Dilip
-   runs it.
+1. **Public updates and sources.** Two prerendered pages read `sources/official.yaml`:
+   `/updates` (dated documents of kind notification, direction, order, circular or
+   judgment, newest first) and `/sources` (every entry, grouped by authority). While the
+   registry is empty, both pages build but stay noindex and out of the sitemap and the
+   public navigation; the first entry switches them on at the next build.
+2. **Law-lane retrieval with exact matching.** `retrieve_context()` keeps only stored
+   objects whose `source_credibility` is `primary`; objects missing the field are
+   dropped. It runs three lanes (vector, keyword, exact provision) and fuses them with
+   standard Reciprocal Rank Fusion (k = 60, equal weights), exact hits ranked first. The
+   keyword lane's existing relevance floor stays the refusal gate.
+3. **Start dates in every context block.** `query()` takes `as_of_date` (default: today in
+   India) and passes it to the prompt. Each block states the provision's status on that
+   date, read from the stored object's `body.in_force_from`. The current `Date:` line,
+   which prints the Act's 2023 date for every section, is removed.
+4. **One store contract.** A `to_stored_row()` mapper turns factory output into a row that
+   passes `corpus_contract.py`, tested on a gazette-only fixture.
+5. **`POST /v1/ask`.** A versioned endpoint for named consumers, each with its own API key
+   and daily quota, returning a v1 response model.
+6. **Benchmark and bake-off.** A 100-case benchmark, drafted from day one and frozen after
+   Dilip approves it, and a runner that scores configured models on identical context.
 
 ## UX flow
 
-Current: a reader has no public page for what has changed; official documents are visible
-only through provision pages' source lines.
+Current: no public page lists official developments; the workspace has `ChangesFeed.jsx`.
 
 Desired:
-- Reader opens `/updates` → sees each development with date, issuer and a link to the
-  official copy → opens the provision pages it affects.
-- Reader opens `/sources` → sees every official document the site rests on, filterable by
-  issuer → follows the official URL.
+- Reader opens `/updates` → sees each dated document: title, authority name in words
+  (e.g. "Ministry of Electronics and IT"), date issued, kind, and a link to the official
+  copy. A superseded entry is shown greyed with "replaced by" and a link to its
+  replacement. An entry with no date sits at the end under "Date not printed".
+- Reader opens `/sources` → sees every document grouped by authority, each with its
+  status (active or superseded) and whether its copy has been hashed ("verified copy on
+  file" or "not yet verified"). With scripts on, a labelled authority filter narrows the
+  list; with scripts off, all groups show. A filter with no results says "No documents
+  from this authority yet".
+- `ChangesFeed.jsx` in the workspace stays as is this cycle.
 
 ## Contracts
 
-### `sources/official.yaml` (exists; owned by specs/official-sources)
-Read only. This chain adds no fields. Entries are written by
-`official_sources.py fetch` alone.
+### `sources/official.yaml` (owned by specs/official-sources)
+Read only. Fields used: `id`, `authority`, `kind`, `title`, `issued_on` (optional),
+`url`, `status`, `superseded_by`, `sha256` (null until fetched). Entries are written by
+Dilip; `official_sources.py fetch` fills hashes. The wiki reads the file at build time;
+`OFFICIAL_REGISTRY_PATH` overrides the path for tests.
 
 ### Retrieval context block (internal)
 
@@ -49,200 +60,225 @@ Read only. This chain adds no fields. Entries are written by
   "text": "<verbatim>",
   "in_force_from": null,
   "status_on_as_of": "start date not yet verified",
-  "layer": 1,
   "match": ["vector", "exact"]
 }
 ```
 
-`status_on_as_of` is one of "in force", "applies from <date>", "start date not yet
-verified". The last is used for every Act section until official start dates are in the
-registry; it never guesses.
+`label` and `in_force_from` come from the stored object's `body.provision` and
+`body.in_force_from`. `status_on_as_of`: `in_force_from` ≤ `as_of_date` (both ISO dates,
+compared as dates in India) → "in force"; later → "applies from <D Month YYYY>"; null →
+"start date not yet verified". `/health/ready` fails if any primary object lacks
+`body.provision`.
+
+### Exact provision matching
+Recognises "Section 8(6)", "sec 8", "s. 8", "Rule 7", "R7", "rule 7(2)", and Hindi
+"धारा 8" and "नियम 7". Matches only labels that exist in the store, and not when the
+query names another statute ("IT Act", "Section 43A", "CERT-In").
 
 ### `POST /v1/ask`
+
+Headers: `X-Consumer-Key: <key>`. Keys and quotas come from `V1_CONSUMER_KEYS`
+(`name:key:daily_quota`, comma-separated), checked with `secrets.compare_digest` as
+`require_admin` does. No key configured → 503 "v1 not configured"; bad key → 401.
+Origins `https://dpdpa.shiksha` and `https://saralprivacy.com` are added to the CORS list.
 
 Request:
 
 ```json
-{
-  "query": "What must we do after a personal data breach?",
-  "language": "en",
-  "as_of_date": "2026-12-22",
-  "consumer": "wiki-workspace"
-}
+{ "query": "What must we do after a personal data breach?", "language": "en", "as_of_date": "2026-12-22" }
 ```
 
-`consumer` is one of `wiki-workspace`, `shiksha`, `saralprivacy`. The CORS allow-list
-matches it. `as_of_date` defaults to today in India.
-
-Response: the existing `QueryResponse` of `/knowledge/query`, plus
+Response model `V1AskResponse`:
 
 ```json
 {
   "api_version": "1",
+  "query": "…",
+  "answer": "…",
+  "grounded": true,
   "as_of_date": "2026-12-22",
-  "citations": [{ "urn": "…", "label": "R7", "in_force_from": "2027-05-13", "status_on_as_of": "applies from 13 May 2027" }],
+  "sources": [{ "urn": "…", "label": "R7", "in_force_from": "2027-05-13", "status_on_as_of": "applies from 13 May 2027" }],
   "trace_id": "…"
 }
 ```
 
-Errors: model outage → HTTP 503 with `{"error": "model_unavailable"}`; too little
-evidence → HTTP 200 with `grounded: false` and the refusal text; unknown consumer → 403.
+`sources` replaces `/knowledge/query`'s `citations` field name to avoid the collision;
+`/knowledge/query` is unchanged. `trace_id` comes from the existing `TraceContext`.
+Errors: model outage → 503 `{"error": "model_unavailable"}`; quota spent → 429; too
+little evidence → 200 with `grounded: false`. Queries are logged without the query text
+beyond its first 80 characters, kept 30 days.
 
 ### `evals/slm_benchmark.jsonl`
 
-One case per line: `id`, `category` (`core` 30, `start_date` 20, `refusal` 20, `hindi` 20,
+Per line: `id`, `category` (`core` 30, `start_date` 20, `refusal` 20, `hindi` 20,
 `synthesis` 10), `question`, `as_of_date`, `expected_provisions` (labels),
-`expected_status` (for start-date cases), `should_refuse` (bool). Frozen: a change needs a
-new file version and Dilip's yes.
+`expected_status` (null unless `start_date`), `should_refuse`. Drafted as
+`slm_benchmark.draft.jsonl`; frozen to `slm_benchmark.jsonl` with its sha256 only after
+Dilip approves (Q3).
+
+### Bake-off models config `evals/bakeoff_models.yaml`
+Per entry: `name`, `provider` (`gemini`, `openai`, `gpt-oss`), `model`, `base_url`
+(optional), `price_in`, `price_out` (USD per million tokens). `ModelClient` gains an
+optional `ModelSpec` argument; with none it behaves as today. Live runs go through
+`MeteredModelClient` and stop at `--max-cost-usd`.
 
 ## System context
 
-The wiki is a static site prerendered from `provisions.json` and committed data; it calls
-no API at runtime. The backend (FastAPI, `deployments/dpdpa-backend/`) holds the store
-(Supabase), the vector index (Pinecone) and the reasoning engine, and serves the workspace's
-Ask. This chain adds two static pages to the wiki and changes only the backend's retrieval,
-publishing contract and API surface. The law lane alone feeds retrieval; the market lane
-stays gitignored and is never indexed.
+The wiki is a static site prerendered from `provisions.json` and committed data; its
+public pages call no API at runtime (the workspace's Ask does). The backend (FastAPI)
+holds the store (Supabase), the vector index (Pinecone) and the reasoning engine. Stored
+law objects carry `source_credibility: primary`; the 511 model-drafted answers do not
+count as the law lane (two-lanes rule, 3 Oct 2026). The backend image does not contain
+`provisions.json`, so the backend reads provision labels and start dates from the stored
+objects.
 
 ## Alternatives considered
 
-- **Public Ask now.** Rejected for this cycle (intent NG2): the reader model is not yet
-  chosen and offline recall is 44.7%.
-- **Topic pages with written plain-English answers.** Deferred (NG4): v2's situations
-  cover the question-first need with no new legal prose.
-- **Third-party commentary lane with our own abstracts.** Deferred to Q1: summarising
-  other people's legal views puts words in their mouths and needs the legal gate and the
-  two-lanes decision first.
-- **LoRA on reviewed law Q&A.** Rejected (NG1, 25 Nov decision).
-- **Pure keyword search instead of hybrid.** Rejected: the existing fallback alone reached
-  44.7%; exact Section/Rule matching and fusion address the misses it shows.
+- **Public Ask now.** Rejected for this cycle (intent NG2).
+- **A "layer" field on stored objects.** Rejected: no such field exists; `source_credibility`
+  already marks primary law and is required by the store contract.
+- **Tuned RRF weights.** Rejected: tuning on the 64 cases it is scored on overfits.
+  Standard RRF with exact hits first.
+- **CORS-only consumer check.** Rejected: CORS does not bind server-to-server calls; keys do.
+- **Pure keyword search.** Rejected: the offline baseline shows it misses expected
+  provisions in 27.5% of cases.
 
 ## Risks & mitigations
 
-- **A wrong start date shown as fact.** Mitigation: `status_on_as_of` comes only from
-  `in_force_from` in the law file; Act sections say "not yet verified" until the registry
-  holds their notification.
-- **Exact matching pulls the wrong provision ("Section 8" of another Act).** Mitigation:
-  exact match applies only to labels in `provisions.json` and only when the query names
-  this Act or Rules, or no other statute.
-- **Benchmark leaks into tuning.** Mitigation: no training exporter in this chain;
-  benchmark questions are tagged and excluded by id from any future dataset.
-- **Live runs cost money.** Mitigation: CI runs offline; `--live` needs a cost cap flag and
-  is Dilip's to run.
-- **The API is called by someone it should not serve.** Mitigation: consumer allow-list,
-  CORS, and the existing rate limit on `/knowledge/query`.
+- **Answer objects dropped from retrieval lower live answer rates.** Mitigation: T4 reports
+  the live before and after (Dilip runs it); if answered-when-supported falls, Dilip decides
+  whether reviewed answers may join the law lane.
+- **A wrong start date shown as fact.** Mitigation: dates only from `body.in_force_from`;
+  null shows "not yet verified".
+- **Exact matching on another statute's section.** Mitigation: the statute guard and its tests.
+- **Leaked consumer key.** Mitigation: one key per consumer, rotatable by env var, with a quota.
+- **Empty public pages indexed.** Mitigation: noindex and out of the sitemap until the
+  registry has an entry.
+- **Benchmark leaks into tuning.** Mitigation: no training exporter in this chain; ids tagged.
 
 ## Boundaries
 
-- Always: run tests offline with fixtures; keep the law lane the only retrieval source;
-  run `validate_chain.py` before finishing a task.
-- Ask first: any live store write (`conform`, `quarantine`, fetch), any `--live` model run,
-  any new public route beyond `/updates` and `/sources`, any change to the benchmark file.
-- Never: index or display market-lane data; tune a model on law text; show a start date
-  the law file or registry does not hold.
+- Always: tests offline with fixtures; law lane only in retrieval; full backend pytest and
+  wiki `npx vitest run` before a task is done; `validate_chain.py` before finishing.
+- Ask first: live store writes, registry entries, `fetch`, `--live` runs, model downloads,
+  benchmark freezing, any public route beyond `/updates` and `/sources`.
+- Never: index or show market-lane data; tune on law text; show a date the store or registry
+  does not hold.
 
 ## Acceptance criteria
 
 ### AC1: Factory output passes the store contract
 - traces: G3
-- given: a knowledge object produced by `publishing_agent.py` from a fixture
-- when: `corpus_contract.py` checks it
-- then: it passes with zero violations, including item-level `chunk_sha256` and
-  `source_credibility`
+- given: the gazette-only fixture run through the factory and `to_stored_row()`
+- when: `corpus_contract.py` checks the row
+- then: zero violations, with `chunk_sha256` and `source_credibility` on every evidence item;
+  a row missing either fails with the field named
 
-### AC2: The Pinecone host is resolved once per process
+### AC2: The first successful host lookup is cached
 - traces: G2
 - given: a running engine
-- when: it answers two queries
-- then: the control-plane host lookup is made once, and a lookup failure on the first
-  query is retried on the next rather than cached
+- when: it answers two queries, and separately when the first lookup fails
+- then: one control-plane lookup for two successful queries; after a failure the next query
+  looks up again
 
-### AC3: A question that names a provision retrieves it
+### AC3: Exact provision matching
 - traces: G2
-- given: questions naming "Section 8(6)", "sec 8", "Rule 7", "R7", "rule 7(2)"
-- when: `retrieve_context()` runs offline
-- then: the named provision is in the top 3, with `match` including "exact"; a question
-  naming another statute's section does not exact-match
+- given: the query forms in the contract, plus "Section 43A of the IT Act" and "CERT-In 6 hours"
+- when: retrieval runs offline
+- then: each DPDP form puts its provision in the top 3 with `match` containing "exact"; the
+  other-statute queries exact-match nothing
 
-### AC4: Fusion lifts offline recall
+### AC4: Fusion finds the expected provisions
 - traces: G2
 - given: the 64 golden cases
-- when: `python3 evals/runner.py --corpus real --offline` runs
-- then: provision recall is at least 85% (baseline 44.7%) and refused-when-unsupported does
-  not fall below the baseline 50%
+- when: `python3 evals/runner.py --corpus real --offline --min-expected-in-retrieved 0.85` runs
+- then: it exits 0 only if expected-in-retrieved is at least 0.85 (baseline 0.725) and no
+  ratcheted metric falls; the baseline file is rewritten only after that run passes
 
-### AC5: Only the law lane is retrieved
+### AC5: Only primary law is retrieved
 - traces: G2
-- given: a fixture store holding a layer-4 object that matches the query best
+- given: a fixture store whose best match is an object without `source_credibility: primary`,
+  and one with the field missing
 - when: retrieval runs
-- then: the layer-4 object is not returned
+- then: neither is returned
 
 ### AC6: Every context block states its start-date status
 - traces: G2
-- given: retrieved S8, R7 and R1 with `as_of_date` 2026-12-22
-- when: the grounded prompt is built
-- then: R7 reads "applies from 13 May 2027", R1 reads "in force", S8 reads "start date not
-  yet verified"
+- given: stored S8, R7 and R1 objects and `as_of_date` 2026-12-22
+- when: the prompt is built
+- then: R7 "applies from 13 May 2027", R1 "in force", S8 "start date not yet verified"; the
+  prompt has no `Date:` line
 
-### AC7: The answer check flags imported and conflated terms
+### AC7: The answer check flags terms the DPDP law does not use
 - traces: G2
-- given: model answers containing "DSAR", "legitimate interest", or a 6-hour deadline
-  attributed to the DPDP Rules
-- when: the output check in `guardrails.py` runs
-- then: each is flagged with the offending phrase, and the answer is not marked grounded
+- given: answers using "DSAR", "legitimate interest", or a 6-hour deadline attributed to the
+  DPDP Rules; an answer saying "there is no legitimate interest ground"; a query that itself
+  says "DSAR"
+- when: the output check runs
+- then: the first three are flagged with the phrase and not marked grounded; the negation and
+  the asker's own term are not flagged
 
-### AC8: `/v1/ask` returns the versioned contract
+### AC8: `/v1/ask` returns the v1 contract to a keyed consumer
 - traces: G4
-- given: an allowed consumer
+- given: a valid consumer key
 - when: it posts a question
-- then: the response carries `api_version` "1", `as_of_date`, per-citation status and
-  `trace_id`; citations hold law-lane URNs only
+- then: a `V1AskResponse` with law-lane `sources`, `as_of_date` and `trace_id`
 
 ### AC9: `/v1/ask` fails closed
 - traces: G4
-- given: a model outage, too little evidence, or an unknown consumer
+- given: no keys configured; a bad key; a spent quota; a model outage; too little evidence
 - when: each request is made
-- then: 503 `model_unavailable`, 200 with `grounded: false`, and 403, respectively
+- then: 503, 401, 429, 503 `model_unavailable`, and 200 `grounded: false`
 
-### AC10: `/updates` and `/sources` are public and honest
+### AC10: `/updates` and `/sources` follow the registry
 - traces: G1
-- given: `sources/official.yaml` with entries, and separately with none
-- when: `npm run build` runs
-- then: both routes prerender, appear in `sitemap.xml` and the public navigation, show
-  issuer, date and official link per entry, and with an empty registry show "No official
-  documents fetched yet" with no sample rows; `/workspace/*` stays noindex and out of the
-  sitemap
+- given: a fixture registry (via `OFFICIAL_REGISTRY_PATH`) with an active, a superseded, an
+  undated and an unhashed entry; and the real empty registry
+- when: `npm run build` runs for each
+- then: with entries, both pages prerender with authority names in words, dates, kinds,
+  official links, superseded and unverified states, and appear in the sitemap and public
+  navigation; empty, both carry noindex, are absent from the sitemap and navigation, and say
+  "No official documents are listed yet"; `/workspace/*` stays noindex
 
-### AC11: The benchmark is complete and frozen
+### AC11: The benchmark is complete, and frozen once approved
 - traces: G5
-- given: `evals/slm_benchmark.jsonl`
+- given: the draft file, and after Q3 the frozen file
 - when: its test runs
-- then: it holds 100 valid cases in the stated category counts, every expected provision
-  exists in `provisions.json`, and its hash matches the committed hash
+- then: 100 valid cases in the stated counts, every expected provision exists in
+  `provisions.json`, `expected_status` set exactly for start-date cases; after freezing, the
+  sha256 matches
 
 ### AC12: The bake-off scores models on identical context
 - traces: G5
-- given: at least three model entries
+- given: at least three entries in `bakeoff_models.yaml`
 - when: `python3 evals/slm_bakeoff.py --dry-run` runs
-- then: every model gets byte-identical context per case, and a Markdown and JSON
-  scorecard reports recall, precision, refusal accuracy, start-date accuracy, Hindi
-  recall, p95 latency and estimated cost per 1,000 queries
+- then: every model gets byte-identical context per case, the scorecards report the
+  listed metrics with latency and cost marked as estimates, and `--live` without
+  `--max-cost-usd` exits non-zero
 
 ## Non-functional
 
-- `/v1/ask` p95 at most 8 s with the current API model; retrieval adds at most 300 ms over
-  today.
-- Bake-off `--live` refuses to start without `--max-cost-usd`.
+- Retrieval adds at most 300 ms median over today on the offline fixture (measured in T4).
+- The keyword lane stops scanning the whole store per query: it reads a cached
+  in-process index of primary objects, refreshed every 10 minutes.
 
 ## Out of scope
 
-Public Ask, topic pages, third-party commentary, model tuning, user accounts.
+Public Ask, topic pages, third-party commentary, model tuning, user accounts, retiring
+`ChangesFeed.jsx`.
 
 ## Open questions
 
-- Q1 (Dilip): may third-party commentary (law firms, news, video) appear on the public site
-  at all, and if so as title, publisher, date and link only? Until answered, none is shown.
-- Q2 (Dilip): run `official_sources.py fetch` so `/updates` and `/sources` have entries.
+- Q1 (Dilip): may third-party commentary appear on the public site at all? None is shown
+  until answered.
+- Q2 (Dilip): write the first registry entries, then run `official_sources.py fetch`.
 - Q3 (Dilip): approve the 100 benchmark questions before they are frozen.
-- Q4 (Dilip): which models enter the bake-off (proposed: current API model, qwen2.5:7b,
-  qwen3:8b, gpt-oss-20b). Local downloads need his yes.
+- Q4 (Dilip): which models enter the bake-off; local downloads need his yes.
+
+## Decisions taken in revision 3 (Dilip may overrule)
+
+- D1: AC4 measures expected-in-retrieved, not provision recall: the offline mock cites one
+  URN, so provision recall cannot pass 91% offline whatever retrieval does.
+- D2: The 511 answers are not law lane (two-lanes rule); retrieval keeps primary law only.
+- D3: `/v1/ask` uses one API key per consumer with a quota, not CORS alone.
+- D4: Empty `/updates` and `/sources` stay noindex and unlisted until the registry has an entry.
