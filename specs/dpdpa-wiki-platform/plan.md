@@ -1,6 +1,6 @@
 # Plan: dpdpa.wiki connected hub and shared grounded answer engine
 
-**Status:** scope approved (Dilip, 2026-12-22); revision 3 after plan review and EGM review; evals pending
+**Status:** scope approved (Dilip, 2026-12-22); revision 3 after plan review and EGM review; evals and D1–D4 approved (Dilip, "Approve both", 2026-12-22)
 **Spec:** ./spec.md
 **Date:** 2026-12-22
 

@@ -1,6 +1,6 @@
 # Evals: dpdpa.wiki connected hub and shared grounded answer engine
 
-**Status:** draft for Dilip's approval (revision 3). Each is pass or fail; at least one per acceptance criterion.
+**Status:** approved by Dilip ("Approve both", 2026-12-22), revision 3. Each is pass or fail; at least one per acceptance criterion.
 Backend commands run from `deployments/dpdpa-backend`, wiki commands from `deployments/dpdpa-wiki`, eval commands from the repo root. All run offline unless marked live.
 
 | ID | Checks | Pass when | How |

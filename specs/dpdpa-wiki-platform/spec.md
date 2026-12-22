@@ -1,6 +1,6 @@
 # Spec: dpdpa.wiki connected hub and shared grounded answer engine
 
-**Status:** scope approved (Dilip, 2026-12-22); revision 3 after plan review and EGM review; evals pending
+**Status:** scope approved (Dilip, 2026-12-22); revision 3 after plan review and EGM review; evals and D1–D4 approved (Dilip, "Approve both", 2026-12-22)
 **Intent:** ./intent.md
 **Date:** 2026-12-22
 
@@ -275,7 +275,7 @@ Public Ask, topic pages, third-party commentary, model tuning, user accounts, re
 - Q3 (Dilip): approve the 100 benchmark questions before they are frozen.
 - Q4 (Dilip): which models enter the bake-off; local downloads need his yes.
 
-## Decisions taken in revision 3 (Dilip may overrule)
+## Decisions taken in revision 3 (approved by Dilip, 2026-12-22)
 
 - D1: AC4 measures expected-in-retrieved, not provision recall: the offline mock cites one
   URN, so provision recall cannot pass 91% offline whatever retrieval does.
