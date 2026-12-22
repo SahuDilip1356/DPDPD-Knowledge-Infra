@@ -104,7 +104,7 @@ Code anchors on the desired UX tree:
   question) in the test.
 
 ### T7: Turn /act into the map of the Act
-- status: todo
+- status: done
 - implements: AC10, AC11
 - depends_on: T1, T4
 - files: deployments/dpdpa-wiki/src/components/law/ActMap.jsx, deployments/dpdpa-wiki/src/components/screens/ProvisionIndex.jsx, deployments/dpdpa-wiki/src/styles/law.css, deployments/dpdpa-wiki/tests/provision-seo.test.js

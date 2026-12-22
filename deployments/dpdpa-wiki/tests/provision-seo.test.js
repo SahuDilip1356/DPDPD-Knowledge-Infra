@@ -96,3 +96,18 @@ describe("provision head tags (T5)", () => {
     for (const route of glossaryRoutes()) expect(readPage(route), route).toBeTruthy();
   });
 });
+
+describe("/act as a map (wiki v2: AC10, AC11)", () => {
+  const html = readPage("/act");
+  it("shows the nine chapters and all 44 sections as links without scripts (E10)", () => {
+    const map = /<section class="map"[\s\S]*?<\/section>/.exec(html)?.[0] || "";
+    expect((map.match(/class="map-ch-num"/g) || []).length).toBe(9);
+    for (const n of ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX"]) expect(map).toContain(`Chapter ${n}`);
+    for (let n = 1; n <= 44; n++) expect(map).toContain(`href="/act/section-${n}"`);
+    expect(map).not.toContain("<button");
+  });
+  it("keeps the Schedule link and adds the start-date band", () => {
+    expect(html).toContain('href="/act/schedule"');
+    expect(html).toContain('<section class="when"');
+  });
+});
