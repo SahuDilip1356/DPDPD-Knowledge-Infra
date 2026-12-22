@@ -10,7 +10,7 @@ Commands run from `deployments/dpdpa-wiki`.
 | E3 | AC3 | A planted non-verbatim quote and an unknown provision each fail the build, naming the situation and provision | `npx vitest run tests/situations.test.js` |
 | E4 | AC4 | Each line's start-date text equals the provision page's for the same day | `tests/home.test.js` compares against `commencement()` |
 | E5 | AC5 | Legal-gate ledger below: all labels pass | this file |
-| E6 | AC6 | S8 lists Data Fiduciary, Data Principal, Data Processor, personal data breach, specified purpose, each verbatim from Section 2; a provision with no glossary term shows no panel; "Board" does not match inside another word | `tests/provision-pages.test.js` |
+| E6 | AC6 | S8's panel includes Data Fiduciary, Data Principal, Data Processor, personal data breach, specified purpose, each verbatim; longest term wins; "Board" does not match inside another word; Section 2 shows no panel (its own definitions) | `tests/provision-pages.test.js` |
 | E7 | AC7 | S8 lists R7 (17), R13 (14), R6 (11) with "cited together in checked answers"; a provision with no pair cited twice shows no panel | `tests/provision-pages.test.js` |
 | E8 | AC8 | S8 shows "106 checked answers"; no page shows any old `questions` entry (S7's breach question checked by name) | `tests/provision-pages.test.js` |
 | E9 | AC9 | No built page contains "Plain-language note pending" | `grep -r "note pending" dist` finds nothing |

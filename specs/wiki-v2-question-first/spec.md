@@ -42,7 +42,7 @@ Desired, visitor with a situation:
 lands on home → "Tell us what happened"
   → picks a situation → sees the answering lines, each with provision and start date
     → opens a provision from a line
-      → reads the subsection; taps a defined word → its definition from Section 2
+      → reads the subsection; opens a defined word in "Words this provision uses" → its definition
       → sees "Read it with" → opens a related Rule
       → sees the checked questions this provision answers
   → or opens "The Act, as a map" → picks a section → opens it
@@ -67,7 +67,7 @@ The site reads them at build time only.
       "label": "We had a data breach",
       "question": "Are affected data principals notified of a personal data breach under the DPDP Act?",
       "answer_urn": "urn:ki:in:dpdp:qa:…",
-      "lines": [{ "provision": "S8", "quote": "In the event of a personal data breach, …" }]
+      "lines": [{ "provision": "S8", "quote": "In the event of a personal data breach, the Data Fiduciary shall give the Board and each affected Data Principal, intimation of such breach in such form and manner as may be prescribed." }]
     }
   ]
 }
@@ -180,7 +180,8 @@ site. Only their titles and their verbatim evidence cross into it.
 - given: any shown line
 - when: it renders
 - then: it shows the provision's display label linked to its page and the same start-date
-  text the provision page shows for that provision on that day
+  text the provision page shows for that provision on that day; an Act section, whose
+  start date is not yet verified, shows no date on either (as today)
 
 ### AC5: The situation list passes the legal gate
 - traces: G2, G6
@@ -191,11 +192,14 @@ site. Only their titles and their verbatim evidence cross into it.
 
 ### AC6: Defined terms are explained on the provision page
 - traces: G3
-- given: a provision whose text uses one or more glossary terms (whole word, as written in
-  the glossary)
+- given: a provision whose text uses one or more glossary terms: whole words, case as in the
+  glossary, the longest term winning where terms overlap ("personal data breach" is not
+  also "personal data" or "data" at the same place), the provision's own definitions left
+  out, and Rule 2's terms counted only on Rules and Rules' Schedules
 - when: its page renders
-- then: a panel lists those terms, each with its Section 2 clause and definition verbatim;
-  a provision that uses none shows no panel
+- then: a panel lists those terms in order of first use, each as a native disclosure with
+  its clause and definition verbatim and a link to its glossary page; a provision that
+  uses none shows no panel
 
 ### AC7: "Read it with" uses only checked answers
 - traces: G3
@@ -210,8 +214,9 @@ site. Only their titles and their verbatim evidence cross into it.
 - given: `reader-index.json`
 - when: a provision page renders
 - then: it shows the number of checked answers citing it and up to five of their
-  questions; the old `questions` list from the law file is not shown anywhere; a provision
-  with no checked answers shows no question panel
+  questions; the old `questions` list from the law file is not shown anywhere, course
+  module pages included, which take their top question per provision from the same index;
+  a provision with no checked answers shows no question panel
 
 ### AC9: No "pending" placeholder
 - traces: G6
@@ -233,7 +238,9 @@ site. Only their titles and their verbatim evidence cross into it.
 - when: the home page or /act renders
 - then: a band lists each distinct Rule start date, the Rules and Schedules starting on it,
   "in force" for dates on or before today, and the whole number of days to go for later
-  dates; the Act's sections are not given a date
+  dates (at least 1, counted on the Indian calendar); the Act's sections are not given a
+  date. "Today" is the build day in the prerendered HTML and the reader's day once the
+  page has hydrated, as for every commencement badge on the site
 
 ### AC12: Unsupported claims are gone from the home page
 - traces: G6
@@ -279,4 +286,19 @@ pages (NG5), the workspace, and any change to the law file's text.
 - Q1: resolved 2026-12-22, Dilip approved the five situations as listed.
   Blocks AC1, AC5.
 - Q2 (Dilip, before release): the 30-pair "Read it with" review (A2). Blocks AC7 shipping.
+  A3 rides with it: Dilip checks the three Rule start dates against Rule 1's text.
 - Q3 (Dilip, before release): Search Console access (A5). Blocks only the lagging measure.
+- Q4 (Dilip, after the preview): do the new question lists fit their provisions? The EGM
+  review found one weak fit already (Section 2 lists "Are appellate tribunals specific to
+  India?"). If many miss, the question panel moves behind a per-provision allow-list.
+- Q5 (build, T8): the picker hides four of five situations after hydration; T8 measures
+  CLS on the home page and moves the hide before first paint if it exceeds 0.05.
+
+## Review response (EGM, 2026-12-22)
+
+Reports: `egm-review/spec-review.md`, `egm-review/plan-review.md`. Both Blockers are fixed in
+code and in AC6 and AC8 above (overlapping terms; module pages showing the old tags). The
+Majors are answered in AC4 (Act sections show no date), AC11 (what "today" is), the
+Contracts (question order, a verbatim example), Q4 (question fit) and Q5 (CLS). Read it
+with stays on until Dilip's 30-pair check (Q2); if it fails, T1's `MIN_TOGETHER` rises or
+the panel is removed in one commit.
