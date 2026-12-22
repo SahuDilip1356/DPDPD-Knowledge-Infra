@@ -31,7 +31,7 @@ Code anchors on the desired UX tree:
 ## Tasks
 
 ### T1: Build the reader index from the checked answers
-- status: todo
+- status: done
 - implements: AC7, AC8
 - depends_on: none
 - files: deployments/dpdpa-wiki/scripts/build-reader-index.mjs, deployments/dpdpa-wiki/src/data/law/reader-index.json, deployments/dpdpa-wiki/tests/reader-index.test.js

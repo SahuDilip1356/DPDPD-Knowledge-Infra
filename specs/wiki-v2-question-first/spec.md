@@ -96,7 +96,7 @@ The site reads them at build time only.
 ```
 
 - `questions`: titles of checked answers whose cited list includes the provision, at most
-  5, in a fixed order (most-cited first, then title).
+  5, in a fixed order: answers citing the fewest provisions first, then by title.
 - `read_with`: other provisions cited in the same answers at least twice, at most 3,
   highest count first.
 
