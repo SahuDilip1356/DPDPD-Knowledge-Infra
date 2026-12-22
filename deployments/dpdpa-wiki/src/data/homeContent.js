@@ -10,12 +10,11 @@
  */
 
 export const HERO = {
-  eyebrow: "The Digital Personal Data Protection Act, 2023",
-  title: "Learn India's DPDP Act, from the basics to your business",
+  title: "Tell us what happened. We'll show you the law that answers it.",
   subtitle:
-    "A six-module course and the full text of the Act and the Rules, in the gazette's own words. Every statement carries the provision it rests on.",
-  primaryCta: { label: "Start the course", href: "/learn/what-is-dpdpa" },
-  secondaryCta: { label: "Read the Act", href: "/act" },
+    "Pick a situation. The Act and the Rules answer in the gazette's own words, with the section beside every line and the date it applies from.",
+  primaryCta: { label: "Or start the six-module course", href: "/learn/what-is-dpdpa" },
+  secondaryCta: { label: "Read the Act, chapter by chapter", href: "/act" },
   searchPlaceholder: "Search the DPDP Act, rules, and guidance"
 };
 
@@ -86,7 +85,7 @@ export const RESOURCES = [
   {
     title: "Breach response",
     description: "What to do in the first 72 hours, who to notify, and what the Board expects on record.",
-    meta: "Rule 7 · up to ₹200 crore",
+    meta: "Rule 7",
     href: "/rules/rule-7"
   }
 ];
@@ -231,8 +230,7 @@ export const TRUST = {
   reviewNote: "Every statement traces to a section, rule, or gazette notification.",
   points: [
     { label: "Sourced from", value: "Act, Rules, and e-Gazette" },
-    { label: "Citations", value: "Section and hash on every claim" },
-    { label: "Version history", value: "Bi-temporal — see what applied when" }
+    { label: "Citations", value: "Section and hash on every claim" }
   ]
 };
 

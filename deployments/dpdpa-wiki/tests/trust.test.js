@@ -47,13 +47,21 @@ const read = (rel) => fs.readFileSync(path.join(ROOT, rel), "utf8");
 // information from Data Fiduciary or intermediary", which the /rules pages
 // legitimately render. So: flag "Rule 23" only when it is presented as the
 // transfer rule.
-function rule23AsCrossBorder(text) {
+// The window around each "Rule 23" stops at the nearest other provision label on
+// either side, so a list that names Rule 15's transfer title a line away from
+// Rule 23 (the start-date band) is not read as calling Rule 23 the transfer rule.
+const OTHER_LABEL = /\b(?:Rule (?!23\b)\d{1,2}|Section \d{1,2}|(?:First|Second|Third|Fourth|Fifth|Sixth|Seventh) Schedule)\b/g;
+export function rule23AsCrossBorder(text) {
   const plain = text.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
   const re = /Rule 23/g;
   let m;
   while ((m = re.exec(plain))) {
-    const window = plain.slice(Math.max(0, m.index - 200), m.index + 200).toLowerCase();
-    if (/cross[- ]border|transfer/.test(window)) return true;
+    let start = Math.max(0, m.index - 200);
+    let end = Math.min(plain.length, m.index + 200);
+    for (const o of plain.slice(start, m.index).matchAll(OTHER_LABEL)) start = start + o.index + o[0].length;
+    const after = plain.slice(m.index + 7, end).search(OTHER_LABEL);
+    if (after >= 0) end = m.index + 7 + after;
+    if (/cross[- ]border|transfer/.test(plain.slice(start, end).toLowerCase())) return true;
   }
   return false;
 }
@@ -107,5 +115,18 @@ describe("AC11 — Bible lists the Act's Schedule", () => {
   it("says who imposes the penalties and that the amounts are maximums", () => {
     expect(bible).toMatch(/Data Protection Board of India under Section 33/);
     expect(bible).toMatch(/maximum/i);
+  });
+});
+
+describe("Rule 23 check stays sharp", () => {
+  it("flags Rule 23 presented as the transfer rule", () => {
+    expect(rule23AsCrossBorder("<p>Cross-border transfer is governed by Rule 23.</p>")).toBe(true);
+    expect(rule23AsCrossBorder("<li>Rule 23 Transfer of personal data outside India</li>")).toBe(true);
+  });
+  it("does not flag Rule 23 listed beside Rule 15's own title", () => {
+    expect(rule23AsCrossBorder(
+      "<li>Rule 15 Transfer of personal data outside the territory of India</li>" +
+      "<li>Rule 22 Appeal to Appellate Tribunal</li><li>Rule 23 Calling for information from Data Fiduciary or intermediary</li>"
+    )).toBe(false);
   });
 });

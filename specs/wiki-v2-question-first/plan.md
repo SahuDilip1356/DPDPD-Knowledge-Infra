@@ -56,7 +56,7 @@ Code anchors on the desired UX tree:
   in evals.md.
 
 ### T3: Build the situation picker on the home page
-- status: todo
+- status: done
 - implements: AC1, AC2, AC4
 - depends_on: T2
 - files: deployments/dpdpa-wiki/src/components/home/SituationPicker.jsx, deployments/dpdpa-wiki/src/components/screens/Home.jsx, deployments/dpdpa-wiki/src/styles/home.css, deployments/dpdpa-wiki/tests/home.test.js
@@ -68,10 +68,10 @@ Code anchors on the desired UX tree:
   one only after hydration, so the no-script HTML holds them all (AC1).
 
 ### T4: Add the start-date band to the home page
-- status: todo
+- status: done
 - implements: AC11
 - depends_on: none
-- files: deployments/dpdpa-wiki/src/components/law/WhenBand.jsx, deployments/dpdpa-wiki/src/components/screens/Home.jsx, deployments/dpdpa-wiki/tests/home.test.js
+- files: deployments/dpdpa-wiki/src/components/law/WhenBand.jsx, deployments/dpdpa-wiki/src/lib/when.js, deployments/dpdpa-wiki/src/components/screens/Home.jsx, deployments/dpdpa-wiki/tests/home.test.js
 - risk: tier2
 - size: S
 - complexity: 3
@@ -116,7 +116,7 @@ Code anchors on the desired UX tree:
   The map page also renders `WhenBand` from T4.
 
 ### T9: Remove the unsupported claims from the home page
-- status: todo
+- status: done
 - implements: AC12
 - depends_on: none
 - files: deployments/dpdpa-wiki/src/components/screens/Home.jsx, deployments/dpdpa-wiki/src/data/homeContent.js, deployments/dpdpa-wiki/tests/home.test.js

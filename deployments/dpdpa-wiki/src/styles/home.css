@@ -136,19 +136,40 @@
 .pub-menu-icon { display: inline-flex; flex-direction: column; gap: 4px; width: 18px; }
 .pub-menu-icon span { display: block; height: 2px; background: currentColor; border-radius: 1px; }
 
-/* ── Hero ────────────────────────────────────────────────────────── */
+/* ── Hero: a situation in, the law out (spec wiki-v2-question-first) ── */
 .hero {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  min-height: min(82vh, 820px);
-  background:
-    radial-gradient(140% 85% at 20% -10%, rgba(45, 94, 173, 0.26), transparent 44%),
-    radial-gradient(95% 90% at 84% 18%, rgba(214, 115, 23, 0.16), transparent 42%),
-    radial-gradient(90% 95% at 50% 100%, rgba(12, 19, 36, 0.9), rgba(8, 12, 24, 1) 64%);
-  color: #fff;
-  border-bottom: 3px solid var(--saffron);
+  background: var(--ivory);
+  border-bottom: 1px solid var(--rule);
 }
+.hero-inner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(28px, 4vw, 56px);
+  align-items: flex-start;
+  padding-block: clamp(40px, 6vw, 72px);
+}
+.hero-copy { flex: 1 1 340px; min-width: 0; }
+.hero-title {
+  font-family: var(--font-serif);
+  font-size: clamp(2.25rem, 4.6vw, 3.4rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  font-weight: 500;
+  color: var(--ink);
+  margin: 0 0 18px;
+  text-wrap: balance;
+}
+.hero-sub {
+  font-size: 1.125rem;
+  line-height: 1.6;
+  color: var(--body);
+  max-width: 52ch;
+  margin: 0 0 18px;
+}
+.hero-alt { font-size: 15px; margin: 0; color: var(--quiet); }
+.hero-alt a { color: var(--ink); text-underline-offset: 3px; }
+
+/* The comet canvas, still used by workspace heroes that load this sheet. */
 .hero-canvas-wrap {
   position: absolute;
   inset: 0;
@@ -175,62 +196,46 @@
   height: 100%;
   display: block;
 }
-.hero-inner {
-  position: relative;
-  z-index: 2;
-  padding-block: clamp(66px, 11.4vw, 122px);
-  max-width: 900px;
+
+/* ── Situations ─────────────────────────────────────────────────── */
+.sit { flex: 1 1 460px; min-width: 0; }
+.sit-kicker { font-size: 13px; font-weight: 500; color: var(--body); margin: 0 0 10px; }
+.sit-chips { display: flex; flex-wrap: wrap; gap: 10px; list-style: none; margin: 0 0 18px; padding: 0; }
+.sit-chip {
+  display: inline-flex; align-items: center; min-height: 44px;
+  padding: 10px 16px; border-radius: 999px;
+  border: 1px solid #B9B2A3; background: #fff; color: var(--ink);
+  font: inherit; font-size: 15px; text-decoration: none; cursor: pointer;
 }
-.hero-eyebrow {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.55);
-  margin-bottom: 22px;
-}
-.hero-title {
-  font-family: var(--font-serif);
-  font-size: clamp(2.5rem, 6.2vw, 4.25rem);
-  line-height: 1.04;
-  letter-spacing: -0.03em;
-  font-weight: 500;
-  color: #fff;
-  margin-bottom: 22px;
-  text-wrap: balance;
-}
-.hero-sub {
-  font-family: var(--font-serif);
-  font-size: clamp(1.0625rem, 2vw, 1.25rem);
-  line-height: 1.62;
-  color: rgba(255, 255, 255, 0.78);
-  max-width: 60ch;
-  margin-bottom: 34px;
-}
-.hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 40px;
-}
-.hero-actions .pub-btn {
-  backdrop-filter: blur(8px);
-  background: rgba(255, 255, 255, 0.09);
-  border-color: rgba(255, 255, 255, 0.24);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 10px 25px rgba(4, 8, 18, 0.25);
-}
-.hero-actions .pub-btn:hover {
-  border-color: rgba(255, 255, 255, 0.5);
-}
-.hero-actions .pub-btn-primary {
-  background: linear-gradient(150deg, rgba(252, 151, 46, 0.96), rgba(207, 122, 30, 0.95));
-  border-color: rgba(255, 206, 154, 0.36);
-}
-.hero-actions .pub-btn-ghost {
-  color: #fff;
-  border-color: rgba(255, 255, 255, 0.36);
-}
-.hero-actions .pub-btn-ghost:hover { border-color: #fff; }
+.sit-chip:hover { border-color: var(--ink); }
+.sit-chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.sit-chip:focus-visible { outline: 3px solid var(--saffron); outline-offset: 2px; }
+.sit-panels { display: flex; flex-direction: column; gap: 16px; }
+.sit-panel { background: #fff; border: 1px solid var(--rule); border-radius: 12px; padding: clamp(18px, 3vw, 28px); }
+.sit-panel[hidden] { display: none; }
+.sit-h { font-size: 1.05rem; font-weight: 500; color: var(--ink); margin: 0 0 6px; }
+.sit-q { font-family: var(--font-serif); font-size: 1.15rem; line-height: 1.4; color: var(--ink); margin: 0 0 14px; }
+.sit-q-lead { font-family: var(--font-sans); font-size: 13px; color: var(--quiet); }
+.sit-lines { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.sit-line { border-top: 1px solid var(--rule); padding-top: 14px; }
+.sit-cite { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; margin: 0 0 6px; font-size: 14px; }
+.sit-cite a { font-weight: 500; color: #1A4FA3; }
+.sit-title { color: var(--body); }
+.sit-quote { margin: 0; font-family: var(--font-serif); font-size: 1.08rem; line-height: 1.55; color: var(--ink); }
+.sit-quote mark { background: #FFE7C7; color: var(--ink); padding: 0 2px; }
+.sit-when { font-size: 13px; color: var(--body); margin: 6px 0 0; }
+.sit-source { font-size: 13px; color: var(--quiet); margin: 14px 0 0; }
+
+/* ── What applies when ──────────────────────────────────────────── */
+.when { background: var(--ink); color: #fff; padding-block: clamp(36px, 5vw, 56px); }
+.when-h { font-family: var(--font-serif); font-weight: 500; font-size: clamp(1.6rem, 3vw, 2rem); color: #fff; margin: 0 0 8px; }
+.when-lede { color: #D6DAE3; max-width: 64ch; margin: 0 0 24px; }
+.when-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+.when-step { border-top: 3px solid #7FBF7A; padding-top: 12px; }
+.when-future { border-top-color: #FF9933; }
+.when-date { font-weight: 500; font-size: 1.05rem; margin: 0 0 8px; color: #fff; }
+.when-items { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: #D6DAE3; }
+.when-items a { color: #fff; font-weight: 500; }
 
 .hero-search { display: flex; gap: 0; max-width: 620px; }
 .hero-search-input {
