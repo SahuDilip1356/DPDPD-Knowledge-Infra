@@ -47,7 +47,7 @@ specs/official-sources T3 (corpus contract for registered sources) merged first.
 - verify: cd deployments/dpdpa-backend && python -m pytest -q
 
 ### T2: Exact provision matching
-- status: todo
+- status: done
 - implements: AC3
 - depends_on: none
 - files: deployments/dpdpa-backend/src/reasoning/exact_match.py, deployments/dpdpa-backend/src/tests/test_exact_match.py

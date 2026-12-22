@@ -1,0 +1,47 @@
+"""T2 (spec dpdpa-wiki-platform, AC3, E3): a question that names a provision finds it."""
+
+import pytest
+
+from src.reasoning.exact_match import find_provisions
+
+KNOWN = {"S7", "S8", "S9", "S43", "S44", "R7", "R13", "SCH-FIRST"}
+
+
+@pytest.mark.parametrize("query, expected", [
+    ("What does Section 8(6) require?", ["S8"]),
+    ("explain sec 8 obligations", ["S8"]),
+    ("Under s. 8 what must a fiduciary do", ["S8"]),
+    ("When does Rule 7 apply?", ["R7"]),
+    ("R7 breach intimation details", ["R7"]),
+    ("what is in rule 7(2)", ["R7"]),
+    ("धारा 8 क्या कहती है", ["S8"]),
+    ("नियम 7 कब लागू होगा", ["R7"]),
+    ("Compare Section 8 and Rule 13", ["S8", "R13"]),
+    ("Sections 8 and 9 of the DPDP Act", ["S8", "S9"]),
+])
+def test_named_dpdp_provisions_are_found(query, expected):
+    assert find_provisions(query, KNOWN) == expected
+
+
+@pytest.mark.parametrize("query", [
+    "Section 43A of the IT Act",
+    "What does section 43 of the Information Technology Act say?",
+    "CERT-In 6 hours reporting under rule 7",
+    "Section 7 of the Companies Act",
+])
+def test_another_statute_is_not_matched(query):
+    assert find_provisions(query, KNOWN) == []
+
+
+@pytest.mark.parametrize("query", [
+    "What is a Data Fiduciary?",
+    "Section 99 penalties",          # not a known label
+    "R2D2 and other robots",          # not a rule reference
+    "I have 7 rules for my team",     # a number, not a provision
+])
+def test_nothing_named_finds_nothing(query):
+    assert find_provisions(query, KNOWN) == []
+
+
+def test_each_provision_once_in_order_of_mention():
+    assert find_provisions("Rule 7, then Section 8, then rule 7 again", KNOWN) == ["R7", "S8"]
