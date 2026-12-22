@@ -8,7 +8,7 @@ labels ("S8", "R7") in order of first mention. Only labels the store holds are r
 A reference in the same clause as another statute or regulator (the IT Act or IT Rules,
 SPDI, Aadhaar, CERT-In, the GDPR, the Companies Act and the like) is dropped: "Section 43"
 there is not the DPDP Act's. A DPDP reference in another clause of the same question
-still counts ("GDPR Article 6, and DPDP Section 7" finds S7).
+still counts ("the IT Act; Section 8" finds S8).
 """
 
 import re
@@ -20,15 +20,17 @@ OTHER_STATUTE = re.compile(
     r"|\bSPDI\b|\bAadhaar\b|\b43A\b|\bCERT-?In\b|\bIPC\b|\bBNSS?\b|\bCrPC\b|\bGDPR\b",
     re.IGNORECASE,
 )
-# A clause ends at ; ! ? , or a full stop followed by a capital (not "s. 8").
-CLAUSE_END = re.compile(r"[;!?,]|\.(?=\s+[A-Z])")
+# A clause ends at ; ! ? or a full stop followed by a capital (not "s. 8"). Commas do
+# not end one: "Sections 43, 44 of the IT Act" is all about the IT Act.
+CLAUSE_END = re.compile(r"[;!?]|\.(?=\s+[A-Z])")
 
 NUM = r"(\d{1,2})(?!\d)(?:\s*\(\d+\))?"
 LIST = r"((?:\s*(?:,|and|&)\s*\d{1,2}(?!\d)(?:\s*\(\d+\))?)*)"
 SECTION = re.compile(r"(?:\bsections?\b|\bsecs?\.?|\bs\.\s?|धारा)\s*" + NUM + LIST, re.IGNORECASE)
 RULE = re.compile(r"(?:\brules?\b|नियम)\s*" + NUM + LIST, re.IGNORECASE)
-# Bare labels: "S8", "s8", "R7", "R 7" (no letters or digits around them)
-BARE = re.compile(r"(?<![A-Za-z0-9])([SsRr])\s?(\d{1,2})(?![A-Za-z0-9])")
+# Bare labels: "S8", "s8", "R7", "R 7" (a space only after a capital; not after an
+# apostrophe, so "it's 3 days" is not Section 3)
+BARE = re.compile(r"(?<![A-Za-z0-9'’])(?:([SR])\s?|([sr]))(\d{1,2})(?![A-Za-z0-9])")
 
 
 def _hits(query: str):
@@ -40,7 +42,8 @@ def _hits(query: str):
             for n in re.findall(r"\d{1,2}", tail):
                 yield m.start(2), f"{prefix}{int(n)}"
     for m in BARE.finditer(query):
-        yield m.start(), f"{m.group(1).upper()}{int(m.group(2))}"
+        letter = (m.group(1) or m.group(2)).upper()
+        yield m.start(), f"{letter}{int(m.group(3))}"
 
 
 def _clauses(query: str) -> List[Tuple[int, int]]:

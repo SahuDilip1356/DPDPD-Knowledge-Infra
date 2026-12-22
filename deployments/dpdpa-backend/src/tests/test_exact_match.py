@@ -53,11 +53,27 @@ def test_each_provision_once_in_order_of_mention():
     ("Section 8 and 2023", ["S8"]),
     ("IT Rules 2011 rule 3 on sensitive data", []),
     ("SPDI rules, rule 3", []),
-    ("GDPR Article 6, and DPDP Section 7", ["S7"]),
+    ("GDPR Article 6, and DPDP Section 7", []),  # one clause with the GDPR: no exact match (round 2, N1)
     ("Unlike the Contract Act; Section 7 of the DPDP Act", ["S7"]),
     ("what does s8 say", ["S8"]),
     ("R 7 timelines", ["R7"]),
     ("Rule 13 and 7", ["R13", "R7"]),
 ])
 def test_round_one_cases(query, expected):
+    assert find_provisions(query, KNOWN) == expected
+
+
+# Round-2 review (N1, N2)
+@pytest.mark.parametrize("query, expected", [
+    ("Section 43, 44 of the IT Act", []),
+    ("Sections 8, 9 and 10 of the IT Act", []),
+    ("Sec. 8, IT Act", []),
+    ("Rules 3, 4 of the SPDI Rules", []),
+    ("it's 3 days late", []),
+    ("What's 2 weeks of retention", []),
+    ("The company's 10 employees", []),
+    ("company’s 9 staff", []),
+    ("Sections 8, 9 and 10", ["S8", "S9"]),  # S10 not in KNOWN
+])
+def test_round_two_cases(query, expected):
     assert find_provisions(query, KNOWN) == expected
