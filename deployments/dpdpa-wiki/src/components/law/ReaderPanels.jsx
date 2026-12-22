@@ -4,8 +4,9 @@ import { getProvision, displayLabel, routeFor } from "../../lib/law";
 import { readerFor } from "../../lib/reader";
 
 /* "Read it with" and "Questions it answers" (spec wiki-v2-question-first, AC7,
-   AC8). Read it with counts citations in our draft answers, which are not yet
-   legally reviewed; questions show only once cleared in reviewed-questions.json.
+   AC8). Read it with lists the provisions most often cited together with this one
+   in SaralPrivacy's answers, without counts; questions show only once cleared in
+   reviewed-questions.json.
    Each panel is left out when there is nothing to show. */
 export default function ReaderPanels({ provision }) {
   const r = readerFor(provision.label);

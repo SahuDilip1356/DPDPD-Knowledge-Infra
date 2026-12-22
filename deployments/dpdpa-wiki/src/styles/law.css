@@ -265,7 +265,6 @@
 .law-term-more { font-size: 14px; margin: 0 14px 12px; }
 .law-readwith-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .law-readwith-list a { font-weight: 500; }
-.law-readwith-n { font-size: 14px; color: var(--quiet, #6B7280); }
 
 /* ── The Act as a map (spec wiki-v2-question-first, AC10) ─────────── */
 .map { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; margin: 8px 0 40px; }
@@ -286,7 +285,6 @@
 .map-panel { flex: 1 1 280px; min-width: 0; background: var(--ink, #14213D); color: #fff; border-radius: 12px; padding: 22px; }
 .map-panel-kicker { font-size: 13px; color: #D6DAE3; margin: 0 0 4px; }
 .map-panel-title { font-family: var(--font-serif); font-weight: 500; font-size: 1.5rem; line-height: 1.25; color: #fff; margin: 0 0 12px; border: 0; padding: 0; }
-.map-panel-n { color: #D6DAE3; margin: 0 0 14px; }
 .map-panel-sub { font-size: 13px; font-weight: 500; color: #FFD6A8; margin: 0 0 6px; }
 .map-panel-list { list-style: none; margin: 0 0 16px; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 15px; }
 .map-panel-list a { color: #fff; font-weight: 500; }

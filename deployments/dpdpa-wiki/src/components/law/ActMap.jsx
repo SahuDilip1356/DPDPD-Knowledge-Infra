@@ -6,7 +6,7 @@ import { readerFor } from "../../lib/reader";
 /* The Act as a map (spec wiki-v2-question-first, AC10): nine chapters, every
    section one step away. Without scripts every section is a link to its page.
    Once hydrated, the sections become buttons and picking one shows its title,
-   how many of our draft answers cite it and what it is read with. */
+   and what it is read with. */
 
 function SectionPanel({ p, panelRef }) {
   const r = readerFor(p.label);
