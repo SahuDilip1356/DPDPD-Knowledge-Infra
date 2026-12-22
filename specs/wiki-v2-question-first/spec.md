@@ -390,3 +390,5 @@ A first-time-user pass on the PR #29 preview (no code read) completed all four t
 Left for follow-ups (already on main): links that open a provision at a sub-section, course
 labels such as "Peoples Rights", the gazette's stray spaces ("( 1)"), Illustrations run into
 clause text, the SHA line on provision pages, map tiles that show numbers only.
+
+- Q6: resolved 2026-12-22, Dilip approved the five questions as worded ("Approve them").
