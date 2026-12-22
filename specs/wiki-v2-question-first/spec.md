@@ -392,3 +392,4 @@ labels such as "Peoples Rights", the gazette's stray spaces ("( 1)"), Illustrati
 clause text, the SHA line on provision pages, map tiles that show numbers only.
 
 - Q6: resolved 2026-12-22, Dilip approved the five questions as worded ("Approve them").
+- Q2: resolved 2026-12-22, Dilip checked the 30 strongest Read it with pairs (`.sd/q2-readwith-pairs.md`) and kept all ("All pairs are fine").
