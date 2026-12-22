@@ -80,7 +80,7 @@ Code anchors on the desired UX tree:
   on the client with `useToday`, so a stale build still shows the right count.
 
 ### T5: Show defined terms on provision pages
-- status: todo
+- status: done
 - implements: AC6
 - depends_on: none
 - files: deployments/dpdpa-wiki/src/components/law/TermsPanel.jsx, deployments/dpdpa-wiki/src/components/screens/Provision.jsx, deployments/dpdpa-wiki/src/styles/law.css, deployments/dpdpa-wiki/tests/provision-pages.test.js
@@ -92,10 +92,10 @@ Code anchors on the desired UX tree:
   "onboard"). Without scripts every definition is listed; with scripts a term chip shows one.
 
 ### T6: Swap the provision page's reader panels
-- status: todo
+- status: done
 - implements: AC7, AC8, AC9
 - depends_on: T1
-- files: deployments/dpdpa-wiki/src/components/law/ReaderPanels.jsx, deployments/dpdpa-wiki/src/components/screens/Provision.jsx, deployments/dpdpa-wiki/tests/provision-pages.test.js
+- files: deployments/dpdpa-wiki/src/components/law/ReaderPanels.jsx, deployments/dpdpa-wiki/src/lib/reader.js, deployments/dpdpa-wiki/src/components/screens/Provision.jsx, deployments/dpdpa-wiki/src/lib/module-build.js, deployments/dpdpa-wiki/scripts/vite-content.mjs
 - risk: tier2
 - size: S
 - complexity: 3

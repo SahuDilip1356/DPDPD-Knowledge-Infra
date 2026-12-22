@@ -8,6 +8,8 @@ import {
 import { usePageTitle } from "../../lib/usePageTitle";
 import { useProvision } from "../../lib/useContent";
 import { useToday } from "../../lib/useToday";
+import TermsPanel from "../law/TermsPanel";
+import ReaderPanels from "../law/ReaderPanels";
 import "../../styles/law.css";
 
 /* One provision of the Act or the Rules: the gazette text as printed, its
@@ -70,22 +72,15 @@ export default function Provision() {
             {p.source.corrigendum && `. Corrigendum ${p.source.corrigendum}`}
           </p>
 
-          <section className="law-note" aria-labelledby="note-h">
-            <h2 id="note-h" className="law-h2">Plain-language note</h2>
-            {p.note
-              ? <p className="law-note-body">{p.note}</p>
-              : <p className="law-pending">Plain-language note pending</p>}
-          </section>
-
-          {p.questions?.length > 0 && (
-            <section className="law-questions" aria-labelledby="q-h">
-              <h2 id="q-h" className="law-h2">Questions people ask about this provision</h2>
-              <ul>
-                {p.questions.map((q) => <li key={q.id}>{q.question}</li>)}
-              </ul>
+          {/* A note shows only once written and checked (spec wiki-v2, AC9). */}
+          {p.note && (
+            <section className="law-note" aria-labelledby="note-h">
+              <h2 id="note-h" className="law-h2">Plain-language note</h2>
+              <p className="law-note-body">{p.note}</p>
             </section>
           )}
-
+          <TermsPanel provision={p} />
+          <ReaderPanels provision={p} />
           {p.kind === "act-schedule" && p.rows?.length > 0 && (
             <section className="law-schedule" aria-labelledby="sch-h">
               <h2 id="sch-h" className="law-h2">Penalties as gazetted</h2>

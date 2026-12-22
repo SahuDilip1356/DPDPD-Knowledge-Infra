@@ -248,3 +248,21 @@
 .privacy-table { width: 100%; border-collapse: collapse; margin: 4px 0 14px; font-size: 15px; }
 .privacy-table th, .privacy-table td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--rule); }
 .privacy-table th { font-weight: 600; color: var(--ink); }
+
+/* ── Provision panels (spec wiki-v2-question-first, AC6–AC8) ─────── */
+.law-terms, .law-readwith { margin-top: 40px; }
+.law-terms-lede, .law-reader-lede { font-size: 14px; color: var(--quiet, #6B7280); margin: 0 0 12px; }
+.law-terms-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.law-term { border: 1px solid var(--rule, #E2DCCF); border-radius: 8px; background: #fff; }
+.law-term summary {
+  cursor: pointer; min-height: 44px; display: flex; align-items: center;
+  padding: 10px 14px; font-weight: 500; color: var(--ink, #14213D);
+}
+.law-term summary:focus-visible { outline: 3px solid var(--saffron, #C87F2E); outline-offset: 2px; }
+.law-term[open] summary { border-bottom: 1px solid var(--rule, #E2DCCF); }
+.law-term-clause { font-size: 13px; font-weight: 500; color: #1A4FA3; margin: 12px 14px 4px; }
+.law-term-def { font-family: var(--font-serif); font-size: 1.05rem; line-height: 1.6; margin: 0 14px 8px; color: var(--ink, #14213D); }
+.law-term-more { font-size: 14px; margin: 0 14px 12px; }
+.law-readwith-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.law-readwith-list a { font-weight: 500; }
+.law-readwith-n { font-size: 14px; color: var(--quiet, #6B7280); }

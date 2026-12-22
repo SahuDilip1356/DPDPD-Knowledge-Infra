@@ -50,12 +50,18 @@ export default function content() {
   let course = null;
 
   const readLaw = () => (law ??= JSON.parse(fs.readFileSync(LAW_FILE, "utf8")));
+  // Checked-answer questions per provision (spec wiki-v2, AC8).
+  let reader = null;
+  const questionsFor = (l) => {
+    reader ??= JSON.parse(fs.readFileSync(path.join(ROOT, "src/data/law/reader-index.json"), "utf8"));
+    return reader.provisions[l]?.questions || [];
+  };
 
   async function readCourse() {
     if (course) return course;
     const { buildModule, moduleSummary } = await import(MODULE_BUILD);
     const byLabel = Object.fromEntries(readLaw().provisions.map((p) => [p.label, p]));
-    const lawApi = { getProvision: (l) => byLabel[l] || null, onDate: new Date(`${BUILD_DAY}T00:00:00Z`) };
+    const lawApi = { getProvision: (l) => byLabel[l] || null, onDate: new Date(`${BUILD_DAY}T00:00:00Z`), questionsFor };
     const records = fs
       .readdirSync(MODULES_DIR)
       .filter((f) => /^\d\d-.+\.md$/.test(f))
@@ -96,7 +102,7 @@ export default function content() {
         this.addWatchFile(SCENARIOS_FILE);
         const { buildModule } = await import(MODULE_BUILD);
         const byLabel = Object.fromEntries(readLaw().provisions.map((p) => [p.label, p]));
-        const lawApi = { getProvision: (l) => byLabel[l] || null, onDate: new Date(`${BUILD_DAY}T00:00:00Z`) };
+        const lawApi = { getProvision: (l) => byLabel[l] || null, onDate: new Date(`${BUILD_DAY}T00:00:00Z`), questionsFor };
         return `export default ${js(buildModule(fs.readFileSync(SCENARIOS_FILE, "utf8"), "scenarios.md", lawApi))};`;
       }
 

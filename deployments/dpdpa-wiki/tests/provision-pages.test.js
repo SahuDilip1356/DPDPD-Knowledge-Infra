@@ -2,8 +2,11 @@ import { describe, it, expect } from "vitest";
 import { readPage, bodyText } from "./helpers/dist.js";
 import {
   listProvisions, getProvision, provisionRoutes, routeFor, getByRoute, labelFor,
-  formatDate, isInForce, clauseLines, commencement
+  formatDate, isInForce, clauseLines, commencement, termsUsedBy, listGlossary
 } from "../src/lib/law.js";
+import { readerFor } from "../src/lib/reader.js";
+import { builtRoutes } from "./helpers/dist.js";
+import situations from "../src/data/law/situations.json";
 
 const collapse = (s) => String(s).replace(/\s+/g, " ").trim();
 const by = Object.fromEntries(listProvisions().map((p) => [p.label, p]));
@@ -79,8 +82,9 @@ describe("provision pages (T4)", () => {
     const text = bodyText(readPage("/rules/rule-7"));
     expect(text).toContain("Applies from 13 May 2027");
     expect(text).toContain(collapse(by.R7.text));
-    expect(text).toContain("Questions people ask about this provision");
-    for (const q of by.R7.questions) expect(text).toContain(q.question);
+    expect(text).toContain("Questions it answers");
+    // Questions now come from the checked answers (wiki v2, AC8), not the old tags.
+    for (const q of readerFor("R7").questions) expect(text).toContain(q);
   });
 
   it("a rule already in force says so", () => {
@@ -112,10 +116,11 @@ describe("provision pages (T4)", () => {
     }
   });
 
-  it("a provision without a note shows the pending marker", () => {
+  it("no provision page shows a pending note (wiki v2, AC9, E9)", () => {
     for (const p of listProvisions()) {
-      if (p.note !== null) continue;
-      expect(bodyText(readPage(routeFor(p))), p.label).toContain("Plain-language note pending");
+      const text = bodyText(readPage(routeFor(p)));
+      expect(text, p.label).not.toContain("note pending");
+      if (p.note === null) expect(text, p.label).not.toContain("Plain-language note");
     }
   });
 
@@ -131,5 +136,75 @@ describe("provision pages (T4)", () => {
     const actText = bodyText(act);
     for (const ch of ["Preliminary", "Obligations of Data Fiduciary", "Penalties and adjudication", "Miscellaneous"]) expect(actText).toContain(ch);
     expect(bodyText(rules)).toContain("Applies from 13 May 2027");
+  });
+});
+
+describe("provision page panels (wiki v2: AC6, AC7, AC8)", () => {
+  const s8 = readPage("/act/section-8");
+  const unesc = (h) => h.replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
+  const plain = (h) => collapse(unesc(h.replace(/<[^>]+>/g, " ")));
+
+  it("S8 lists its defined terms, each with its definition verbatim (E6)", () => {
+    const terms = termsUsedBy(getProvision("S8")).map((g) => g.term);
+    for (const t of ["Data Fiduciary", "Data Principal", "Data Processor", "personal data breach", "specified purpose"]) {
+      expect(terms).toContain(t);
+    }
+    const panel = unesc(/<section class="law-terms"[\s\S]*?<\/section>/.exec(s8)?.[0] || "");
+    for (const g of termsUsedBy(getProvision("S8"))) {
+      expect(panel).toContain(g.term);
+      expect(collapse(panel)).toContain(collapse(g.definition).slice(0, 60));
+    }
+  });
+
+  it("longer terms win and words inside other words do not match (E6)", () => {
+    const fake = { label: "X", text: "the onboarding Boardroom; a personal data breach occurred; the Board met." };
+    const terms = termsUsedBy(fake).map((g) => g.term);
+    expect(terms).toEqual(["personal data breach", "Board"]);
+  });
+
+  it("leaves a provision's own definitions out and shows no panel when no term is used", () => {
+    expect(termsUsedBy(getProvision("S2"))).toEqual([]);
+    expect(termsUsedBy({ label: "X", text: "Nothing defined here at all." })).toEqual([]);
+    expect(readPage(routeFor("S2"))).not.toContain('class="law-terms"');
+  });
+
+  it("S8 reads with R7, R13 and R6, labelled as checked answers (E7)", () => {
+    const panel = /<section class="law-readwith"[\s\S]*?<\/section>/.exec(s8)?.[0] || "";
+    const order = [...panel.matchAll(/href="(\/rules\/rule-\d+)"/g)].map((m) => m[1]);
+    expect(order).toEqual(["/rules/rule-7", "/rules/rule-13", "/rules/rule-6"]);
+    expect(plain(panel)).toContain("cited together in 17 checked answers");
+  });
+
+  it("a provision with no read-with pair shows no read-with panel (E7)", () => {
+    const none = listProvisions().find((p) => readerFor(p.label) && !readerFor(p.label).read_with.length);
+    if (none) expect(readPage(routeFor(none))).not.toContain('class="law-readwith"');
+    const unread = listProvisions().find((p) => !readerFor(p.label));
+    expect(unread).toBeTruthy();
+    const html = readPage(routeFor(unread));
+    expect(html).not.toContain('class="law-readwith"');
+    expect(html).not.toContain('class="law-questions"');
+  });
+
+  it("S8 shows 106 checked answers and their questions (E8)", () => {
+    const panel = unesc(/<section class="law-questions"[\s\S]*?<\/section>/.exec(s8)?.[0] || "");
+    expect(plain(panel)).toContain("106 checked answers rest on this provision");
+    for (const q of readerFor("S8").questions) expect(panel).toContain(q);
+  });
+
+  it("no built page shows any old question tag (E8)", () => {
+    const old = new Set();
+    for (const p of listProvisions()) for (const q of p.questions || []) old.add(q.question);
+    // A tag that is also a checked answer's title may appear legitimately (a situation, a reader panel).
+    const checked = new Set([
+      ...listProvisions().flatMap((p) => readerFor(p.label)?.questions || []),
+      ...situations.situations.map((x) => x.question),
+    ]);
+    const onlyOld = [...old].filter((q) => !checked.has(q));
+    const s7breach = getProvision("S7").questions.map((q) => q.question).find((q) => /breach/i.test(q));
+    expect(s7breach).toBeTruthy();
+    for (const route of builtRoutes()) {
+      const html = unesc(readPage(route) || "");
+      for (const q of onlyOld) expect(html.includes(q), `${route}: ${q}`).toBe(false);
+    }
   });
 });

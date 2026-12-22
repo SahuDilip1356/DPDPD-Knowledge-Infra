@@ -215,7 +215,8 @@ export function lessonBlocks(markdown, where = "") {
 
 /**
  * One Module record from a Markdown source. `law.getProvision` resolves cited
- * labels; `law.onDate` is the day "applies from" badges are judged on.
+ * labels; `law.onDate` is the day "applies from" badges are judged on;
+ * `law.questionsFor` gives a provision's checked-answer questions (reader index).
  */
 export function buildModule(source, path, law) {
   const { getProvision, onDate } = law;
@@ -241,7 +242,7 @@ export function buildModule(source, path, law) {
     quiz,
     quizCount: quiz.length,
     lessonCount: lessons.length,
-    questions: topQuestions(provisions, getProvision),
+    questions: topQuestions(provisions, law.questionsFor || (() => [])),
     intro_html: intro ? linkCitations(md.parse(intro), { getProvision, badged: introBadged, onDate }) : "",
     intro_cites: extractCitations(intro),
     lessons: lessons.map(({ heading, id, markdown, cites }) => {
@@ -263,16 +264,17 @@ export function buildModule(source, path, law) {
 
 /**
  * The top question readers ask about each provision the module covers, in the
- * module's order, deduplicated. The page shows the first few.
+ * module's order, deduplicated. Questions come from the checked answers (the
+ * reader index), not the provision records' old tags (spec wiki-v2, AC8).
  */
-function topQuestions(labels, getProvision) {
+function topQuestions(labels, questionsFor) {
   const seen = new Set();
   const out = [];
   for (const label of labels) {
-    for (const q of getProvision(label)?.questions || []) {
-      if (seen.has(q.id)) continue;
-      seen.add(q.id);
-      out.push({ ...q, label });
+    for (const q of questionsFor(label) || []) {
+      if (seen.has(q)) continue;
+      seen.add(q);
+      out.push({ id: `${label}:${q}`, question: q, label });
       break; // the top question per provision keeps the list spread across the module
     }
   }

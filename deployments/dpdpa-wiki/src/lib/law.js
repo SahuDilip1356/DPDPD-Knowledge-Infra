@@ -316,3 +316,35 @@ export function glossaryGroups() {
 export function glossaryTitle(g) {
   return `${g.term} — definition, ${g.clause} | ${g.provision === "S2" ? DOCS.act.shortName : DOCS.rules.shortName} | DPDPA Wiki`;
 }
+
+/* ── Terms a provision uses (spec wiki-v2-question-first, AC6) ─────── */
+
+const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+// Longest terms claim their words first, so "personal data breach" is not also
+// counted as "personal data" and "data" at the same place.
+const TERMS_LONGEST_FIRST = [...GLOSSARY].sort((a, b) => b.term.length - a.term.length)
+  .map((g) => ({ g, re: new RegExp(`(?<![\\w-])${escapeRe(g.term)}(?![\\w-])`, "g") }));
+
+/**
+ * Glossary entries a provision's text uses, whole words, case as defined, in the
+ * order they first appear. A provision's own definitions are left out, and
+ * Rule 2's terms count only on the Rules' pages.
+ */
+export function termsUsedBy(p) {
+  const text = String(p?.text || "");
+  // Rule 2's definitions apply to the Rules only; Section 2's apply everywhere.
+  const inRules = p?.kind === "rule" || p?.kind === "rules-schedule";
+  const taken = new Uint8Array(text.length);
+  const first = new Map();
+  for (const { g, re } of TERMS_LONGEST_FIRST) {
+    if (g.provision === p.label) continue;
+    if (g.provision === "R2" && !inRules) continue;
+    for (const m of text.matchAll(re)) {
+      const from = m.index, to = m.index + m[0].length;
+      if (taken.subarray(from, to).some(Boolean)) continue;
+      taken.fill(1, from, to);
+      if (!first.has(g.slug) || from < first.get(g.slug).at) first.set(g.slug, { g, at: from });
+    }
+  }
+  return [...first.values()].sort((a, b) => a.at - b.at).map((x) => x.g);
+}
