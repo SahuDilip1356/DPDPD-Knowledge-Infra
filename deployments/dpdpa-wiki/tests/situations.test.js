@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import zlib from "node:zlib";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
@@ -69,6 +70,51 @@ describe("situations.json (T2: AC3, AC5)", () => {
     const r = gate(bad);
     expect(r.err).toMatch(/situation retain: label missing or over 40/);
     expect(r.err).toMatch(/situation breach: duplicate id/);
+  });
+
+  it("fails on an empty or whitespace-only quote", () => {
+    for (const q of ["", "   "]) {
+      const bad = structuredClone(doc);
+      bad.situations[0].lines[0].quote = q;
+      expect(gate(bad).err).toMatch(/situation breach: quote is not in S8/);
+    }
+  });
+
+  it("fails on a quote cut mid-provision without \"…\" (round-1 F1, F2)", () => {
+    const bad = structuredClone(doc);
+    const l = bad.situations[2].lines.find((x) => x.provision === "S8");
+    l.quote = l.quote.slice(0, l.quote.indexOf(";") + 1);
+    expect(gate(bad).err).toMatch(/situation retain: quote in S8 stops mid-provision without "…"/);
+  });
+
+  it("accepts the same cut once it ends with \"…\"", () => {
+    const ok = structuredClone(doc);
+    const l = ok.situations[2].lines.find((x) => x.provision === "S8");
+    l.quote = l.quote.slice(0, l.quote.indexOf(";") + 1) + " …";
+    expect(gate(ok).ok).toBe(true);
+  });
+
+  it("fails on a quote that starts inside a word (round-1 F9)", () => {
+    const bad = structuredClone(doc);
+    bad.situations[0].lines[0].quote = bad.situations[0].lines[0].quote.slice(1);
+    expect(gate(bad).err).toMatch(/situation breach: quote in S8 starts or ends inside a word/);
+  });
+
+  it("every quote is whole or marked \"…\" as committed", () => {
+    for (const s of doc.situations) for (const l of s.lines) {
+      expect(/[.…]$/.test(l.quote.trim()), `${s.id} ${l.provision}`).toBe(true);
+    }
+  });
+
+  it("each question is its answer's own title, and the answer exists (round-1 F5)", () => {
+    const corpus = path.join(root, "..", "..", "evals", "corpus", "answer_kos.jsonl.gz");
+    const rows = zlib.gunzipSync(fs.readFileSync(corpus)).toString("utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l));
+    const byUrn = new Map(rows.map((r) => [r.urn, r]));
+    for (const s of doc.situations) {
+      const a = byUrn.get(s.answer_urn);
+      expect(a, s.id).toBeTruthy();
+      expect(s.question, s.id).toBe(a.title);
+    }
   });
 
   it("stays under 20 KB (E15)", () => {

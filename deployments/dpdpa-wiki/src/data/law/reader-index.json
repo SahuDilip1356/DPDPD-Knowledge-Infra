@@ -7,22 +7,12 @@
  "provisions": {
   "S1": {
    "answer_count": 3,
-   "questions": [
-    "Did all obligations under the DPDP Act apply from day one?",
-    "Do we have to wait for a government notification to begin compliance with the DPDP Act?",
-    "What is the DPDP Act 2023?"
-   ],
+   "questions": [],
    "read_with": []
   },
   "S2": {
    "answer_count": 23,
-   "questions": [
-    "Are specific types of data, such as corporate email addresses, depository participant records, abandoned carts, and attention and inference data, considered personal data under the DPDP Act?",
-    "Does the definition of Data Principal cover children under the DPDP Act?",
-    "What is the main difference between a Data Fiduciary and a Data Principal under the DPDP Act?",
-    "Who are Data Fiduciaries, Data Principals, and Data Processors under the DPDP Act?",
-    "Are appellate tribunals specific to India?"
-   ],
+   "questions": [],
    "read_with": [
     {
      "provision": "S3",
@@ -40,13 +30,7 @@
   },
   "S3": {
    "answer_count": 57,
-   "questions": [
-    "Can I run DPDPA for India and GDPR or CCPA elsewhere at the same time under the DPDP Act?",
-    "Can publicly available data be used to train models under the DPDP Act?",
-    "Can vendors rely on the public data exclusion without contractual warranties under the DPDP Act?",
-    "Does the Digital Personal Data Protection Act (DPDPA) cover old physical photographs that are scanned into digital systems?",
-    "Does the DPDP Act apply to e-commerce operations and free services or promotions?"
-   ],
+   "questions": [],
    "read_with": [
     {
      "provision": "S8",
@@ -64,13 +48,7 @@
   },
   "S4": {
    "answer_count": 23,
-   "questions": [
-    "Are data processors required to obtain consent from Data Principals under the DPDP Act?",
-    "Can companies train AI models on customer data under the DPDP Act?",
-    "Can consent be used as the only basis for data sharing under the DPDP Act?",
-    "Can customer data be used for analytics under the DPDP Act?",
-    "Can customer data be used for marketing under the DPDP Act?"
-   ],
+   "questions": [],
    "read_with": [
     {
      "provision": "S7",
@@ -88,13 +66,7 @@
   },
   "S5": {
    "answer_count": 28,
-   "questions": [
-    "Do banks and regulated businesses need more than a cookie banner under the DPDP Act?",
-    "Do businesses need to translate privacy notices for regional customers under the DPDP Act?",
-    "Does a customer need to be informed about why their personal data is collected under the DPDP Act?",
-    "Is a privacy policy legally required under the DPDP Act in India?",
-    "Are organizations required to obtain consent before taking pictures or videos of individuals under the DPDP Act?"
-   ],
+   "questions": [],
    "read_with": [
     {
      "provision": "S6",
@@ -112,13 +84,7 @@
   },
   "S6": {
    "answer_count": 72,
-   "questions": [
-    "Are organizations required to secure fresh consent for legacy data used in AI training under the DPDP Act?",
-    "Are we required to obtain patient consent before storing data in colocation facilities under the DPDP Act?",
-    "Can consent for marketing be bundled with other terms under the DPDP Act?",
-    "Can consented first-party data be leveraged for personalization and AI marketing under the DPDP Act?",
-    "Can customers be required to email support to revoke their marketing consent under the DPDP Act?"
-   ],
+   "questions": [],
    "read_with": [
     {
      "provision": "S5",
@@ -136,13 +102,7 @@
   },
   "S7": {
    "answer_count": 21,
-   "questions": [
-    "Can we use Section 7 legitimate use for marketing emails under the DPDP Act?",
-    "Does Section 7 of the DPDP Act allow the processing of personal data for legitimate uses?",
-    "Can customer data be processed for AI research without explicit consent under the DPDP Act?",
-    "Can customer data be used for analytics under the DPDP Act?",
-    "Can data be processed for a new purpose later under the DPDP Act?"
-   ],
+   "questions": [],
    "read_with": [
     {
      "provision": "S4",
@@ -160,13 +120,7 @@
   },
   "S8": {
    "answer_count": 106,
-   "questions": [
-    "Are businesses liable if their compliance vendor's AI makes an error under the DPDP Act?",
-    "Are manual processes sufficient for compliance under the DPDP Act?",
-    "Are online travel agencies (OTAs) responsible for data protection, or is it the hotel under the DPDP Act?",
-    "As a B2B SaaS acting as a processor, do we need to worry about Section 8(5) under the DPDP Act?",
-    "Can a Data Fiduciary transfer liability to a Data Processor under the DPDP Act?"
-   ],
+   "questions": [],
    "read_with": [
     {
      "provision": "R7",
@@ -184,13 +138,7 @@
   },
   "S9": {
    "answer_count": 30,
-   "questions": [
-    "Are there special rules for certain types of data under the DPDP Act?",
-    "What are the consequences if an app ignores the parental consent rules under the DPDP Act?",
-    "What are the implications under the DPDP Act for using adaptive learning or tracking student behavior in EdTech apps?",
-    "What does DPDP Section 9 require for children's data?",
-    "Are there different data classifications for children under the DPDP Act?"
-   ],
+   "questions": [],
    "read_with": [
     {
      "provision": "R10",
@@ -208,13 +156,7 @@
   },
   "S10": {
    "answer_count": 47,
-   "questions": [
-    "Can a global Data Protection Officer (DPO) serve as the DPO for Indian operations under the DPDP Act?",
-    "Can a global privacy lead serve as the Data Protection Officer under the DPDP Act?",
-    "Can our global DPO fulfill the Section 10 requirement under the DPDP Act?",
-    "Can the Data Protection Officer (DPO) be outsourced under the DPDP Act?",
-    "Does a Significant Data Fiduciary need a Data Protection Officer under the DPDP Act?"
-   ],
+   "questions": [],
    "read_with": [
     {
      "provision": "R13",
@@ -232,13 +174,7 @@
   },
   "S11": {
    "answer_count": 19,
-   "questions": [
-    "Does Section 11 of the DPDP Act require organizations to name all third-party vendors?",
-    "Does your clinic know what personal data it holds under the DPDP Act?",
-    "What does 'Right to Information About Processing' mean under the DPDP Act?",
-    "What does the 'Right to Access' mean under the DPDP Act?",
-    "Are data processors required to obtain consent from Data Principals under the DPDP Act?"
-   ],
+   "questions": [],
    "read_with": [
     {
      "provision": "R14",
@@ -256,13 +192,7 @@
   },
   "S12": {
    "answer_count": 18,
-   "questions": [
-    "Can a customer demand erasure of KYC data before five years under the DPDP Act?",
-    "What is the technical challenge with the right to erasure under Section 12 of the DPDP Act?",
-    "Can a company refuse a DPDP erasure request for specific data types like KYC or trading records?",
-    "Can an organization refuse a request for erasure of records under the DPDP Act?",
-    "Do rights requests apply to employees and former employees under the DPDP Act?"
-   ],
+   "questions": [],
    "read_with": [
     {
      "provision": "R8",
@@ -280,13 +210,7 @@
   },
   "S13": {
    "answer_count": 27,
-   "questions": [
-    "Does a Data Principal have to contact the company before going to the Data Protection Board under the DPDP Act?",
-    "Can a Consent Manager handle grievances for us under the DPDP Act?",
-    "Can a Data Principal complain directly to the Data Protection Board under the DPDP Act?",
-    "Can an insurer reject a consent withdrawal request and what SLA applies under the DPDP Act?",
-    "Can one mistake regarding data handling kill customer trust under the DPDP Act?"
-   ],
+   "questions": [],
    "read_with": [
     {
      "provision": "R14",
@@ -304,13 +228,7 @@
   },
   "S14": {
    "answer_count": 5,
-   "questions": [
-    "What is the Right to Nominate under the DPDP Act?",
-    "Who can be nominated under the DPDP Act?",
-    "Is the Right to Nomination mandatory for Data Principals under the DPDP Act?",
-    "Who can exercise Data Principal Rights under the DPDP Act?",
-    "What are the rights of Data Principals under the DPDP Act?"
-   ],
+   "questions": [],
    "read_with": [
     {
      "provision": "R14",
@@ -320,13 +238,7 @@
   },
   "S15": {
    "answer_count": 13,
-   "questions": [
-    "What happens if a user submits a fake identity for a data erasure request under the DPDP Act?",
-    "Are the duties of Data Principals the same as the obligations of Data Fiduciaries under the DPDP Act?",
-    "What does the 'Right to Correction' mean under the DPDP Act?",
-    "What is grievance redressal under the DPDP Act?",
-    "What should I do if a company needs to verify my identity before processing my request under the DPDP Act?"
-   ],
+   "questions": [],
    "read_with": [
     {
      "provision": "S13",
@@ -344,13 +256,7 @@
   },
   "S16": {
    "answer_count": 23,
-   "questions": [
-    "Do sectoral laws affect cross-border data transfers under the DPDP Act?",
-    "Are cross-border data transfers allowed for global portfolio companies under the DPDP Act?",
-    "Are cross-border data transfers allowed for machine learning models under the DPDP Act?",
-    "Are cross-border data transfers from India to specific countries like Australia or Germany allowed under the DPDP Act?",
-    "Are cross-border data transfers restricted for Indian businesses under the DPDP Act?"
-   ],
+   "questions": [],
    "read_with": [
     {
      "provision": "R15",
@@ -368,13 +274,7 @@
   },
   "S17": {
    "answer_count": 20,
-   "questions": [
-    "Are government organizations automatically exempt under the DPDP Act?",
-    "Can a bank process data if a customer defaults on a credit card or loan under the DPDP Act?",
-    "Can a company refuse to delete my data under the DPDP Act?",
-    "Can banks use Section 17 exemptions for all data processing under the DPDP Act?",
-    "Can private companies rely on Section 17 exemptions under the DPDP Act?"
-   ],
+   "questions": [],
    "read_with": [
     {
      "provision": "R16",
@@ -392,13 +292,7 @@
   },
   "S18": {
    "answer_count": 5,
-   "questions": [
-    "What is the role of the Data Protection Board under the DPDP Act?",
-    "What is the DPDP Act 2023?",
-    "What is the DPDP Act?",
-    "What are the main implications of the DPDP Act for an Indian business?",
-    "Who enforces the DPDP Act, and what are the penalties?"
-   ],
+   "questions": [],
    "read_with": [
     {
      "provision": "S3",
@@ -412,13 +306,7 @@
   },
   "S27": {
    "answer_count": 21,
-   "questions": [
-    "Can a Data Principal complain directly to the Data Protection Board under the DPDP Act?",
-    "Can the Data Protection Board impose penalties or issue a warning instead of a fine under the DPDP Act?",
-    "Do Data Principals complain directly to the Data Protection Board about a Consent Manager under the DPDP Act?",
-    "Does the Data Protection Board of India enforce the DPDP Rules, 2025 as well as the Act?",
-    "How should businesses respond to a data breach under the DPDP Act?"
-   ],
+   "questions": [],
    "read_with": [
     {
      "provision": "R7",
@@ -436,20 +324,12 @@
   },
   "S28": {
    "answer_count": 1,
-   "questions": [
-    "Why is board accountability important under the DPDP Act?"
-   ],
+   "questions": [],
    "read_with": []
   },
   "S29": {
    "answer_count": 6,
-   "questions": [
-    "Which tribunal handles appeals against Data Protection Board orders under the DPDP Act?",
-    "Are appellate tribunals specific to India?",
-    "Can a DPDP penalty be appealed?",
-    "How can Board orders be appealed under the DPDP Act?",
-    "What is a Data Protection Board (DPB) appeal under the DPDP Act?"
-   ],
+   "questions": [],
    "read_with": [
     {
      "provision": "R22",
@@ -459,13 +339,7 @@
   },
   "S33": {
    "answer_count": 46,
-   "questions": [
-    "Does the Board consider an enterprise's compliance history under the DPDP Act?",
-    "Are penalties under the DPDP Act fixed or variable?",
-    "Are there criminal penalties under the DPDP Act, or is it only companies that face penalties?",
-    "Are there specific data categories under the DPDP Act that trigger higher penalties?",
-    "Can multiple penalties apply to a single incident under the DPDP Act?"
-   ],
+   "questions": [],
    "read_with": [
     {
      "provision": "ACT-SCHEDULE",
@@ -483,25 +357,17 @@
   },
   "S37": {
    "answer_count": 1,
-   "questions": [
-    "Who enforces the DPDP Act, and what are the penalties?"
-   ],
+   "questions": [],
    "read_with": []
   },
   "S38": {
    "answer_count": 1,
-   "questions": [
-    "How does the DPDP Act interact with other sectoral laws?"
-   ],
+   "questions": [],
    "read_with": []
   },
   "S40": {
    "answer_count": 3,
-   "questions": [
-    "Why are the DPDP Rules important to the DPDP Act, 2023?",
-    "Are the DPDP Rules legally binding?",
-    "What is the difference between the DPDP Act and the DPDP Rules?"
-   ],
+   "questions": [],
    "read_with": [
     {
      "provision": "R1",
@@ -511,10 +377,7 @@
   },
   "S42": {
    "answer_count": 2,
-   "questions": [
-    "What does the DPDPA Penalty Schedule mean under DPDPA?",
-    "Why does the DPDPA Penalty Schedule matter for businesses?"
-   ],
+   "questions": [],
    "read_with": [
     {
      "provision": "S33",
@@ -528,21 +391,12 @@
   },
   "S44": {
    "answer_count": 2,
-   "questions": [
-    "Does the DPDP Act override the RTI Act?",
-    "How does the DPDP Act interact with other sectoral laws?"
-   ],
+   "questions": [],
    "read_with": []
   },
   "ACT-SCHEDULE": {
    "answer_count": 44,
-   "questions": [
-    "Are penalties under the DPDP Act fixed or variable?",
-    "Are there additional costs associated with being designated a Significant Data Fiduciary under the DPDP Act?",
-    "Are there criminal penalties under the DPDP Act, or is it only companies that face penalties?",
-    "Are there specific data categories under the DPDP Act that trigger higher penalties?",
-    "Can multiple penalties apply to a single incident under the DPDP Act?"
-   ],
+   "questions": [],
    "read_with": [
     {
      "provision": "S33",
@@ -560,13 +414,7 @@
   },
   "R1": {
    "answer_count": 15,
-   "questions": [
-    "What is the final deadline for compliance with the DPDP Act and Rules?",
-    "When were the DPDP Rules introduced and have they been notified?",
-    "Do startups need to comply with the DPDP Act now or can it wait?",
-    "Do we have to wait for a government notification to begin compliance with the DPDP Act?",
-    "How do the DPDP Rules affect sector-specific privacy notices?"
-   ],
+   "questions": [],
    "read_with": [
     {
      "provision": "S3",
@@ -584,11 +432,7 @@
   },
   "R2": {
    "answer_count": 3,
-   "questions": [
-    "What are the DPDP Rules 2025?",
-    "What is the difference between the DPDP Act and the DPDP Rules?",
-    "What topics do the DPDP Rules cover?"
-   ],
+   "questions": [],
    "read_with": [
     {
      "provision": "R1",
@@ -598,13 +442,7 @@
   },
   "R3": {
    "answer_count": 10,
-   "questions": [
-    "Can multiple purposes be bundled in one notice under the DPDP Rules?",
-    "What is an itemised notice under the DPDP Act?",
-    "Do I need a privacy notice or policy under the DPDP Act?",
-    "How do the DPDP Rules affect sector-specific privacy notices?",
-    "What are the requirements for notice placement and versioning under the DPDP Act?"
-   ],
+   "questions": [],
    "read_with": [
     {
      "provision": "S5",
@@ -614,13 +452,7 @@
   },
   "R4": {
    "answer_count": 18,
-   "questions": [
-    "When does Consent Manager registration open under the DPDP Act?",
-    "Can a foreign company register as a Consent Manager in India under the DPDP Act?",
-    "Do businesses need to register as a Consent Manager under the DPDP Act?",
-    "Does a company need to register as a Consent Manager to use a consent management platform under the DPDP Rules?",
-    "Does using a Consent Manager transfer our liability under the DPDP Act?"
-   ],
+   "questions": [],
    "read_with": [
     {
      "provision": "SCH-FIRST",
@@ -638,13 +470,7 @@
   },
   "R6": {
    "answer_count": 21,
-   "questions": [
-    "Does the DPDP Act require endpoint security?",
-    "How do Privacy-Enhancing Technologies (PETs), including encryption, assist in complying with the DPDP Act?",
-    "What does 'Security Safeguards' mean under the DPDP Act?",
-    "Why is encryption important for personal data under the DPDP Act?",
-    "Are Data Processors covered under Third Party Risk Management (TPRM) under the DPDP Act?"
-   ],
+   "questions": [],
    "read_with": [
     {
      "provision": "S8",
@@ -662,13 +488,7 @@
   },
   "R7": {
    "answer_count": 35,
-   "questions": [
-    "Do we need to wait for complete forensic details before notifying the Data Protection Board under the DPDP Act?",
-    "Does Rule 7 of the DPDP Rules address personal data breaches?",
-    "Does the DPDP Act allow us to assess risk before notifying Data Principals about a data breach?",
-    "Does the reporting timeline for a data breach change depending on the type of data breached under the DPDP Act?",
-    "What are the breach notification requirements under the DPDP Act and Rules 2025?"
-   ],
+   "questions": [],
    "read_with": [
     {
      "provision": "S8",
@@ -686,13 +506,7 @@
   },
   "R8": {
    "answer_count": 24,
-   "questions": [
-    "How long must consent records be retained under the DPDP Act?",
-    "What are the regulations regarding log retention under the DPDP Act?",
-    "What does 'Retention Policy' mean under the DPDP Act?",
-    "What happens when the data retention period ends under the DPDP Act?",
-    "Are there exceptions to the 30-day data removal mandate under the DPDP Act?"
-   ],
+   "questions": [],
    "read_with": [
     {
      "provision": "S8",
@@ -710,13 +524,7 @@
   },
   "R9": {
    "answer_count": 7,
-   "questions": [
-    "How can I contact the Data Protection Officer in India?",
-    "Does a small business need a Data Protection Officer to handle complaints under the DPDP Act?",
-    "Does the DPDP Act require hiring a full-time Data Protection Officer or allow a virtual DPO?",
-    "Grievance Officer, Contact Person, or DPO — Which do you need under the DPDP Act?",
-    "Who is responsible for handling data access and inquiries under the DPDP Act?"
-   ],
+   "questions": [],
    "read_with": [
     {
      "provision": "S13",
@@ -726,13 +534,7 @@
   },
   "R10": {
    "answer_count": 19,
-   "questions": [
-    "Can a standard age checkbox be used for obtaining parental consent under the DPDP Act?",
-    "How can organizations verify parental consent under the DPDP Act?",
-    "How do the DPDP Rules 2025 change parental consent requirements for businesses dealing with children's data?",
-    "What automated tools are required to collect verifiable parental consent under the DPDP Rules?",
-    "Can we collect a child’s data under the DPDP Act?"
-   ],
+   "questions": [],
    "read_with": [
     {
      "provision": "S9",
@@ -746,20 +548,12 @@
   },
   "R11": {
    "answer_count": 1,
-   "questions": [
-    "What is the deadline to implement verifiable consent mechanisms?"
-   ],
+   "questions": [],
    "read_with": []
   },
   "R12": {
    "answer_count": 9,
-   "questions": [
-    "Are there different data classifications for children under the DPDP Act?",
-    "Can child data be used for personalization or analytics under the DPDP Act?",
-    "Does Section 9 of the DPDP Act apply to businesses that do not intentionally target children?",
-    "Does the Section 9(4) exemption apply to all EdTech companies under the DPDP Act?",
-    "How does legitimate use apply to children's data under Section 9 of the DPDP Act?"
-   ],
+   "questions": [],
    "read_with": [
     {
      "provision": "S9",
@@ -777,13 +571,7 @@
   },
   "R13": {
    "answer_count": 49,
-   "questions": [
-    "When is a Privacy Impact Assessment (PIA) required under the DPDP Act?",
-    "Are guardrails required under the DPDP Act?",
-    "Are Privacy Impact Assessment (PIA) tools mandatory in India under the DPDP Act?",
-    "Can my Significant Data Fiduciary (SDF) status change over time under the DPDP Act?",
-    "Do algorithms need to be included in a Data Protection Impact Assessment (DPIA)?"
-   ],
+   "questions": [],
    "read_with": [
     {
      "provision": "S10",
@@ -801,13 +589,7 @@
   },
   "R14": {
    "answer_count": 35,
-   "questions": [
-    "Do organizations need separate Data Subject Access Request processes for employee and customer data under the DPDP Act?",
-    "Do we need to publish a grievance officer under the DPDP Act?",
-    "What should a company do first to comply with the DPDP Act?",
-    "Can a Consent Manager handle grievances for us under the DPDP Act?",
-    "Do businesses need to change their user onboarding or checkout flows to comply with the DPDP Act?"
-   ],
+   "questions": [],
    "read_with": [
     {
      "provision": "S13",
@@ -825,13 +607,7 @@
   },
   "R15": {
    "answer_count": 18,
-   "questions": [
-    "Are cross-border data transfers allowed for global portfolio companies under the DPDP Act?",
-    "Are cross-border data transfers allowed for machine learning models under the DPDP Act?",
-    "Are cross-border data transfers from India to specific countries like Australia or Germany allowed under the DPDP Act?",
-    "Are cross-border data transfers restricted for Indian businesses under the DPDP Act?",
-    "Are we required to store marketing communication data only in India under the DPDP Act?"
-   ],
+   "questions": [],
    "read_with": [
     {
      "provision": "S16",
@@ -845,12 +621,7 @@
   },
   "R16": {
    "answer_count": 4,
-   "questions": [
-    "Are there exemptions that apply to artificial intelligence training data under the DPDP Act?",
-    "What are the exemptions under the DPDP Act relevant to cross-border processing?",
-    "What are the exemptions under the DPDP Act?",
-    "What does 'Research Exemption' mean under the DPDP Act?"
-   ],
+   "questions": [],
    "read_with": [
     {
      "provision": "S17",
@@ -860,12 +631,7 @@
   },
   "R22": {
    "answer_count": 4,
-   "questions": [
-    "Can a DPDP penalty be appealed?",
-    "How can Board orders be appealed under the DPDP Act?",
-    "What is a Data Protection Board (DPB) appeal under the DPDP Act?",
-    "What kind of decisions can be appealed under the DPDP Act?"
-   ],
+   "questions": [],
    "read_with": [
     {
      "provision": "S29",
@@ -875,13 +641,7 @@
   },
   "SCH-FIRST": {
    "answer_count": 16,
-   "questions": [
-    "Can an existing company apply to become a Consent Manager, or does it require a new entity under the DPDP Act?",
-    "Does a consent management platform have to be India-incorporated under the DPDP Act?",
-    "Can a foreign company register as a Consent Manager in India under the DPDP Act?",
-    "Do businesses need to register as a Consent Manager under the DPDP Act?",
-    "Does a company need to register as a Consent Manager to use a consent management platform under the DPDP Rules?"
-   ],
+   "questions": [],
    "read_with": [
     {
      "provision": "R4",
@@ -895,13 +655,7 @@
   },
   "SCH-THIRD": {
    "answer_count": 5,
-   "questions": [
-    "Are there exceptions to the 30-day data removal mandate under the DPDP Act?",
-    "Do the DPDP Rules set specific data retention periods for businesses?",
-    "How do specific software platforms fit under the DPDP Act?",
-    "How long can different types of data be retained under the DPDP Act?",
-    "When does the three-year data retention rule apply under the DPDP Act?"
-   ],
+   "questions": [],
    "read_with": [
     {
      "provision": "R8",
@@ -911,13 +665,7 @@
   },
   "SCH-FOURTH": {
    "answer_count": 8,
-   "questions": [
-    "Are CCTV, biometric attendance, and transport GPS allowed in schools under the DPDP Act?",
-    "Can EdTech platforms use behavioral tracking to recommend courses to children under the DPDP Act?",
-    "Can we retarget drop-off students under 18 under the DPDP Act?",
-    "Does the DPDP Act allow us to run targeted ads to children?",
-    "Are schools exempt from obtaining parental consent under the DPDP Act?"
-   ],
+   "questions": [],
    "read_with": [
     {
      "provision": "S9",
@@ -931,10 +679,7 @@
   },
   "SCH-SEVENTH": {
    "answer_count": 2,
-   "questions": [
-    "Do we need consent to share employee personal data with government bodies under the DPDP Act?",
-    "Who can access and where will personal data be transferred under the DPDP Act?"
-   ],
+   "questions": [],
    "read_with": []
   }
  }

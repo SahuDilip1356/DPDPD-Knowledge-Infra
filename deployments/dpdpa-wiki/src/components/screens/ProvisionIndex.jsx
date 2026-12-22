@@ -97,7 +97,7 @@ export default function ProvisionIndex({ doc = "act" }) {
             </h1>
             <p className="law-lede">
               {isAct
-                ? "Forty-four sections in nine chapters, and the Schedule of penalties. Pick a section to see how often our checked answers rest on it and what to read with it; every section has its own page with the gazette text as printed."
+                ? "Forty-four sections in nine chapters, and the Schedule of penalties. Pick a section to see how often our draft answers cite it and what to read with it; every section has its own page with the gazette text as printed."
                 : "Twenty-three rules and seven schedules, each on its own page with the gazette text as printed and the date it applies from."}
               {" "}{count} provisions.
             </p>

@@ -302,3 +302,35 @@ Majors are answered in AC4 (Act sections show no date), AC11 (what "today" is), 
 Contracts (question order, a verbatim example), Q4 (question fit) and Q5 (CLS). Read it
 with stays on until Dilip's 30-pair check (Q2); if it fails, T1's `MIN_TOGETHER` rises or
 the panel is removed in one commit.
+
+## Review response (code review round 1, 2026-12-22)
+
+Report: `.sd/review-wiki-v2-faee6cf.md` (Fix first), `.sd/security-wiki-v2-faee6cf.md` (Pass).
+
+- AC3 tightened. A situation line is a whole sentence of its provision, ending at its
+  full stop, or it ends with "…" where the gazette goes on. It starts and ends on whole
+  words. The build gate enforces this. Two lines had been cut mid-provision (Section 8's
+  retention line stopped before limb (b); Rule 8(3) stopped before "after which … erased"):
+  both now run to the end of the sentence, and the retention line is Section 8(7), the
+  erasure duty.
+- AC7 and AC8 amended. The 511 answers are model-drafted and pending legal review, so
+  the site no longer calls them "checked". Read it with says "draft answers, not yet
+  legally reviewed". Answer titles show only once listed in
+  `src/data/law/reviewed-questions.json`, which starts empty: until Dilip's legal gate
+  clears titles, provision and module pages show no question panel.
+- Each situation's question is its answer's own title and the answer exists (test).
+- The Rule 23 fabrication check is back to a 200-character window; Rule 15's real title
+  is blanked only where it follows its own label.
+
+### Legal gate on the home page (11 lines, 5 questions)
+
+| Situation | Line | Verdict |
+|---|---|---|
+| breach | S8(6) whole; R7 opening, marked "…", applies from 13 May 2027 | pass |
+| withdraw | S12(3) whole sentence; S6(5) second clause, leading "…" | pass |
+| retain | S8(7) whole; R8(3) to sentence end, applies from 13 May 2027 | pass |
+| notice | S5(1) whole; R3 (a) and (c)(i) items, marked "…" | pass |
+| children | S9(3) whole; Fourth Schedule Part A heading added before the educational-institution item, so the item reads as an exemption | hedge, fixed |
+
+The five questions are neutral questions, not claims. "Privacy notice or policy" uses a
+word the Act does not; the lines answer it with the notice duty. Pass.

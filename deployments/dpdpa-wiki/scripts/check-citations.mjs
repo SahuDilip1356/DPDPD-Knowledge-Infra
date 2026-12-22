@@ -101,8 +101,26 @@ if (fs.existsSync(situationsFile)) {
     for (const l of s.lines || []) {
       const text = byLabel.get(l.provision);
       if (!text) { problems.push(`situation ${s.id}: line names unknown provision ${l.provision}`); continue; }
-      if (!squash(l.quote) || !text.includes(squash(l.quote))) {
-        problems.push(`situation ${s.id}: quote is not in ${l.provision}: "${squash(l.quote).slice(0, 60)}…"`);
+      // A quote is whole, or says it is not: it ends at a full stop of the
+      // provision, or ends with "…" where the gazette goes on. It starts and
+      // ends on whole words, and it is never empty.
+      const q = squash(l.quote);
+      const cut = q.endsWith("…");
+      const body = cut ? q.slice(0, -1).trim() : q;
+      const at = body ? text.indexOf(body) : -1;
+      if (!body || at < 0) {
+        problems.push(`situation ${s.id}: quote is not in ${l.provision}: "${body.slice(0, 60)}…"`);
+        continue;
+      }
+      const before = text[at - 1] || " ", after = text[at + body.length] || " ";
+      if (/[\p{L}\p{N}]/u.test(before) || /[\p{L}\p{N}]/u.test(after)) {
+        problems.push(`situation ${s.id}: quote in ${l.provision} starts or ends inside a word`);
+      }
+      if (!cut && !body.endsWith(".")) {
+        problems.push(`situation ${s.id}: quote in ${l.provision} stops mid-provision without "…"`);
+      }
+      if (cut && at + body.length >= text.length) {
+        problems.push(`situation ${s.id}: quote in ${l.provision} ends with "…" but the provision ends there`);
       }
     }
   }

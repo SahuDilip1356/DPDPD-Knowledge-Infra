@@ -82,9 +82,9 @@ describe("provision pages (T4)", () => {
     const text = bodyText(readPage("/rules/rule-7"));
     expect(text).toContain("Applies from 13 May 2027");
     expect(text).toContain(collapse(by.R7.text));
-    expect(text).toContain("Questions it answers");
-    // Questions now come from the checked answers (wiki v2, AC8), not the old tags.
-    for (const q of readerFor("R7").questions) expect(text).toContain(q);
+    // Questions show only once reviewed (wiki v2, AC8); none are cleared yet.
+    expect(readerFor("R7").questions).toEqual([]);
+    expect(text).not.toContain("Questions it answers");
   });
 
   it("a rule already in force says so", () => {
@@ -168,11 +168,12 @@ describe("provision page panels (wiki v2: AC6, AC7, AC8)", () => {
     expect(readPage(routeFor("S2"))).not.toContain('class="law-terms"');
   });
 
-  it("S8 reads with R7, R13 and R6, labelled as checked answers (E7)", () => {
+  it("S8 reads with R7, R13 and R6, labelled as draft answers (E7)", () => {
     const panel = /<section class="law-readwith"[\s\S]*?<\/section>/.exec(s8)?.[0] || "";
     const order = [...panel.matchAll(/href="(\/rules\/rule-\d+)"/g)].map((m) => m[1]);
     expect(order).toEqual(["/rules/rule-7", "/rules/rule-13", "/rules/rule-6"]);
-    expect(plain(panel)).toContain("cited together in 17 checked answers");
+    expect(plain(panel)).toContain("cited together in 17 draft answers");
+    expect(plain(panel)).toContain("not yet legally reviewed");
   });
 
   it("a provision with no read-with pair shows no read-with panel (E7)", () => {
@@ -185,10 +186,13 @@ describe("provision page panels (wiki v2: AC6, AC7, AC8)", () => {
     expect(html).not.toContain('class="law-questions"');
   });
 
-  it("S8 shows 106 checked answers and their questions (E8)", () => {
-    const panel = unesc(/<section class="law-questions"[\s\S]*?<\/section>/.exec(s8)?.[0] || "");
-    expect(plain(panel)).toContain("106 checked answers rest on this provision");
-    for (const q of readerFor("S8").questions) expect(panel).toContain(q);
+  it("S8 shows no question panel while no question is reviewed (E8)", () => {
+    expect(readerFor("S8").questions).toEqual([]);
+    expect(s8).not.toContain('class="law-questions"');
+  });
+
+  it("no built page calls the draft answers checked (round-1 F4)", () => {
+    for (const r of builtRoutes()) expect(readPage(r), r).not.toMatch(/checked answers?/i);
   });
 
   it("no built page shows any old question tag (E8)", () => {

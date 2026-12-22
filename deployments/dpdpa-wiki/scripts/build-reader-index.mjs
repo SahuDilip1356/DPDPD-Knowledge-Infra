@@ -1,10 +1,11 @@
 /**
  * The only writer of src/data/law/reader-index.json (spec wiki-v2-question-first, T1).
  *
- * Reads the 511 checked answers at the repo root and records, per provision, how many
- * answers cite it, up to five of their questions and the provisions most often cited
- * with it. Nothing else from the answers reaches the site: their summaries are
- * model-written and stay out (spec: System context).
+ * Reads the 511 answers at the repo root (model-drafted, pending legal review) and
+ * records, per provision, how many answers cite it, up to five of their questions and
+ * the provisions most often cited with it. A question is kept only if it is listed in
+ * src/data/law/reviewed-questions.json. Nothing else from the answers reaches the site:
+ * their summaries are model-written and stay out (spec: System context).
  *
  *   evals/corpus/answer_kos.jsonl.gz   (repo root, outside the wiki's build root)
  *        │
@@ -35,7 +36,7 @@ const MIN_TOGETHER = 2;
 
 const fail = (msg) => { console.error(`build-reader-index: ${msg}`); process.exit(1); };
 
-export function buildIndex(answers, provisions) {
+export function buildIndex(answers, provisions, reviewed = null) {
   const order = new Map(provisions.map((p, i) => [p.label, i]));
   const byLabel = Object.fromEntries(provisions.map((p) => [p.label, { answers: [], together: new Map() }]));
   const unknown = new Set();
@@ -54,6 +55,7 @@ export function buildIndex(answers, provisions) {
     if (!e.answers.length) continue;
     // Focused answers first (fewest provisions cited), then by title, so the order is fixed.
     const questions = [...e.answers]
+      .filter((x) => !reviewed || reviewed.has(x.title))
       .sort((x, y) => x.n - y.n || x.title.localeCompare(y.title))
       .slice(0, MAX_QUESTIONS).map((x) => x.title);
     const read_with = [...e.together.entries()]
@@ -75,7 +77,9 @@ function main() {
   });
   if (!answers.length) fail("no answers");
   const { provisions } = JSON.parse(fs.readFileSync(path.join(wiki, "src", "data", "law", "provisions.json"), "utf8"));
-  const { provisions: index, unknown } = buildIndex(answers, provisions);
+  const reviewedFile = path.join(wiki, "src", "data", "law", "reviewed-questions.json");
+  const reviewed = new Set(JSON.parse(fs.readFileSync(reviewedFile, "utf8")).questions || []);
+  const { provisions: index, unknown } = buildIndex(answers, provisions, reviewed);
   if (unknown.length) console.warn(`build-reader-index: skipped unknown labels ${unknown.join(", ")}`);
   const doc = {
     version: 1,

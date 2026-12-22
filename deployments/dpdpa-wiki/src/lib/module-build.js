@@ -216,7 +216,7 @@ export function lessonBlocks(markdown, where = "") {
 /**
  * One Module record from a Markdown source. `law.getProvision` resolves cited
  * labels; `law.onDate` is the day "applies from" badges are judged on;
- * `law.questionsFor` gives a provision's checked-answer questions (reader index).
+ * `law.questionsFor` gives a provision's reviewed questions (reader index).
  */
 export function buildModule(source, path, law) {
   const { getProvision, onDate } = law;
@@ -264,8 +264,8 @@ export function buildModule(source, path, law) {
 
 /**
  * The top question readers ask about each provision the module covers, in the
- * module's order, deduplicated. Questions come from the checked answers (the
- * reader index), not the provision records' old tags (spec wiki-v2, AC8).
+ * module's order, deduplicated. Questions come from the reader index, reviewed
+ * titles only, not the provision records' old tags (spec wiki-v2, AC8).
  */
 function topQuestions(labels, questionsFor) {
   const seen = new Set();

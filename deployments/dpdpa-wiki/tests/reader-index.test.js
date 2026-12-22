@@ -19,10 +19,11 @@ describe("reader-index.json (T1: AC7, AC8)", () => {
     execFileSync("node", ["scripts/build-reader-index.mjs", "--check"], { cwd: root });
   });
 
-  it("gives Section 8 its answer count, five questions and its top read-with (E7, E8)", () => {
+  it("gives Section 8 its answer count and top read-with, and no unreviewed question (E7, E8)", () => {
     const s8 = JSON.parse(fs.readFileSync(indexPath, "utf8")).provisions.S8;
     expect(s8.answer_count).toBe(106);
-    expect(s8.questions).toHaveLength(5);
+    // reviewed-questions.json is empty until the legal gate clears titles.
+    expect(s8.questions).toEqual([]);
     expect(s8.read_with).toEqual([
       { provision: "R7", count: 17 },
       { provision: "R13", count: 14 },

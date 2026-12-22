@@ -6,7 +6,7 @@ import { readerFor } from "../../lib/reader";
 /* The Act as a map (spec wiki-v2-question-first, AC10): nine chapters, every
    section one step away. Without scripts every section is a link to its page.
    Once hydrated, the sections become buttons and picking one shows its title,
-   how many checked answers rest on it and what it is read with. */
+   how many of our draft answers cite it and what it is read with. */
 
 function SectionPanel({ p, panelRef }) {
   const r = readerFor(p.label);
@@ -15,7 +15,7 @@ function SectionPanel({ p, panelRef }) {
       <p className="map-panel-kicker">{displayLabel(p)}</p>
       <h2 className="map-panel-title">{p.title}</h2>
       <p className="map-panel-n">
-        {r ? `${r.answer_count} checked ${r.answer_count === 1 ? "answer rests" : "answers rest"} on it.` : "No checked answer rests on it yet."}
+        {r ? `Cited in ${r.answer_count} of our draft ${r.answer_count === 1 ? "answer" : "answers"}, not yet legally reviewed.` : "None of our draft answers cites it yet."}
       </p>
       {r?.read_with.length > 0 && (
         <>
