@@ -1,6 +1,6 @@
 # Spec: dpdpa.wiki v2, question first
 
-**Status:** draft
+**Status:** accepted (Dilip, "Approve both", 2026-12-22)
 **Intent:** ./intent.md
 **Date:** 2026-12-22
 
@@ -276,7 +276,7 @@ pages (NG5), the workspace, and any change to the law file's text.
 
 ## Open questions
 
-- Q1 (Dilip, before T2): approve the five situations and their labels, or name others.
+- Q1: resolved 2026-12-22, Dilip approved the five situations as listed.
   Blocks AC1, AC5.
 - Q2 (Dilip, before release): the 30-pair "Read it with" review (A2). Blocks AC7 shipping.
 - Q3 (Dilip, before release): Search Console access (A5). Blocks only the lagging measure.

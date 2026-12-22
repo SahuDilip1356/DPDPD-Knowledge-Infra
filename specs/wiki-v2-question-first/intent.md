@@ -1,6 +1,6 @@
 # Intent: dpdpa.wiki v2, question first
 
-**Status:** draft
+**Status:** accepted (Dilip, "Approve both", 2026-12-22)
 **Owner:** Dilip Sahu
 **Date:** 2026-12-22
 **For:** a founder, clinic owner, HR manager or product lead who arrives with something that

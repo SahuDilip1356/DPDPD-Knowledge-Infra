@@ -1,6 +1,6 @@
 # Evals: dpdpa.wiki v2, question first
 
-Approve these before the build starts. Each is pass or fail; one per acceptance criterion.
+Approved by Dilip on 2026-12-22 ("Approve both": these evals and the five situations). Each is pass or fail; one per acceptance criterion.
 Commands run from `deployments/dpdpa-wiki`.
 
 | ID | Checks | Pass when | How |
