@@ -127,7 +127,7 @@ Code anchors on the desired UX tree:
 - notes: the "Breach response · up to ₹200 crore" card and the "Bi-temporal" trust row.
 
 ### T8: Run the release checks on the whole site
-- status: todo
+- status: done
 - implements: AC13, AC14, AC15
 - depends_on: T3, T4, T5, T6, T7, T9
 - files: deployments/dpdpa-wiki/tests/bundle-budget.test.js, deployments/dpdpa-wiki/tests/smoke.test.js

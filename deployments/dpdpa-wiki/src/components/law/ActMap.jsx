@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { CHAPTERS, getProvision, displayLabel, routeFor } from "../../lib/law";
 import { readerFor } from "../../lib/reader";
@@ -8,10 +8,10 @@ import { readerFor } from "../../lib/reader";
    Once hydrated, the sections become buttons and picking one shows its title,
    how many checked answers rest on it and what it is read with. */
 
-function SectionPanel({ p }) {
+function SectionPanel({ p, panelRef }) {
   const r = readerFor(p.label);
   return (
-    <div className="map-panel" aria-live="polite">
+    <div className="map-panel" aria-live="polite" ref={panelRef}>
       <p className="map-panel-kicker">{displayLabel(p)}</p>
       <h2 className="map-panel-title">{p.title}</h2>
       <p className="map-panel-n">
@@ -36,7 +36,16 @@ function SectionPanel({ p }) {
 export default function ActMap() {
   const [ready, setReady] = useState(false);
   const [sel, setSel] = useState("S8");
+  const [picked, setPicked] = useState(0);
+  const panelRef = useRef(null);
   useEffect(() => setReady(true), []);
+  // On a phone the panel sits below the chapters: bring it into view after a pick,
+  // without smooth scrolling, and only when it is off-screen.
+  useEffect(() => {
+    if (!picked || !panelRef.current) return;
+    const r = panelRef.current.getBoundingClientRect();
+    if (r.top > window.innerHeight || r.bottom < 0) panelRef.current.scrollIntoView({ block: "nearest" });
+  }, [picked]);
   const chapters = CHAPTERS.map((c) => ({
     ...c,
     sections: Array.from({ length: c.to - c.from + 1 }, (_, i) => getProvision(`S${c.from + i}`)).filter(Boolean),
@@ -58,7 +67,7 @@ export default function ActMap() {
                       type="button"
                       className="map-chip"
                       aria-pressed={p.label === sel ? "true" : "false"}
-                      onClick={() => setSel(p.label)}
+                      onClick={() => { setSel(p.label); setPicked((n) => n + 1); }}
                     >{p.number}<span className="sr-only">{` ${p.title}`}</span></button>
                   ) : (
                     <Link className="map-chip" to={routeFor(p)}>{p.number}<span className="sr-only">{` ${p.title}`}</span></Link>
@@ -69,7 +78,7 @@ export default function ActMap() {
           </div>
         ))}
       </div>
-      {ready && <SectionPanel p={getProvision(sel)} />}
+      {ready && <SectionPanel p={getProvision(sel)} panelRef={panelRef} />}
     </section>
   );
 }
