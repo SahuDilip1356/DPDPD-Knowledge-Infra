@@ -43,7 +43,7 @@ Code anchors on the desired UX tree:
   come from each answer's `body.cited` list.
 
 ### T2: Add the situations file with its verbatim gate
-- status: todo
+- status: done
 - implements: AC3, AC5
 - depends_on: none
 - files: deployments/dpdpa-wiki/src/data/law/situations.json, deployments/dpdpa-wiki/scripts/check-citations.mjs, deployments/dpdpa-wiki/tests/situations.test.js, specs/wiki-v2-question-first/evals.md

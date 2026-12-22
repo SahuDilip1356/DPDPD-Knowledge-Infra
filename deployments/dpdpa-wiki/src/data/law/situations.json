@@ -1,0 +1,89 @@
+{
+ "version": 1,
+ "situations": [
+  {
+   "id": "breach",
+   "label": "We had a data breach",
+   "question": "Are affected data principals notified of a personal data breach under the DPDP Act?",
+   "answer_urn": "urn:ki:in:dpdp:qa:are-affected-data-principals-notified-of-a-personal-data-bre-ddc862ad",
+   "lines": [
+    {
+     "provision": "S8",
+     "quote": "In the event of a personal data breach, the Data Fiduciary shall give the Board and each affected Data Principal, intimation of such breach in such form and manner as may be prescribed."
+    },
+    {
+     "provision": "R7",
+     "quote": "On becoming aware of any personal data breach, the Data Fiduciary shall, to the best of its knowledge, intimate to each affected Data Principal, in a concise, clear and plain manner and without delay, through her user account or any mode of communication registered by her with the Data Fiduciary"
+    }
+   ]
+  },
+  {
+   "id": "withdraw",
+   "label": "A customer withdrew consent",
+   "question": "Do we have to erase data if the user withdraws consent but we have an ongoing obligation under the DPDP Act?",
+   "answer_urn": "urn:ki:in:dpdp:qa:do-we-have-to-erase-data-if-the-user-withdraws-consent-but-w-d523213c",
+   "lines": [
+    {
+     "provision": "S12",
+     "quote": "the Data Fiduciary shall erase her personal data unless retention of the same is necessary for the specified purpose or for compliance with any law for the time being in force."
+    },
+    {
+     "provision": "S6",
+     "quote": "such withdrawal shall not affect the legality of processing of the personal data based on consent before its withdrawal."
+    }
+   ]
+  },
+  {
+   "id": "retain",
+   "label": "We keep customer data for years",
+   "question": "How long can companies store personal data under the DPDP Act?",
+   "answer_urn": "urn:ki:in:dpdp:qa:how-long-can-companies-store-personal-data-under-the-dpdp-ac-cca9318d",
+   "lines": [
+    {
+     "provision": "S8",
+     "quote": "The purpose referred to in clause (a) of sub-section (7) shall be deemed to no longer be served, if the Data Principal does not– – (a) approach the Data Fiduciary for the performance of the specified purpose;"
+    },
+    {
+     "provision": "R8",
+     "quote": "retain, in respect of any processing of personal data undertaken by it or on its behalf by a Data Processor, such personal data, associated traffic data and other logs of the processing for a minimum period of one year from the date of such processing,"
+    }
+   ]
+  },
+  {
+   "id": "notice",
+   "label": "We collect data through a form",
+   "question": "Do I need a privacy notice or policy under the DPDP Act?",
+   "answer_urn": "urn:ki:in:dpdp:qa:do-i-need-a-privacy-notice-or-policy-under-the-dpdp-act-da6758d2",
+   "lines": [
+    {
+     "provision": "S5",
+     "quote": "Every request made to a Data Principal under section 6 for consent shall be accompanied or preceded by a notice given by the Data Fiduciary to the Data Principal, informing her,— (i) the personal data and the purpose for which the same is proposed to be processed;"
+    },
+    {
+     "provision": "R3",
+     "quote": "The notice given by the Data Fiduciary to the Data Principal shall— (a) be presented and be understandable independently of any other information that has been, is or may be made available by such Data Fiduciary;"
+    },
+    {
+     "provision": "R3",
+     "quote": "give, the particular communication link for accessing the website or app, or both, of such Data Fiduciary, and a description of other means, if any, using which such Data Principal may— (i) withdraw her consent, with the ease of doing so being comparable to that with which such consent was given;"
+    }
+   ]
+  },
+  {
+   "id": "children",
+   "label": "Our users include children",
+   "question": "Can EdTech platforms use behavioral tracking to recommend courses to children under the DPDP Act?",
+   "answer_urn": "urn:ki:in:dpdp:qa:can-edtech-platforms-use-behavioral-tracking-to-recommend-co-4634b8f9",
+   "lines": [
+    {
+     "provision": "S9",
+     "quote": "A Data Fiduciary shall not undertake tracking or behavioural monitoring of children or targeted advertising directed at children."
+    },
+    {
+     "provision": "SCH-FOURTH",
+     "quote": "A Data Fiduciary who is an educational institution. Processing is restricted to tracking and behavioural monitoring— (a) for the educational activities of such institution; or (b) in the interests of safety of children enrolled with such institution."
+    }
+   ]
+  }
+ ]
+}
