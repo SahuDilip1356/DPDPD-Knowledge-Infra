@@ -273,12 +273,6 @@
   .hero-canvas {
     display: none;
   }
-  .hero {
-    background:
-      radial-gradient(110% 72% at 18% -10%, rgba(45, 94, 173, 0.24), transparent 44%),
-      radial-gradient(85% 72% at 84% 18%, rgba(214, 115, 23, 0.16), transparent 42%),
-      radial-gradient(90% 95% at 50% 100%, rgba(12, 19, 36, 0.92), rgba(8, 12, 24, 1) 70%);
-  }
   .hero-canvas-wrap::after,
   .hero-canvas-wrap::before {
     display: none;

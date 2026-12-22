@@ -118,3 +118,13 @@ describe("unsupported claims are gone (wiki v2: AC12)", () => {
     expect(html).not.toContain("see what applied when");
   });
 });
+
+describe("home hero under reduced motion (PR #29 Bugbot)", () => {
+  it("keeps the light hero: no reduced-motion rule repaints .hero", async () => {
+    const fs = await import("node:fs");
+    const css = fs.readFileSync(new URL("../src/styles/home.css", import.meta.url), "utf8");
+    const block = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
+    const body = block.slice(0, block.indexOf("\n}\n"));
+    expect(body).not.toMatch(/(^|\s)\.hero\s*\{/);
+  });
+});
