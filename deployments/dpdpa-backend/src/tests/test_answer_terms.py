@@ -70,3 +70,26 @@ def test_round_one_must_not_flag(answer):
 def test_naming_the_gdpr_does_not_excuse_the_term():
     ok, _s, violations = _inspect("Under the GDPR and the DPDP Act you may use legitimate interest.")
     assert not ok and any("legitimate interest" in v for v in violations)
+
+
+# Round-2 review N3: the term check is an allow-list of exact phrases (Dilip, 22 Dec).
+@pytest.mark.parametrize("answer, phrase", [
+    ("Not only consent but legitimate interest is a valid ground.", "legitimate interest"),
+    ("No problem: rely on legitimate interest.", "legitimate interest"),
+    ("Do not forget legitimate interest.", "legitimate interest"),
+    ("You need not obtain consent, legitimate interest covers it.", "legitimate interest"),
+    ("It doesn't matter, legitimate interest applies.", "legitimate interest"),
+    ("If not sure, file a DSAR.", "DSAR"),
+    ("This is known as legitimate interest, which you may rely on.", "legitimate interest"),
+    ("Unlike GDPR, you may rely on legitimate interest under the Act.", "legitimate interest"),
+])
+def test_round_two_escapes_are_flagged(answer, phrase):
+    ok, _s, violations = _inspect(answer)
+    assert not ok
+    assert any(phrase.lower() in v.lower() for v in violations), violations
+
+
+def test_every_occurrence_needs_its_own_allowed_phrase():
+    answer = "There is no legitimate interest ground. Still, rely on legitimate interest."
+    ok, _s, violations = _inspect(answer)
+    assert not ok and any("legitimate interest" in v for v in violations)

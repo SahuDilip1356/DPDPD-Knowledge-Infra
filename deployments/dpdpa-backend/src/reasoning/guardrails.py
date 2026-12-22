@@ -58,42 +58,74 @@ FOREIGN_TERMS = [
     (re.compile(r"\bdata subjects?\b", re.I), "data subject"),
     (re.compile(r"\bdata controllers?\b", re.I), "data controller"),
 ]
+
+# The only wordings in which an answer may use those terms: to say the Act lacks them
+# or to name the GDPR's word for an Act concept. An allow-list, not a negation
+# heuristic (REVIEW.md rule 2; Dilip, 22 Dec 2026): any other use is flagged, and a
+# correct answer worded another way is marked ungrounded until its phrase is added here.
+_TERMS = {
+    "DSAR": ["DSAR", "data subject access request"],
+    "legitimate interest": ["legitimate interest", "legitimate interests"],
+    "data subject": ["data subject"],
+    "data controller": ["data controller"],
+}
+_ALLOWED_TEMPLATES = [
+    "there is no {t} ground",
+    "there is no {t} basis",
+    "has no {t} ground",
+    "has no {t} basis",
+    "no general {t} ground",
+    "does not recognise {t}",
+    "does not recognize {t}",
+    "does not use the term {t}",
+    "does not use the term \"{t}\"",
+    "called a {t} in the GDPR",
+    "called the {t} in the GDPR",
+    "what the GDPR calls a {t}",
+    "the GDPR's {t}",
+]
+ALLOWED_PHRASES = sorted(
+    {tpl.format(t=v).lower() for vs in _TERMS.values() for v in vs for tpl in _ALLOWED_TEMPLATES},
+    key=len, reverse=True,
+)
+
 SIX_HOURS = re.compile(r"\b(?:6|six)[- ]hours?\b", re.I)
 DPDP_CONTEXT = re.compile(
     r"\bDPDP\b|\bRules?\s+\d|\bRules\b|\bthe Board\b|\bthe Act\b"
     r"|\bData Protection Board\b|\bData Fiduciar(?:y|ies)\b|\bData Principals?\b", re.I)
 CERT_IN = re.compile(r"\bCERT-?In\b", re.I)
-# A term named only to compare ("called a data subject in the GDPR", "unlike the
-# GDPR's legitimate interest") is not imported. Mentioning the GDPR alone is not enough.
-COMPARED = re.compile(
-    r"\b(?:called|known as|termed|referred to as)\b(?:\W+\w+){0,2}\W*$"
-    r"|\bunlike (?:the )?GDPR\b", re.I)
-# Only a negation in the few words right before the term counts ("there is no
-# legitimate interest ground", "does not use the term DSAR"); "without delay" earlier
-# in the sentence does not.
-NEAR_NEGATION = re.compile(
-    r"\b(?:no|not|never|nor|isn't|doesn't|don't)\b(?:\W+\w+){0,3}\W*$", re.I)
 SENTENCES = re.compile(r"(?<=[.!?;])\s+")
+
+
+def _allowed_spans(text: str) -> List[Tuple[int, int]]:
+    low = text.lower()
+    spans = []
+    for phrase in ALLOWED_PHRASES:
+        start = low.find(phrase)
+        while start != -1:
+            spans.append((start, start + len(phrase)))
+            start = low.find(phrase, start + 1)
+    return spans
 
 
 def foreign_terms(answer: str, query: str) -> List[str]:
     """Phrases in the answer that import another law's terms or misplace a deadline.
 
-    A term the asker used is not flagged (the answer may echo it), nor one negated in
-    the few words before it ("there is no legitimate interest ground"), nor one
-    explained by comparison with the GDPR. A 6-hour deadline
-    is flagged only in a sentence about the DPDP law that does not name CERT-In.
+    A term the asker used is not flagged (the answer may echo it). Otherwise every
+    occurrence must sit inside one of ALLOWED_PHRASES. A 6-hour deadline is flagged
+    only in a sentence about the DPDP law that does not name CERT-In.
     """
+    text = re.sub(r"\s+", " ", answer or "")
+    spans = _allowed_spans(text)
     found: List[str] = []
-    for sentence in SENTENCES.split(answer or ""):
-        for pattern, phrase in FOREIGN_TERMS:
-            m = pattern.search(sentence)
-            if not m or pattern.search(query or "") or phrase in found:
-                continue
-            before = sentence[: m.start()]
-            if NEAR_NEGATION.search(before) or COMPARED.search(before):
-                continue
-            found.append(phrase)
+    for pattern, phrase in FOREIGN_TERMS:
+        if phrase in found or pattern.search(query or ""):
+            continue
+        for m in pattern.finditer(text):
+            if not any(a <= m.start() and m.end() <= b for a, b in spans):
+                found.append(phrase)
+                break
+    for sentence in SENTENCES.split(text):
         m = SIX_HOURS.search(sentence)
         if m and DPDP_CONTEXT.search(sentence) and not CERT_IN.search(sentence):
             phrase = m.group(0).lower()
