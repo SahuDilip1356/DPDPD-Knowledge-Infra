@@ -57,7 +57,7 @@ specs/official-sources T3 (corpus contract for registered sources) merged first.
 - verify: cd deployments/dpdpa-backend && python -m pytest -q
 
 ### T3: Cache the first successful Pinecone host lookup
-- status: todo
+- status: done
 - implements: AC2
 - depends_on: none
 - files: deployments/dpdpa-backend/src/reasoning/reasoning_engine.py, deployments/dpdpa-backend/src/tests/test_pinecone_host_cache.py
