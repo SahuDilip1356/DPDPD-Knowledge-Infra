@@ -45,3 +45,19 @@ def test_nothing_named_finds_nothing(query):
 
 def test_each_provision_once_in_order_of_mention():
     assert find_provisions("Rule 7, then Section 8, then rule 7 again", KNOWN) == ["R7", "S8"]
+
+
+# Round-1 review (F1, F5, F7)
+@pytest.mark.parametrize("query, expected", [
+    ("What do the DPDP Rules 2025 say about consent?", []),
+    ("Section 8 and 2023", ["S8"]),
+    ("IT Rules 2011 rule 3 on sensitive data", []),
+    ("SPDI rules, rule 3", []),
+    ("GDPR Article 6, and DPDP Section 7", ["S7"]),
+    ("Unlike the Contract Act; Section 7 of the DPDP Act", ["S7"]),
+    ("what does s8 say", ["S8"]),
+    ("R 7 timelines", ["R7"]),
+    ("Rule 13 and 7", ["R13", "R7"]),
+])
+def test_round_one_cases(query, expected):
+    assert find_provisions(query, KNOWN) == expected

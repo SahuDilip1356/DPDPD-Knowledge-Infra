@@ -59,17 +59,29 @@ FOREIGN_TERMS = [
     (re.compile(r"\bdata controllers?\b", re.I), "data controller"),
 ]
 SIX_HOURS = re.compile(r"\b(?:6|six)[- ]hours?\b", re.I)
-DPDP_CONTEXT = re.compile(r"\bDPDP\b|\bRules?\s+\d|\bRules\b|\bthe Board\b|\bthe Act\b", re.I)
+DPDP_CONTEXT = re.compile(
+    r"\bDPDP\b|\bRules?\s+\d|\bRules\b|\bthe Board\b|\bthe Act\b"
+    r"|\bData Protection Board\b|\bData Fiduciar(?:y|ies)\b|\bData Principals?\b", re.I)
 CERT_IN = re.compile(r"\bCERT-?In\b", re.I)
-NEGATION = re.compile(r"\b(?:no|not|never|nor|without|unlike|isn't|doesn't|does not|is not|there is no)\b", re.I)
+# A term named only to compare ("called a data subject in the GDPR", "unlike the
+# GDPR's legitimate interest") is not imported. Mentioning the GDPR alone is not enough.
+COMPARED = re.compile(
+    r"\b(?:called|known as|termed|referred to as)\b(?:\W+\w+){0,2}\W*$"
+    r"|\bunlike (?:the )?GDPR\b", re.I)
+# Only a negation in the few words right before the term counts ("there is no
+# legitimate interest ground", "does not use the term DSAR"); "without delay" earlier
+# in the sentence does not.
+NEAR_NEGATION = re.compile(
+    r"\b(?:no|not|never|nor|isn't|doesn't|don't)\b(?:\W+\w+){0,3}\W*$", re.I)
 SENTENCES = re.compile(r"(?<=[.!?;])\s+")
 
 
 def foreign_terms(answer: str, query: str) -> List[str]:
     """Phrases in the answer that import another law's terms or misplace a deadline.
 
-    A term the asker used is not flagged (the answer may echo it), nor one the
-    sentence negates ("there is no legitimate interest ground"). A 6-hour deadline
+    A term the asker used is not flagged (the answer may echo it), nor one negated in
+    the few words before it ("there is no legitimate interest ground"), nor one
+    explained by comparison with the GDPR. A 6-hour deadline
     is flagged only in a sentence about the DPDP law that does not name CERT-In.
     """
     found: List[str] = []
@@ -78,7 +90,8 @@ def foreign_terms(answer: str, query: str) -> List[str]:
             m = pattern.search(sentence)
             if not m or pattern.search(query or "") or phrase in found:
                 continue
-            if NEGATION.search(sentence[: m.start()]):
+            before = sentence[: m.start()]
+            if NEAR_NEGATION.search(before) or COMPARED.search(before):
                 continue
             found.append(phrase)
         m = SIX_HOURS.search(sentence)

@@ -87,8 +87,13 @@ class GroundedReasoningEngine:
                 "topK": 5,
                 "includeMetadata": False
             }
-            query_res = requests.post(query_url, headers=headers, json=payload, timeout=15)
-            query_res.raise_for_status()
+            try:
+                query_res = requests.post(query_url, headers=headers, json=payload, timeout=15)
+                query_res.raise_for_status()
+            except Exception:
+                # The host may have moved (index recreated): look it up again next time.
+                _PINECONE_HOSTS.pop(index_name, None)
+                raise
             
             matches = query_res.json().get("matches", [])
             # Return matching URNs (which we set as the vector IDs)

@@ -42,3 +42,31 @@ def test_correct_answers_are_not_flagged(answer, query):
 
 def test_foreign_terms_lists_each_phrase_once():
     assert foreign_terms("DSAR, DSAR and a data controller.", "") == ["DSAR", "data controller"]
+
+
+# Round-1 review (F2, F3, F4, appendix)
+@pytest.mark.parametrize("answer, phrase", [
+    ("Without delay, you must answer every DSAR you receive.", "DSAR"),
+    ("If you do not have consent, rely on legitimate interest.", "legitimate interest"),
+    ("Notify the Data Protection Board within 6 hours.", "6 hours"),
+    ("A Data Fiduciary has six hours to report a breach.", "six hours"),
+])
+def test_round_one_must_flag(answer, phrase):
+    ok, _sanitized, violations = _inspect(answer)
+    assert not ok
+    assert any(phrase.lower() in v.lower() for v in violations), violations
+
+
+@pytest.mark.parametrize("answer", [
+    "CERT-In directions require reporting within 6 hours, while Rule 7 sets its own timeline.",
+    "The Data Principal (called a data subject in the GDPR) has rights under Section 11.",
+    "The Act does not use the term legitimate interest.",
+])
+def test_round_one_must_not_flag(answer):
+    ok, _sanitized, violations = _inspect(answer, "Breach and rights questions")
+    assert ok, violations
+
+
+def test_naming_the_gdpr_does_not_excuse_the_term():
+    ok, _s, violations = _inspect("Under the GDPR and the DPDP Act you may use legitimate interest.")
+    assert not ok and any("legitimate interest" in v for v in violations)
