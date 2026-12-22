@@ -80,13 +80,14 @@ const privacyFile = process.env.CHECK_PRIVACY_FILE || path.join(root, "src/data/
 }
 
 // ── Situations on the home page (spec wiki-v2-question-first, AC3) ──
-// Every line must be text of the provision it names, whitespace aside.
+// A line names a provision and one of its numbered sub-sections; the page shows
+// that sub-section whole from the law file, so there is no quote to cut.
 // CHECK_SITUATIONS_FILE lets a test point the gate at a planted copy.
 const situationsFile = process.env.CHECK_SITUATIONS_FILE || path.join(root, "src/data/law/situations.json");
 let situationCount = 0;
 if (fs.existsSync(situationsFile)) {
-  const squash = (s) => String(s).replace(/\s+/g, " ").trim();
-  const byLabel = new Map(provisions.map((p) => [p.label, squash(p.text)]));
+  const { unitText } = await import(pathToFileURL(path.join(root, "src/lib/units.js")).href);
+  const byLabel = new Map(provisions.map((p) => [p.label, p]));
   const { situations = [] } = JSON.parse(fs.readFileSync(situationsFile, "utf8"));
   const ids = new Set();
   for (const s of situations) {
@@ -96,33 +97,22 @@ if (fs.existsSync(situationsFile)) {
     ids.add(s.id);
     if (!s.label || s.label.length > 40) problems.push(`situation ${s.id}: label missing or over 40 characters`);
     if (!s.question) problems.push(`situation ${s.id}: no question`);
-    if (!/^urn:ki:/.test(s.answer_urn || "")) problems.push(`situation ${s.id}: answer_urn is not a URN`);
     if (!s.lines?.length) problems.push(`situation ${s.id}: no lines`);
     for (const l of s.lines || []) {
-      const text = byLabel.get(l.provision);
-      if (!text) { problems.push(`situation ${s.id}: line names unknown provision ${l.provision}`); continue; }
-      // A quote is whole, or says it is not: it ends at a full stop of the
-      // provision, or ends with "…" where the gazette goes on. It starts and
-      // ends on whole words, and it is never empty.
-      const q = squash(l.quote);
-      const cut = q.endsWith("…");
-      const body = cut ? q.slice(0, -1).trim() : q;
-      const at = body ? text.indexOf(body) : -1;
-      if (!body || at < 0) {
-        problems.push(`situation ${s.id}: quote is not in ${l.provision}: "${body.slice(0, 60)}…"`);
-        continue;
-      }
-      const before = text[at - 1] || " ", after = text[at + body.length] || " ";
-      if (/[\p{L}\p{N}]/u.test(before) || /[\p{L}\p{N}]/u.test(after)) {
-        problems.push(`situation ${s.id}: quote in ${l.provision} starts or ends inside a word`);
-      }
-      if (!cut && !body.endsWith(".")) {
-        problems.push(`situation ${s.id}: quote in ${l.provision} stops mid-provision without "…"`);
-      }
-      if (cut && at + body.length >= text.length) {
-        problems.push(`situation ${s.id}: quote in ${l.provision} ends with "…" but the provision ends there`);
+      if ("quote" in l) problems.push(`situation ${s.id}: line carries its own quote; name a sub-section instead`);
+      const p = byLabel.get(l.provision);
+      if (!p) { problems.push(`situation ${s.id}: line names unknown provision ${l.provision}`); continue; }
+      if (!/^(section|rule)$/.test(p.kind)) problems.push(`situation ${s.id}: ${l.provision} is not a section or rule`);
+      if (!/^\d+$/.test(String(l.unit ?? "")) || !unitText(p.text, l.unit)) {
+        problems.push(`situation ${s.id}: ${l.provision} has no sub-section (${l.unit})`);
       }
     }
+  }
+  const { situationLines } = await import(pathToFileURL(path.join(root, "scripts/build-situation-lines.mjs")).href);
+  const linesFile = process.env.CHECK_SITUATION_LINES_FILE || path.join(root, "src/data/law/situation-lines.json");
+  const saved = fs.existsSync(linesFile) ? fs.readFileSync(linesFile, "utf8") : "";
+  if (saved !== JSON.stringify(situationLines(situations, byLabel), null, 1) + "\n") {
+    problems.push("situation-lines.json is stale or edited by hand: run node scripts/build-situation-lines.mjs");
   }
 }
 

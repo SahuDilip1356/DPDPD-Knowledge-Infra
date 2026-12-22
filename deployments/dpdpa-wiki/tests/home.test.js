@@ -3,6 +3,7 @@ import { readPage, jsonLd } from "./helpers/dist.js";
 import situationsDoc from "../src/data/law/situations.json";
 import { getProvision, displayLabel, routeFor, commencement } from "../src/lib/law.js";
 import { ruleStartDates, daysUntil } from "../src/lib/when.js";
+import { unitText } from "../src/lib/units.js";
 
 const WORKSPACE = ["/today", "/knowledge", "/actions", "/factory", "/ask", "/admin", "/bible", "/workspace"];
 
@@ -63,8 +64,10 @@ describe("situations on the home page (wiki v2: AC1, AC4)", () => {
       for (const l of s.lines) {
         const p = getProvision(l.provision);
         expect(sec).toContain(`href="${routeFor(p)}"`);
-        expect(sec).toContain(displayLabel(p));
-        expect(sec.replace(/\s+/g, " ")).toContain(l.quote.replace(/\s+/g, " ").slice(0, 80));
+        expect(sec).toContain(`${displayLabel(p)}(${l.unit})`);
+        // The whole sub-section, start to end, from the law file.
+        const flat = sec.replace(/<[^>]+>/g, "").replace(/&quot;/g, '"').replace(/&#x27;|&#39;/g, "'").replace(/&amp;/g, "&").replace(/\s+/g, " ");
+        expect(flat).toContain(unitText(p.text, l.unit));
       }
     }
     for (const s of situationsDoc.situations) expect(html).toContain(`href="#sit-${s.id}"`);

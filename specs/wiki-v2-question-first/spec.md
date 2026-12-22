@@ -334,3 +334,31 @@ Report: `.sd/review-wiki-v2-faee6cf.md` (Fix first), `.sd/security-wiki-v2-faee6
 
 The five questions are neutral questions, not claims. "Privacy notice or policy" uses a
 word the Act does not; the lines answer it with the notice duty. Pass.
+
+## Review response (code review round 2, 2026-12-22): whole sub-sections
+
+Round 2 (`.sd/review-wiki-v2-d9df9af.md`, Fix first) found the quote gate could still pass
+a cut that changes the law (F10), the Section 12(3) line dropped its trigger (F11), and the
+five home-page questions were unreviewed answer titles (F12). Quote cuts survived two
+fixes, so Dilip approved a different approach ("Yes, rework", 2026-12-22):
+
+- AC3 replaced. A situation line names a provision and one numbered sub-section
+  (`{ "provision": "S8", "unit": "7" }`). The page shows that sub-section whole, from its
+  "(n)" to the next, Illustrations and Explanations left out. No line carries its own
+  quote. Sections and Rules only; Schedule rows are not sub-sections.
+- `src/lib/units.js` splits the law text; a test checks every Section and Rule numbers
+  1..n. `scripts/build-situation-lines.mjs` writes the ten sub-sections the browser
+  needs to `situation-lines.json`; the build gate fails if that file differs from the law
+  file.
+- Lines now: breach S8(6), R7(1); withdraw S6(6), S8(7); retain S8(7), R8(3); notice
+  S5(1), S6(1); children S9(1), S9(3), S9(4). The Fourth Schedule row and Section 12(3)
+  are gone.
+- The five questions are SaralPrivacy's own wording, not answer titles, and wait for
+  Dilip's approval (`questions_approved: false`; Q6 below). AC2's answer_urn is dropped.
+- F7: a link to `/#sit-<id>` opens on that situation. F14: module pages with no
+  questions use one column. F13's tests covered the old quote gate, which is gone.
+- F8 answered, not changed: between 00:00 and 05:30 IST on a start date the band reads
+  "1 day to go" while the provision badge, which uses the UTC date like every badge on the
+  site, still reads "applies from". Moving all badges to the Indian calendar is a separate
+  change.
+- Q6 (Dilip, before release): approve the five questions as worded in situations.json.

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { getProvision, displayLabel, routeFor, commencement } from "../../lib/law";
 import { useToday } from "../../lib/useToday";
+import lines from "../../data/law/situation-lines.json";
 import data from "../../data/law/situations.json";
 
 /* The home page's way in (spec wiki-v2-question-first, AC1, AC2, AC4).
@@ -9,17 +10,18 @@ import data from "../../data/law/situations.json";
    Every situation is prerendered as its own section, so the page reads in full
    with scripts off, and the links above them jump to each one. Once the page
    has hydrated, the links become buttons and only the chosen section shows.
-   The lines are the gazette's words, checked against the law file at build
-   time (scripts/check-citations.mjs). */
+   Each line is one whole numbered sub-section, read from the law file, so the
+   page never cuts the gazette's words (scripts/check-citations.mjs checks that
+   every named sub-section exists). */
 
 function LawLine({ line, today }) {
   const p = getProvision(line.provision);
   const badge = commencement(p, today);
-  const quote = /^[a-z(]/.test(line.quote) ? `…${line.quote}` : line.quote;
+  const quote = lines[`${line.provision}(${line.unit})`];
   return (
     <li className="sit-line">
       <p className="sit-cite">
-        <Link to={routeFor(p)}>{displayLabel(p)}</Link>
+        <Link to={routeFor(p)}>{`${displayLabel(p)}(${line.unit})`}</Link>
         <span className="sit-title">{p.title}</span>
       </p>
       <blockquote className="sit-quote"><mark>{quote}</mark></blockquote>
@@ -33,7 +35,16 @@ export default function SituationPicker() {
   const { situations } = data;
   const [ready, setReady] = useState(false);
   const [sel, setSel] = useState(situations[0].id);
-  useEffect(() => setReady(true), []);
+  useEffect(() => {
+    // A link to /#sit-<id> opens on that situation, not the first one.
+    const id = window.location.hash.replace(/^#sit-/, "");
+    const found = situations.some((s) => s.id === id);
+    if (found) setSel(id);
+    setReady(true);
+    // The other panels hide once hydrated, so the browser's jump to the anchor
+    // lands too low: bring the picker back into view.
+    if (found) requestAnimationFrame(() => document.getElementById("sit-list")?.scrollIntoView({ block: "start" }));
+  }, [situations]);
 
   return (
     <div className="sit">

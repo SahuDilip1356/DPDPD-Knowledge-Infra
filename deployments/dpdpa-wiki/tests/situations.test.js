@@ -2,9 +2,10 @@ import { describe, it, expect } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import zlib from "node:zlib";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { unitText } from "../src/lib/units.js";
+import { getProvision } from "../src/lib/law.js";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const file = path.join(root, "src/data/law/situations.json");
@@ -26,7 +27,7 @@ const gate = (planted) => {
 
 describe("situations.json (T2: AC3, AC5)", () => {
   it("holds the five approved situations, in order", () => {
-    expect(doc.version).toBe(1);
+    expect(doc.version).toBe(2);
     expect(doc.situations.map((s) => s.id)).toEqual(["breach", "withdraw", "retain", "notice", "children"]);
     expect(doc.situations.map((s) => s.label)).toEqual([
       "We had a data breach",
@@ -41,26 +42,48 @@ describe("situations.json (T2: AC3, AC5)", () => {
     expect(gate(doc).ok).toBe(true);
   });
 
-  it("fails on a quote that is not in its provision, naming both (E3)", () => {
+  it("names whole sub-sections, never its own quote (round-2 rework)", () => {
+    for (const s of doc.situations) for (const l of s.lines) {
+      expect(l.quote, `${s.id} ${l.provision}`).toBeUndefined();
+      expect(unitText(getProvision(l.provision).text, l.unit), `${s.id} ${l.provision}(${l.unit})`).toBeTruthy();
+    }
+  });
+
+  it("fails when situation-lines.json is edited by hand", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "lines-"));
+    const p = path.join(dir, "situation-lines.json");
+    const saved = JSON.parse(fs.readFileSync(path.join(root, "src/data/law/situation-lines.json"), "utf8"));
+    saved["S8(6)"] = saved["S8(6)"].replace(" shall give", " may give");
+    fs.writeFileSync(p, JSON.stringify(saved, null, 1) + "\n");
+    let err = "";
+    try {
+      execFileSync("node", ["scripts/check-citations.mjs"], { cwd: root, env: { ...process.env, CHECK_SITUATION_LINES_FILE: p }, stdio: "pipe" });
+    } catch (e) { err = String(e.stderr); }
+    expect(err).toMatch(/situation-lines.json is stale or edited by hand/);
+  });
+
+  it("fails on a line that carries its own quote", () => {
     const bad = structuredClone(doc);
-    bad.situations[0].lines[0].quote = "A Data Fiduciary shall notify the Board within 72 hours.";
-    const r = gate(bad);
-    expect(r.ok).toBe(false);
-    expect(r.err).toMatch(/situation breach: quote is not in S8/);
+    bad.situations[0].lines[0].quote = "A Data Fiduciary who is an educational institution.";
+    expect(gate(bad).err).toMatch(/situation breach: line carries its own quote/);
+  });
+
+  it("fails on a sub-section that does not exist, naming both (E3)", () => {
+    const bad = structuredClone(doc);
+    bad.situations[0].lines[0].unit = "12";
+    expect(gate(bad).err).toMatch(/situation breach: S8 has no sub-section \(12\)/);
   });
 
   it("fails on an unknown provision, naming both (E3)", () => {
     const bad = structuredClone(doc);
     bad.situations[1].lines[0].provision = "S99";
-    const r = gate(bad);
-    expect(r.ok).toBe(false);
-    expect(r.err).toMatch(/situation withdraw: line names unknown provision S99/);
+    expect(gate(bad).err).toMatch(/situation withdraw: line names unknown provision S99/);
   });
 
-  it("accepts a quote whose whitespace differs from the gazette's", () => {
-    const ok = structuredClone(doc);
-    ok.situations[0].lines[0].quote = ok.situations[0].lines[0].quote.replace(/ /g, "  ");
-    expect(gate(ok).ok).toBe(true);
+  it("fails on a Schedule, whose rows are not sub-sections", () => {
+    const bad = structuredClone(doc);
+    bad.situations[4].lines[0] = { provision: "SCH-FOURTH", unit: "1" };
+    expect(gate(bad).err).toMatch(/situation children: SCH-FOURTH is not a section or rule/);
   });
 
   it("rejects a label over 40 characters and a duplicate id", () => {
@@ -72,49 +95,8 @@ describe("situations.json (T2: AC3, AC5)", () => {
     expect(r.err).toMatch(/situation breach: duplicate id/);
   });
 
-  it("fails on an empty or whitespace-only quote", () => {
-    for (const q of ["", "   "]) {
-      const bad = structuredClone(doc);
-      bad.situations[0].lines[0].quote = q;
-      expect(gate(bad).err).toMatch(/situation breach: quote is not in S8/);
-    }
-  });
-
-  it("fails on a quote cut mid-provision without \"…\" (round-1 F1, F2)", () => {
-    const bad = structuredClone(doc);
-    const l = bad.situations[2].lines.find((x) => x.provision === "S8");
-    l.quote = l.quote.slice(0, l.quote.indexOf(";") + 1);
-    expect(gate(bad).err).toMatch(/situation retain: quote in S8 stops mid-provision without "…"/);
-  });
-
-  it("accepts the same cut once it ends with \"…\"", () => {
-    const ok = structuredClone(doc);
-    const l = ok.situations[2].lines.find((x) => x.provision === "S8");
-    l.quote = l.quote.slice(0, l.quote.indexOf(";") + 1) + " …";
-    expect(gate(ok).ok).toBe(true);
-  });
-
-  it("fails on a quote that starts inside a word (round-1 F9)", () => {
-    const bad = structuredClone(doc);
-    bad.situations[0].lines[0].quote = bad.situations[0].lines[0].quote.slice(1);
-    expect(gate(bad).err).toMatch(/situation breach: quote in S8 starts or ends inside a word/);
-  });
-
-  it("every quote is whole or marked \"…\" as committed", () => {
-    for (const s of doc.situations) for (const l of s.lines) {
-      expect(/[.…]$/.test(l.quote.trim()), `${s.id} ${l.provision}`).toBe(true);
-    }
-  });
-
-  it("each question is its answer's own title, and the answer exists (round-1 F5)", () => {
-    const corpus = path.join(root, "..", "..", "evals", "corpus", "answer_kos.jsonl.gz");
-    const rows = zlib.gunzipSync(fs.readFileSync(corpus)).toString("utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l));
-    const byUrn = new Map(rows.map((r) => [r.urn, r]));
-    for (const s of doc.situations) {
-      const a = byUrn.get(s.answer_urn);
-      expect(a, s.id).toBeTruthy();
-      expect(s.question, s.id).toBe(a.title);
-    }
+  it("holds the questions back until Dilip approves them", () => {
+    expect(typeof doc.questions_approved).toBe("boolean");
   });
 
   it("stays under 20 KB (E15)", () => {

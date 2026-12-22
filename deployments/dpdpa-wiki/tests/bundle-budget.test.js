@@ -102,6 +102,13 @@ describe("JS budget (spec: ≤ 200 KB gzipped per page)", () => {
   it("ships no Markdown parser and no gazette text in the entry", () => {
     const entry = [...pageScripts(readPage("/"))].map((f) => fs.readFileSync(path.join(DIST, f), "utf8")).join("\n");
     expect(entry).not.toContain("marked(): input parameter");
-    expect(entry).not.toContain("free, specific, informed, unconditional and unambiguous");
+    // The home page's ten situation sub-sections are the one exception (wiki v2,
+    // AC3); any other gazette text stays out of the entry.
+    expect(entry).not.toContain("Every request for consent under the provisions of this Act");
+    expect(entry).not.toContain("Illustration. X, an individual, downloads");
+  });
+
+  it("keeps the situation sub-sections small", () => {
+    expect(fs.statSync(path.resolve(DIST, "../src/data/law/situation-lines.json")).size).toBeLessThan(8 * 1024);
   });
 });

@@ -72,7 +72,7 @@ export default function Module() {
         </header>
 
         <div className="law-wrap law-main">
-          <div className="module-intro">
+          <div className={`module-intro${questions.length ? "" : " is-single"}`}>
             {questions.length > 0 && (
               <section className="module-answers" aria-labelledby="answers-h">
                 <h2 id="answers-h" className="module-answers-h">Questions this module answers</h2>
