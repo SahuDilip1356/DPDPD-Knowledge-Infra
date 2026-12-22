@@ -319,7 +319,7 @@ JSON Response:"""
 
         with trace.span("guardrail_output"):
             _is_valid, sanitized, violations = OutputGuardrail.inspect(
-                parsed_response, retrieved_urns
+                parsed_response, retrieved_urns, query=query_text
             )
         if violations:
             trace.metadata["guardrail_violations"] = violations

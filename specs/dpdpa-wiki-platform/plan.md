@@ -93,7 +93,7 @@ specs/official-sources T3 (corpus contract for registered sources) merged first.
 - verify: cd deployments/dpdpa-backend && python -m pytest -q
 
 ### T6: Answer check flags terms the DPDP law does not use
-- status: todo
+- status: done
 - implements: AC7
 - depends_on: none
 - files: deployments/dpdpa-backend/src/reasoning/guardrails.py, deployments/dpdpa-backend/src/tests/test_answer_terms.py

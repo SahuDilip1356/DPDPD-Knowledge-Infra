@@ -50,6 +50,45 @@ INDIAN_PAN_REGEX = re.compile(r"\b[A-Z]{5}[0-9]{4}[A-Z]\b")
 URN_REGEX = re.compile(r"urn:ki:[a-zA-Z0-9_:\-]+")
 
 
+# Terms the DPDP Act and Rules do not use, and deadlines they do not set
+# (spec dpdpa-wiki-platform, T6, AC7). Each is (pattern, phrase shown in the violation).
+FOREIGN_TERMS = [
+    (re.compile(r"\bDSARs?\b|\bdata subject access requests?\b", re.I), "DSAR"),
+    (re.compile(r"\blegitimate interests?\b", re.I), "legitimate interest"),
+    (re.compile(r"\bdata subjects?\b", re.I), "data subject"),
+    (re.compile(r"\bdata controllers?\b", re.I), "data controller"),
+]
+SIX_HOURS = re.compile(r"\b(?:6|six)[- ]hours?\b", re.I)
+DPDP_CONTEXT = re.compile(r"\bDPDP\b|\bRules?\s+\d|\bRules\b|\bthe Board\b|\bthe Act\b", re.I)
+CERT_IN = re.compile(r"\bCERT-?In\b", re.I)
+NEGATION = re.compile(r"\b(?:no|not|never|nor|without|unlike|isn't|doesn't|does not|is not|there is no)\b", re.I)
+SENTENCES = re.compile(r"(?<=[.!?;])\s+")
+
+
+def foreign_terms(answer: str, query: str) -> List[str]:
+    """Phrases in the answer that import another law's terms or misplace a deadline.
+
+    A term the asker used is not flagged (the answer may echo it), nor one the
+    sentence negates ("there is no legitimate interest ground"). A 6-hour deadline
+    is flagged only in a sentence about the DPDP law that does not name CERT-In.
+    """
+    found: List[str] = []
+    for sentence in SENTENCES.split(answer or ""):
+        for pattern, phrase in FOREIGN_TERMS:
+            m = pattern.search(sentence)
+            if not m or pattern.search(query or "") or phrase in found:
+                continue
+            if NEGATION.search(sentence[: m.start()]):
+                continue
+            found.append(phrase)
+        m = SIX_HOURS.search(sentence)
+        if m and DPDP_CONTEXT.search(sentence) and not CERT_IN.search(sentence):
+            phrase = m.group(0).lower()
+            if phrase not in found:
+                found.append(phrase)
+    return found
+
+
 class InputGuardrail:
     """Fast pre-flight checks that do not invoke a model."""
 
@@ -71,7 +110,7 @@ class OutputGuardrail:
 
     @staticmethod
     def inspect(
-        parsed_response: Dict[str, Any], retrieved_urns: Set[str]
+        parsed_response: Dict[str, Any], retrieved_urns: Set[str], query: str = ""
     ) -> Tuple[bool, Dict[str, Any], List[str]]:
         violations: List[str] = []
         sanitized = dict(parsed_response) if isinstance(parsed_response, dict) else {}
@@ -112,6 +151,11 @@ class OutputGuardrail:
             sanitized["sufficient_evidence"] = False
 
         answer_text = sanitized["answer"]
+        imported = foreign_terms(answer_text, query)
+        if imported:
+            violations.append(f"FOREIGN_TERMS: {imported}")
+            sanitized["sufficient_evidence"] = False
+
         if CREDIT_CARD_REGEX.search(answer_text):
             violations.append("PII_CREDIT_CARD_DETECTED")
             answer_text = CREDIT_CARD_REGEX.sub("[REDACTED_CC]", answer_text)
