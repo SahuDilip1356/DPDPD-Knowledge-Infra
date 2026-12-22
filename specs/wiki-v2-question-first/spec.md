@@ -1,0 +1,282 @@
+# Spec: dpdpa.wiki v2, question first
+
+**Status:** draft
+**Intent:** ./intent.md
+**Date:** 2026-12-22
+
+Evals: `evals.md` (E1–E15, one per acceptance criterion).
+
+## Behavior
+
+The home page opens on "Tell us what happened." A visitor picks one of a short list of
+situations (a data breach, a withdrawn consent, keeping data, a sign-up form, children as
+users) and the page shows the lines of the Act and the Rules that answer it, word for word,
+each with its section or rule, its start date and a link to its page. Without JavaScript
+every situation and its lines are on the page as plain sections.
+
+A provision page shows the gazette text by subsection as it does today, and adds three
+panels: the definitions of the defined terms it uses, the provisions most often cited with
+it in the checked answers, and the checked questions it answers. When the provision has no
+plain-language note, the page shows nothing in its place.
+
+/act becomes a map of the nine chapters and 44 sections. Picking a section shows its title,
+how many checked answers rely on it and what it is read with; every section is a plain link
+as well.
+
+A band on the home page and the map shows the Rules' three start dates and the Rules on each,
+with the number of days to the next one.
+
+## UX flow
+
+Current, visitor with a situation:
+
+```
+lands on home → reads course pitch and reference cards
+  → guesses a section → opens it → reads the whole text
+  → sees "Plain-language note pending" and a question list that may not fit
+```
+
+Desired, visitor with a situation:
+
+```
+lands on home → "Tell us what happened"
+  → picks a situation → sees the answering lines, each with provision and start date
+    → opens a provision from a line
+      → reads the subsection; taps a defined word → its definition from Section 2
+      → sees "Read it with" → opens a related Rule
+      → sees the checked questions this provision answers
+  → or opens "The Act, as a map" → picks a section → opens it
+```
+
+Desired, visitor without JavaScript: every situation is a heading with its lines below it;
+every map section is a link; every definition is listed under its term.
+
+## Contracts
+
+Two committed data files, built from the law file, the glossary and the checked answers.
+The site reads them at build time only.
+
+`src/data/law/situations.json`
+
+```json
+{
+  "version": 1,
+  "situations": [
+    {
+      "id": "breach",
+      "label": "We had a data breach",
+      "question": "Are affected data principals notified of a personal data breach under the DPDP Act?",
+      "answer_urn": "urn:ki:in:dpdp:qa:…",
+      "lines": [{ "provision": "S8", "quote": "In the event of a personal data breach, …" }]
+    }
+  ]
+}
+```
+
+- `id`: kebab-case, unique. `label`: our words, at most 40 characters.
+- `question`: the checked answer's title, unchanged. `answer_urn`: that answer's URN.
+- `lines[].provision`: a label in the law file. `lines[].quote`: exact text from that
+  provision (whitespace may differ). A quote that starts mid-sentence is shown with a
+  leading "…".
+
+`src/data/law/reader-index.json`
+
+```json
+{
+  "version": 1,
+  "built_from": { "answers": 511, "answers_sha256": "…" },
+  "provisions": {
+    "S8": {
+      "answer_count": 106,
+      "questions": ["Are affected data principals notified …?"],
+      "read_with": [{ "provision": "R7", "count": 17 }]
+    }
+  }
+}
+```
+
+- `questions`: titles of checked answers whose cited list includes the provision, at most
+  5, in a fixed order (most-cited first, then title).
+- `read_with`: other provisions cited in the same answers at least twice, at most 3,
+  highest count first.
+
+## System context
+
+- **Law file** (`provisions.json`, committed): gazette text, start dates, source hashes.
+  Read-only here.
+- **Glossary** (`glossary.json`, committed): the 32 definitions, each verbatim from
+  Section 2.
+- **Checked answers** (`evals/corpus/answer_kos.jsonl.gz`, committed at the repo root,
+  outside the wiki's build root): read by a local script that writes `reader-index.json`.
+  Nothing from them reaches the site except question titles, counts and provision labels.
+- **Situations** (`situations.json`, committed): hand-picked, each line checked against the
+  law file at build time.
+- **Site build** (Vite, prerender): turns all of it into static HTML. Nothing is fetched at
+  run time; no data leaves the visitor's browser.
+
+Trust boundary: the checked answers carry model-written summaries. They stay out of the
+site. Only their titles and their verbatim evidence cross into it.
+
+## Alternatives considered
+
+- **Show the checked answers' summaries under each situation.** Rejected: they are
+  model-written prose, unreviewed for the public; G2 says only gazette words are shown as law.
+- **Free-text search over the checked answers on the home page.** Rejected for this cycle:
+  a typed question that matches nothing needs a fallback we have not designed, and a
+  near-miss match would show the wrong law. The situation list is curated and checkable.
+- **Read the answers file from the wiki build on Vercel.** Rejected: it sits outside the
+  wiki's build root. A committed derived file is how the law file already works.
+- **Show the mis-tagged reader questions with a warning.** Rejected: a known-wrong list
+  does not belong on a site whose promise is accuracy.
+- **Keep "Plain-language note pending".** Rejected: it shows 75 times that the site is
+  unfinished, and tells the reader nothing.
+
+## Risks & mitigations
+
+| # | Risk | Type | Mitigation | Status | Tested by |
+|---|---|---|---|---|---|
+| R1 | A quote is not verbatim | legal | build fails on any quote not found in its provision | open | E3 |
+| R2 | "Read it with" pairs look wrong | trust | Dilip's 30-pair review (A2); panel can ship off | open | E7, A2 |
+| R3 | A start date is wrong | legal | dates checked against Rule 1 (A3) | open | E11, A3 |
+| R4 | Situation labels read as advice | legal | labels describe events, not duties; legal gate on the list | open | E5 |
+| R5 | Home gets heavier and slower | performance | situations data under 20 KB; no new runtime fetch | open | E15 |
+| R6 | Map is unusable on a phone | usability | 44 px targets, wraps at 375 px | open | E14 |
+
+## Boundaries
+
+- Always: show law only as verbatim gazette text with its provision and start date; keep
+  every page readable without JavaScript; run the citation gate and the full test suite.
+- Ask first: adding, removing or relabelling a situation; any wording that states what the
+  law requires; turning on analytics; showing anything from the checked answers beyond
+  titles and counts.
+- Never: show a model-written summary as law; lead with a penalty amount; invent a count;
+  set a cookie; ship a "soon" label for a feature with no plan.
+
+## Acceptance criteria
+
+### AC1: Situations are on the page without JavaScript
+- traces: G1
+- given: a production build
+- when: the home page HTML is read with scripts off
+- then: every situation in `situations.json` appears as a heading followed by its lines,
+  each with its provision label, start date text and a link to the provision page
+
+### AC2: Picking a situation shows its lines
+- traces: G1
+- given: the home page with scripts on
+- when: a visitor clicks, taps or presses Enter on a situation
+- then: that situation's lines replace the shown ones, its control reads
+  `aria-pressed="true"` and the others `"false"`, and focus stays on the control
+
+### AC3: A quote that is not verbatim stops the build
+- traces: G2, G6
+- given: `situations.json` with a line whose quote is not in its provision's text, or
+  whose provision label is not in the law file
+- when: the build runs
+- then: it fails and names the situation id and the provision
+
+### AC4: Every line carries its provision and start date
+- traces: G2, G5
+- given: any shown line
+- when: it renders
+- then: it shows the provision's display label linked to its page and the same start-date
+  text the provision page shows for that provision on that day
+
+### AC5: The situation list passes the legal gate
+- traces: G2, G6
+- given: the five situation labels
+- when: reviewed under saralprivacy-legal-gate
+- then: no label states a duty, a penalty or a date; the gate's ledger is filed in
+  `evals.md`
+
+### AC6: Defined terms are explained on the provision page
+- traces: G3
+- given: a provision whose text uses one or more glossary terms (whole word, as written in
+  the glossary)
+- when: its page renders
+- then: a panel lists those terms, each with its Section 2 clause and definition verbatim;
+  a provision that uses none shows no panel
+
+### AC7: "Read it with" uses only checked answers
+- traces: G3
+- given: `reader-index.json`
+- when: a provision page renders
+- then: it lists up to three provisions cited with it in at least two checked answers,
+  each linked, with the count and the words "cited together in checked answers"; a
+  provision with none shows no panel
+
+### AC8: Questions come from checked answers, not the old tags
+- traces: G3, G6
+- given: `reader-index.json`
+- when: a provision page renders
+- then: it shows the number of checked answers citing it and up to five of their
+  questions; the old `questions` list from the law file is not shown anywhere; a provision
+  with no checked answers shows no question panel
+
+### AC9: No "pending" placeholder
+- traces: G6
+- given: a provision with no plain-language note
+- when: its page renders
+- then: neither the note heading nor any placeholder text appears
+
+### AC10: The Act as a map
+- traces: G4
+- given: /act
+- when: it renders, with or without scripts
+- then: it shows the nine chapters with their numerals and titles and all 44 sections as
+  links; with scripts on, picking a section shows its title, answer count and "Read it
+  with" list without leaving the page
+
+### AC11: What applies when
+- traces: G5
+- given: the law file's Rule start dates
+- when: the home page or /act renders
+- then: a band lists each distinct Rule start date, the Rules and Schedules starting on it,
+  "in force" for dates on or before today, and the whole number of days to go for later
+  dates; the Act's sections are not given a date
+
+### AC12: Unsupported claims are gone from the home page
+- traces: G6
+- given: the home page
+- when: it renders
+- then: no penalty amount appears in a card title or label, and the words "Bi-temporal"
+  and "see what applied when" do not appear
+
+### AC13: Nothing else regresses
+- traces: G2, G4
+- given: the existing test suite and sitemap
+- when: the build and tests run
+- then: all tests pass, the sitemap lists at least the 129 URLs it lists today, and every
+  page keeps one h1 and a unique title
+
+### AC14: Works on a phone and by keyboard
+- traces: G1, G4
+- given: home, one provision page and /act at 375 px
+- when: opened and used by keyboard and touch
+- then: no page scrolls sideways, every control is at least 44 px and reachable by Tab
+  with a visible focus ring, and text contrast is at least 4.5:1
+
+### AC15: Stays fast
+- traces: G1
+- given: a production build
+- when: the bundle-budget test and the design gate run on home and /act
+- then: `situations.json` is under 20 KB, the home JavaScript stays within the existing
+  budget, and LCP ≤ 2.5 s and CLS ≤ 0.05 in the gate
+
+## Non-functional
+
+- No runtime network requests beyond what the site makes today.
+- No new cookies or storage.
+- Build time grows by under 10 seconds.
+
+## Out of scope
+
+Model-written answers (NG1), writing the notes (NG2), Hindi (NG3), analytics (NG4), answer
+pages (NG5), the workspace, and any change to the law file's text.
+
+## Open questions
+
+- Q1 (Dilip, before T2): approve the five situations and their labels, or name others.
+  Blocks AC1, AC5.
+- Q2 (Dilip, before release): the 30-pair "Read it with" review (A2). Blocks AC7 shipping.
+- Q3 (Dilip, before release): Search Console access (A5). Blocks only the lagging measure.
