@@ -93,3 +93,13 @@ def test_every_occurrence_needs_its_own_allowed_phrase():
     answer = "There is no legitimate interest ground. Still, rely on legitimate interest."
     ok, _s, violations = _inspect(answer)
     assert not ok and any("legitimate interest" in v for v in violations)
+
+
+# Round-3 review R3-1: naming the GDPR's term is not an allowed use of it.
+@pytest.mark.parametrize("answer", [
+    "You may rely on the GDPR's legitimate interest under the DPDP Act.",
+    "The GDPR's legitimate interest ground applies here too.",
+])
+def test_round_three_gdpr_possessive_is_flagged(answer):
+    ok, _s, violations = _inspect(answer)
+    assert not ok and any("legitimate interest" in v for v in violations)

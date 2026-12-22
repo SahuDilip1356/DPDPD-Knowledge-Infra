@@ -82,7 +82,6 @@ _ALLOWED_TEMPLATES = [
     "called a {t} in the GDPR",
     "called the {t} in the GDPR",
     "what the GDPR calls a {t}",
-    "the GDPR's {t}",
 ]
 ALLOWED_PHRASES = sorted(
     {tpl.format(t=v).lower() for vs in _TERMS.values() for v in vs for tpl in _ALLOWED_TEMPLATES},
