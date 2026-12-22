@@ -362,3 +362,13 @@ fixes, so Dilip approved a different approach ("Yes, rework", 2026-12-22):
   site, still reads "applies from". Moving all badges to the Indian calendar is a separate
   change.
 - Q6 (Dilip, before release): approve the five questions as worded in situations.json.
+
+## Review response (code review round 3, 2026-12-22)
+
+Round 3 (`.sd/review-wiki-v2-c639b1c.md`, Fix first) confirmed the rework closed F10–F14.
+- F16: the questions now stay off the page while `questions_approved` is false, and a test
+  reads the built home page to check it.
+- F17: the breach situation adds Rule 7(2), the report to the Board.
+- F19: picking a situation updates the address, so the link can be shared.
+- F18 (withdraw shows S8(7) without R8(3)) and the S9(4) link to Rule 12 are left as
+  editorial calls for Dilip.

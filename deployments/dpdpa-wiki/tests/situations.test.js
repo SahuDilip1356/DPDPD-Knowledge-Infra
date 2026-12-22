@@ -95,8 +95,13 @@ describe("situations.json (T2: AC3, AC5)", () => {
     expect(r.err).toMatch(/situation breach: duplicate id/);
   });
 
-  it("holds the questions back until Dilip approves them", () => {
+  it("holds the questions back until Dilip approves them (round-3 F16)", () => {
     expect(typeof doc.questions_approved).toBe("boolean");
+    const home = fs.readFileSync(path.join(root, "dist", "index.html"), "utf8");
+    for (const s of doc.situations) {
+      if (doc.questions_approved) expect(home).toContain(s.question);
+      else expect(home, s.id).not.toContain(s.question);
+    }
   });
 
   it("stays under 20 KB (E15)", () => {

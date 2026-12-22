@@ -58,7 +58,11 @@ export default function SituationPicker() {
               className="sit-chip"
               aria-pressed={s.id === sel ? "true" : "false"}
               aria-controls={`sit-${s.id}`}
-              onClick={() => setSel(s.id)}
+              onClick={() => {
+                setSel(s.id);
+                // Keep the address in step, so a picked situation can be shared.
+                window.history.replaceState(null, "", `#sit-${s.id}`);
+              }}
             >{s.label}</button>
           ))}
         </div>
@@ -80,7 +84,9 @@ export default function SituationPicker() {
             hidden={ready && s.id !== sel}
           >
             <h2 id={`sit-${s.id}-h`} className="sit-h">{s.label}</h2>
-            <p className="sit-q"><span className="sit-q-lead">The question behind it: </span>{s.question}</p>
+            {data.questions_approved && (
+              <p className="sit-q"><span className="sit-q-lead">The question behind it: </span>{s.question}</p>
+            )}
             <ol className="sit-lines">
               {s.lines.map((l, i) => <LawLine key={i} line={l} today={today} />)}
             </ol>

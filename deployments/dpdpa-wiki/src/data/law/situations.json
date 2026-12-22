@@ -15,6 +15,10 @@
         {
           "provision": "R7",
           "unit": "1"
+        },
+        {
+          "provision": "R7",
+          "unit": "2"
         }
       ]
     },
