@@ -168,12 +168,12 @@ describe("provision page panels (wiki v2: AC6, AC7, AC8)", () => {
     expect(readPage(routeFor("S2"))).not.toContain('class="law-terms"');
   });
 
-  it("S8 reads with R7, R13 and R6, labelled as draft answers (E7)", () => {
+  it("S8 reads with R7, R13 and R6, in plain words with no counts (E7, preview pass)", () => {
     const panel = /<section class="law-readwith"[\s\S]*?<\/section>/.exec(s8)?.[0] || "";
     const order = [...panel.matchAll(/href="(\/rules\/rule-\d+)"/g)].map((m) => m[1]);
     expect(order).toEqual(["/rules/rule-7", "/rules/rule-13", "/rules/rule-6"]);
-    expect(plain(panel)).toContain("cited together in 17 draft answers");
-    expect(plain(panel)).toContain("not yet legally reviewed");
+    expect(plain(panel)).toContain("Provisions most often cited together with this one");
+    expect(plain(panel)).not.toMatch(/cited together in \d+|draft answers/);
   });
 
   it("a provision with no read-with pair shows no read-with panel (E7)", () => {

@@ -15,14 +15,13 @@ export default function ReaderPanels({ provision }) {
       {r.read_with.length > 0 && (
         <section className="law-readwith" aria-labelledby="readwith-h">
           <h2 id="readwith-h" className="law-h2">Read it with</h2>
-          <p className="law-reader-lede">The provisions most often cited together with this one in our draft answers, which are not yet legally reviewed.</p>
+          <p className="law-reader-lede">Provisions most often cited together with this one in SaralPrivacy's answers.</p>
           <ul className="law-readwith-list">
             {r.read_with.map((w) => {
               const p = getProvision(w.provision);
               return (
                 <li key={w.provision}>
                   <Link to={routeFor(p)}>{displayLabel(p)}</Link> {p.title}
-                  <span className="law-readwith-n"> · cited together in {w.count} draft answers</span>
                 </li>
               );
             })}

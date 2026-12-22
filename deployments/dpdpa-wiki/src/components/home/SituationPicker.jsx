@@ -61,7 +61,12 @@ export default function SituationPicker() {
               onClick={() => {
                 setSel(s.id);
                 // Keep the address in step, so a picked situation can be shared.
-                window.history.replaceState(null, "", `#sit-${s.id}`);
+                window.history.replaceState(window.history.state, "", `#sit-${s.id}`);
+                // On a phone the answer sits below the buttons: bring it into view.
+                requestAnimationFrame(() => {
+                  const el = document.getElementById(`sit-${s.id}`);
+                  if (el && el.getBoundingClientRect().top > window.innerHeight - 160) el.scrollIntoView({ block: "start" });
+                });
               }}
             >{s.label}</button>
           ))}
@@ -95,7 +100,9 @@ export default function SituationPicker() {
       </div>
       <p className="sit-source">
         Quoted from the Gazette of India: the Digital Personal Data Protection Act, 2023 and the
-        Digital Personal Data Protection Rules, 2025. Not legal advice.
+        Digital Personal Data Protection Rules, 2025. These are the main lines, not the whole
+        law: open each provision for the rest. The Act's own start dates are still being
+        checked against the notification, so its sections carry no date here. Not legal advice.
       </p>
     </div>
   );

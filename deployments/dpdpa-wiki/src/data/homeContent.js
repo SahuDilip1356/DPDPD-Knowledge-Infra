@@ -12,7 +12,7 @@
 export const HERO = {
   title: "Tell us what happened. We'll show you the law that answers it.",
   subtitle:
-    "Pick a situation. The Act and the Rules answer in the gazette's own words, with the section beside every line and the date it applies from.",
+    "Pick a situation. The Act and the Rules answer in the gazette's own words, with the section beside every line and, for the Rules, the date each applies from.",
   primaryCta: { label: "Or start the six-module course", href: "/learn/what-is-dpdpa" },
   secondaryCta: { label: "Read the Act, chapter by chapter", href: "/act" },
   searchPlaceholder: "Search the DPDP Act, rules, and guidance"
@@ -54,7 +54,7 @@ export const JOURNEYS = [
 export const RESOURCES = [
   {
     title: "The Act",
-    description: "The full text of the DPDP Act 2023, section by section, in the gazette's words, with the date each provision applies from.",
+    description: "The full text of the DPDP Act 2023, section by section, in the gazette's words.",
     meta: "44 sections + Schedule",
     href: "/act"
   },

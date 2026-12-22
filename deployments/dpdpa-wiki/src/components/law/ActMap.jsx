@@ -14,9 +14,6 @@ function SectionPanel({ p, panelRef }) {
     <div className="map-panel" aria-live="polite" ref={panelRef}>
       <p className="map-panel-kicker">{displayLabel(p)}</p>
       <h2 className="map-panel-title">{p.title}</h2>
-      <p className="map-panel-n">
-        {r ? `Cited in ${r.answer_count} of our draft ${r.answer_count === 1 ? "answer" : "answers"}, not yet legally reviewed.` : "None of our draft answers cites it yet."}
-      </p>
       {r?.read_with.length > 0 && (
         <>
           <p className="map-panel-sub">Read it with</p>

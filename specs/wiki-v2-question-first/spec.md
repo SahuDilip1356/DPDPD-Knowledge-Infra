@@ -372,3 +372,21 @@ Round 3 (`.sd/review-wiki-v2-c639b1c.md`, Fix first) confirmed the rework closed
 - F19: picking a situation updates the address, so the link can be shared.
 - F18 (withdraw shows S8(7) without R8(3)) and the S9(4) link to Rule 12 are left as
   editorial calls for Dilip.
+
+## Preview pass (first-time user, 2026-12-22)
+
+A first-time-user pass on the PR #29 preview (no code read) completed all four tasks. Fixed:
+- On a phone, a tapped situation scrolled nowhere: the answer now scrolls into view.
+- The home page and the Act card said every line carries its start date, but the Act's
+  sections carry none yet. The copy now says Rules carry dates and the Act's dates are
+  still being checked.
+- "Draft answers, not yet legally reviewed" and the citation counts confused the visitor and
+  made the law text look unreviewed. Read it with now reads "Provisions most often cited
+  together with this one in SaralPrivacy's answers", with no counts; the map panel drops
+  its count line. Q2 (Dilip's 30-pair check) still gates it.
+- The children situation adds Section 9(2). Under the situations: "These are the main
+  lines, not the whole law: open each provision for the rest."
+- The /act lede no longer says "45 provisions" after "Forty-four sections".
+Left for follow-ups (already on main): links that open a provision at a sub-section, course
+labels such as "Peoples Rights", the gazette's stray spaces ("( 1)"), Illustrations run into
+clause text, the SHA line on provision pages, map tiles that show numbers only.
