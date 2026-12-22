@@ -1,0 +1,686 @@
+{
+ "version": 1,
+ "built_from": {
+  "answers": 511,
+  "answers_sha256": "89525db077253ba09d5fa99465b7cd8f82f15b3363d3ca3d97ba8f167db30200"
+ },
+ "provisions": {
+  "S1": {
+   "answer_count": 3,
+   "questions": [],
+   "read_with": []
+  },
+  "S2": {
+   "answer_count": 23,
+   "questions": [],
+   "read_with": [
+    {
+     "provision": "S3",
+     "count": 6
+    },
+    {
+     "provision": "S8",
+     "count": 6
+    },
+    {
+     "provision": "S6",
+     "count": 3
+    }
+   ]
+  },
+  "S3": {
+   "answer_count": 57,
+   "questions": [],
+   "read_with": [
+    {
+     "provision": "S8",
+     "count": 10
+    },
+    {
+     "provision": "S2",
+     "count": 6
+    },
+    {
+     "provision": "S4",
+     "count": 4
+    }
+   ]
+  },
+  "S4": {
+   "answer_count": 23,
+   "questions": [],
+   "read_with": [
+    {
+     "provision": "S7",
+     "count": 11
+    },
+    {
+     "provision": "S6",
+     "count": 5
+    },
+    {
+     "provision": "S8",
+     "count": 5
+    }
+   ]
+  },
+  "S5": {
+   "answer_count": 28,
+   "questions": [],
+   "read_with": [
+    {
+     "provision": "S6",
+     "count": 12
+    },
+    {
+     "provision": "R3",
+     "count": 7
+    },
+    {
+     "provision": "R14",
+     "count": 3
+    }
+   ]
+  },
+  "S6": {
+   "answer_count": 72,
+   "questions": [],
+   "read_with": [
+    {
+     "provision": "S5",
+     "count": 12
+    },
+    {
+     "provision": "R4",
+     "count": 6
+    },
+    {
+     "provision": "SCH-FIRST",
+     "count": 6
+    }
+   ]
+  },
+  "S7": {
+   "answer_count": 21,
+   "questions": [],
+   "read_with": [
+    {
+     "provision": "S4",
+     "count": 11
+    },
+    {
+     "provision": "S6",
+     "count": 4
+    },
+    {
+     "provision": "S3",
+     "count": 3
+    }
+   ]
+  },
+  "S8": {
+   "answer_count": 106,
+   "questions": [],
+   "read_with": [
+    {
+     "provision": "R7",
+     "count": 17
+    },
+    {
+     "provision": "R13",
+     "count": 14
+    },
+    {
+     "provision": "R6",
+     "count": 11
+    }
+   ]
+  },
+  "S9": {
+   "answer_count": 30,
+   "questions": [],
+   "read_with": [
+    {
+     "provision": "R10",
+     "count": 13
+    },
+    {
+     "provision": "R12",
+     "count": 8
+    },
+    {
+     "provision": "SCH-FOURTH",
+     "count": 5
+    }
+   ]
+  },
+  "S10": {
+   "answer_count": 47,
+   "questions": [],
+   "read_with": [
+    {
+     "provision": "R13",
+     "count": 26
+    },
+    {
+     "provision": "S8",
+     "count": 8
+    },
+    {
+     "provision": "S3",
+     "count": 3
+    }
+   ]
+  },
+  "S11": {
+   "answer_count": 19,
+   "questions": [],
+   "read_with": [
+    {
+     "provision": "R14",
+     "count": 7
+    },
+    {
+     "provision": "S13",
+     "count": 4
+    },
+    {
+     "provision": "S12",
+     "count": 3
+    }
+   ]
+  },
+  "S12": {
+   "answer_count": 18,
+   "questions": [],
+   "read_with": [
+    {
+     "provision": "R8",
+     "count": 6
+    },
+    {
+     "provision": "S15",
+     "count": 4
+    },
+    {
+     "provision": "S6",
+     "count": 3
+    }
+   ]
+  },
+  "S13": {
+   "answer_count": 27,
+   "questions": [],
+   "read_with": [
+    {
+     "provision": "R14",
+     "count": 12
+    },
+    {
+     "provision": "S15",
+     "count": 5
+    },
+    {
+     "provision": "S11",
+     "count": 4
+    }
+   ]
+  },
+  "S14": {
+   "answer_count": 5,
+   "questions": [],
+   "read_with": [
+    {
+     "provision": "R14",
+     "count": 2
+    }
+   ]
+  },
+  "S15": {
+   "answer_count": 13,
+   "questions": [],
+   "read_with": [
+    {
+     "provision": "S13",
+     "count": 5
+    },
+    {
+     "provision": "R14",
+     "count": 5
+    },
+    {
+     "provision": "S12",
+     "count": 4
+    }
+   ]
+  },
+  "S16": {
+   "answer_count": 23,
+   "questions": [],
+   "read_with": [
+    {
+     "provision": "R15",
+     "count": 18
+    },
+    {
+     "provision": "S3",
+     "count": 4
+    },
+    {
+     "provision": "R13",
+     "count": 3
+    }
+   ]
+  },
+  "S17": {
+   "answer_count": 20,
+   "questions": [],
+   "read_with": [
+    {
+     "provision": "R16",
+     "count": 4
+    },
+    {
+     "provision": "S3",
+     "count": 3
+    },
+    {
+     "provision": "S5",
+     "count": 2
+    }
+   ]
+  },
+  "S18": {
+   "answer_count": 5,
+   "questions": [],
+   "read_with": [
+    {
+     "provision": "S3",
+     "count": 3
+    },
+    {
+     "provision": "S2",
+     "count": 2
+    }
+   ]
+  },
+  "S27": {
+   "answer_count": 21,
+   "questions": [],
+   "read_with": [
+    {
+     "provision": "R7",
+     "count": 8
+    },
+    {
+     "provision": "S33",
+     "count": 6
+    },
+    {
+     "provision": "ACT-SCHEDULE",
+     "count": 5
+    }
+   ]
+  },
+  "S28": {
+   "answer_count": 1,
+   "questions": [],
+   "read_with": []
+  },
+  "S29": {
+   "answer_count": 6,
+   "questions": [],
+   "read_with": [
+    {
+     "provision": "R22",
+     "count": 4
+    }
+   ]
+  },
+  "S33": {
+   "answer_count": 46,
+   "questions": [],
+   "read_with": [
+    {
+     "provision": "ACT-SCHEDULE",
+     "count": 33
+    },
+    {
+     "provision": "S8",
+     "count": 6
+    },
+    {
+     "provision": "S27",
+     "count": 6
+    }
+   ]
+  },
+  "S37": {
+   "answer_count": 1,
+   "questions": [],
+   "read_with": []
+  },
+  "S38": {
+   "answer_count": 1,
+   "questions": [],
+   "read_with": []
+  },
+  "S40": {
+   "answer_count": 3,
+   "questions": [],
+   "read_with": [
+    {
+     "provision": "R1",
+     "count": 2
+    }
+   ]
+  },
+  "S42": {
+   "answer_count": 2,
+   "questions": [],
+   "read_with": [
+    {
+     "provision": "S33",
+     "count": 2
+    },
+    {
+     "provision": "ACT-SCHEDULE",
+     "count": 2
+    }
+   ]
+  },
+  "S44": {
+   "answer_count": 2,
+   "questions": [],
+   "read_with": []
+  },
+  "ACT-SCHEDULE": {
+   "answer_count": 44,
+   "questions": [],
+   "read_with": [
+    {
+     "provision": "S33",
+     "count": 33
+    },
+    {
+     "provision": "S8",
+     "count": 10
+    },
+    {
+     "provision": "S27",
+     "count": 5
+    }
+   ]
+  },
+  "R1": {
+   "answer_count": 15,
+   "questions": [],
+   "read_with": [
+    {
+     "provision": "S3",
+     "count": 3
+    },
+    {
+     "provision": "R2",
+     "count": 3
+    },
+    {
+     "provision": "S33",
+     "count": 2
+    }
+   ]
+  },
+  "R2": {
+   "answer_count": 3,
+   "questions": [],
+   "read_with": [
+    {
+     "provision": "R1",
+     "count": 3
+    }
+   ]
+  },
+  "R3": {
+   "answer_count": 10,
+   "questions": [],
+   "read_with": [
+    {
+     "provision": "S5",
+     "count": 7
+    }
+   ]
+  },
+  "R4": {
+   "answer_count": 18,
+   "questions": [],
+   "read_with": [
+    {
+     "provision": "SCH-FIRST",
+     "count": 11
+    },
+    {
+     "provision": "S6",
+     "count": 6
+    },
+    {
+     "provision": "S33",
+     "count": 2
+    }
+   ]
+  },
+  "R6": {
+   "answer_count": 21,
+   "questions": [],
+   "read_with": [
+    {
+     "provision": "S8",
+     "count": 11
+    },
+    {
+     "provision": "R13",
+     "count": 5
+    },
+    {
+     "provision": "S33",
+     "count": 3
+    }
+   ]
+  },
+  "R7": {
+   "answer_count": 35,
+   "questions": [],
+   "read_with": [
+    {
+     "provision": "S8",
+     "count": 17
+    },
+    {
+     "provision": "S27",
+     "count": 8
+    },
+    {
+     "provision": "ACT-SCHEDULE",
+     "count": 4
+    }
+   ]
+  },
+  "R8": {
+   "answer_count": 24,
+   "questions": [],
+   "read_with": [
+    {
+     "provision": "S8",
+     "count": 8
+    },
+    {
+     "provision": "S12",
+     "count": 6
+    },
+    {
+     "provision": "SCH-THIRD",
+     "count": 4
+    }
+   ]
+  },
+  "R9": {
+   "answer_count": 7,
+   "questions": [],
+   "read_with": [
+    {
+     "provision": "S13",
+     "count": 2
+    }
+   ]
+  },
+  "R10": {
+   "answer_count": 19,
+   "questions": [],
+   "read_with": [
+    {
+     "provision": "S9",
+     "count": 13
+    },
+    {
+     "provision": "R12",
+     "count": 2
+    }
+   ]
+  },
+  "R11": {
+   "answer_count": 1,
+   "questions": [],
+   "read_with": []
+  },
+  "R12": {
+   "answer_count": 9,
+   "questions": [],
+   "read_with": [
+    {
+     "provision": "S9",
+     "count": 8
+    },
+    {
+     "provision": "SCH-FOURTH",
+     "count": 3
+    },
+    {
+     "provision": "R10",
+     "count": 2
+    }
+   ]
+  },
+  "R13": {
+   "answer_count": 49,
+   "questions": [],
+   "read_with": [
+    {
+     "provision": "S10",
+     "count": 26
+    },
+    {
+     "provision": "S8",
+     "count": 14
+    },
+    {
+     "provision": "R6",
+     "count": 5
+    }
+   ]
+  },
+  "R14": {
+   "answer_count": 35,
+   "questions": [],
+   "read_with": [
+    {
+     "provision": "S13",
+     "count": 12
+    },
+    {
+     "provision": "S11",
+     "count": 7
+    },
+    {
+     "provision": "S15",
+     "count": 5
+    }
+   ]
+  },
+  "R15": {
+   "answer_count": 18,
+   "questions": [],
+   "read_with": [
+    {
+     "provision": "S16",
+     "count": 18
+    },
+    {
+     "provision": "S3",
+     "count": 3
+    }
+   ]
+  },
+  "R16": {
+   "answer_count": 4,
+   "questions": [],
+   "read_with": [
+    {
+     "provision": "S17",
+     "count": 4
+    }
+   ]
+  },
+  "R22": {
+   "answer_count": 4,
+   "questions": [],
+   "read_with": [
+    {
+     "provision": "S29",
+     "count": 4
+    }
+   ]
+  },
+  "SCH-FIRST": {
+   "answer_count": 16,
+   "questions": [],
+   "read_with": [
+    {
+     "provision": "R4",
+     "count": 11
+    },
+    {
+     "provision": "S6",
+     "count": 6
+    }
+   ]
+  },
+  "SCH-THIRD": {
+   "answer_count": 5,
+   "questions": [],
+   "read_with": [
+    {
+     "provision": "R8",
+     "count": 4
+    }
+   ]
+  },
+  "SCH-FOURTH": {
+   "answer_count": 8,
+   "questions": [],
+   "read_with": [
+    {
+     "provision": "S9",
+     "count": 5
+    },
+    {
+     "provision": "R12",
+     "count": 3
+    }
+   ]
+  },
+  "SCH-SEVENTH": {
+   "answer_count": 2,
+   "questions": [],
+   "read_with": []
+  }
+ }
+}

@@ -5,7 +5,8 @@ import { HERO, JOURNEYS, RESOURCES, COURSE, READINESS, FAQ, TRUST, CAPTURE } fro
 import { listModules } from "../../lib/modules";
 import { subscriberRecord } from "../../lib/subscribe";
 import { PRIVACY, PRIVACY_PATH, DPO_EMAIL } from "../../data/privacyNotice";
-import CometCascadeHeroBackground from "../marketing/CometCascadeHeroBackground";
+import SituationPicker from "../home/SituationPicker";
+import WhenBand from "../law/WhenBand";
 import "../../styles/home.css";
 
 /* ── Email capture ──────────────────────────────────────────────────
@@ -113,23 +114,23 @@ export default function Home() {
 
   return (
     <PublicShell>
-      {/* ── Hero ─────────────────────────────────────────────────── */}
+      {/* ── Hero: a situation in, the law out (spec wiki-v2-question-first) ── */}
       <section className="hero">
-        <CometCascadeHeroBackground />
         <div className="pub-container hero-inner">
-          <p className="hero-eyebrow">{HERO.eyebrow}</p>
-          <h1 className="hero-title">{HERO.title}</h1>
-          <p className="hero-sub">{HERO.subtitle}</p>
-
-          <div className="hero-actions">
-            <Link className="pub-btn pub-btn-primary" to={HERO.primaryCta.href}>{HERO.primaryCta.label}</Link>
-            <Link className="pub-btn pub-btn-ghost" to={HERO.secondaryCta.href}>
-              {HERO.secondaryCta.label} <span aria-hidden="true">→</span>
-            </Link>
+          <div className="hero-copy">
+            <h1 className="hero-title">{HERO.title}</h1>
+            <p className="hero-sub">{HERO.subtitle}</p>
+            <p className="hero-alt">
+              <Link to={HERO.primaryCta.href}>{HERO.primaryCta.label}</Link>
+              <span aria-hidden="true"> · </span>
+              <Link to={HERO.secondaryCta.href}>{HERO.secondaryCta.label}</Link>
+            </p>
           </div>
-
+          <SituationPicker />
         </div>
       </section>
+
+      <WhenBand />
 
       {/* ── Journeys ─────────────────────────────────────────────── */}
       <section className="pub-section" aria-labelledby="journeys-h">

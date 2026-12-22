@@ -79,10 +79,47 @@ const privacyFile = process.env.CHECK_PRIVACY_FILE || path.join(root, "src/data/
   for (const l of unknownAllowed) problems.push(`privacy notice cites list names unknown label ${l}`);
 }
 
+// ── Situations on the home page (spec wiki-v2-question-first, AC3) ──
+// A line names a provision and one of its numbered sub-sections; the page shows
+// that sub-section whole from the law file, so there is no quote to cut.
+// CHECK_SITUATIONS_FILE lets a test point the gate at a planted copy.
+const situationsFile = process.env.CHECK_SITUATIONS_FILE || path.join(root, "src/data/law/situations.json");
+let situationCount = 0;
+if (fs.existsSync(situationsFile)) {
+  const { unitText } = await import(pathToFileURL(path.join(root, "src/lib/units.js")).href);
+  const byLabel = new Map(provisions.map((p) => [p.label, p]));
+  const { situations = [] } = JSON.parse(fs.readFileSync(situationsFile, "utf8"));
+  const ids = new Set();
+  for (const s of situations) {
+    situationCount++;
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(s.id || "")) problems.push(`situation "${s.id}": id is not kebab-case`);
+    if (ids.has(s.id)) problems.push(`situation ${s.id}: duplicate id`);
+    ids.add(s.id);
+    if (!s.label || s.label.length > 40) problems.push(`situation ${s.id}: label missing or over 40 characters`);
+    if (!s.question) problems.push(`situation ${s.id}: no question`);
+    if (!s.lines?.length) problems.push(`situation ${s.id}: no lines`);
+    for (const l of s.lines || []) {
+      if ("quote" in l) problems.push(`situation ${s.id}: line carries its own quote; name a sub-section instead`);
+      const p = byLabel.get(l.provision);
+      if (!p) { problems.push(`situation ${s.id}: line names unknown provision ${l.provision}`); continue; }
+      if (!/^(section|rule)$/.test(p.kind)) problems.push(`situation ${s.id}: ${l.provision} is not a section or rule`);
+      if (!/^\d+$/.test(String(l.unit ?? "")) || !unitText(p.text, l.unit)) {
+        problems.push(`situation ${s.id}: ${l.provision} has no sub-section (${l.unit})`);
+      }
+    }
+  }
+  const { situationLines } = await import(pathToFileURL(path.join(root, "scripts/build-situation-lines.mjs")).href);
+  const linesFile = process.env.CHECK_SITUATION_LINES_FILE || path.join(root, "src/data/law/situation-lines.json");
+  const saved = fs.existsSync(linesFile) ? fs.readFileSync(linesFile, "utf8") : "";
+  if (saved !== JSON.stringify(situationLines(situations, byLabel), null, 1) + "\n") {
+    problems.push("situation-lines.json is stale or edited by hand: run node scripts/build-situation-lines.mjs");
+  }
+}
+
 if (problems.length) {
   console.error(`check-citations: ${problems.length} problem(s)`);
   for (const p of problems) console.error(`  ✗ ${p}`);
   process.exit(1);
 }
 const notes = provisions.filter((p) => p.note).length;
-console.log(`check-citations: ok — ${notes} note(s), ${files.length} module(s) checked`);
+console.log(`check-citations: ok — ${notes} note(s), ${files.length} module(s), ${situationCount} situation(s) checked`);

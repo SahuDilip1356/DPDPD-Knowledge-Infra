@@ -7,6 +7,8 @@ import {
 } from "../../lib/law";
 import { usePageTitle } from "../../lib/usePageTitle";
 import { useToday } from "../../lib/useToday";
+import ActMap from "../law/ActMap";
+import WhenBand from "../law/WhenBand";
 import "../../styles/law.css";
 
 function Item({ p, showDate }) {
@@ -91,19 +93,21 @@ export default function ProvisionIndex({ doc = "act" }) {
             </nav>
             <p className="law-kicker">{d.name}</p>
             <h1 className="law-title">
-              {isAct ? "The Act, section by section" : "The Rules, rule by rule"}
+              {isAct ? "The Act, as a map" : "The Rules, rule by rule"}
             </h1>
             <p className="law-lede">
               {isAct
-                ? "Forty-four sections in nine chapters, and the Schedule of penalties, each on its own page with the gazette text as printed."
+                ? "Forty-four sections in nine chapters, and the Schedule of penalties. Pick a section to see what to read with it; every section has its own page with the gazette text as printed."
                 : "Twenty-three rules and seven schedules, each on its own page with the gazette text as printed and the date it applies from."}
-              {" "}{count} provisions.
+              {isAct ? "" : ` ${count} provisions.`}
             </p>
           </div>
         </header>
         <div className="law-wrap law-main">
+          {isAct && <ActMap />}
           {isAct ? <ActIndex /> : <RulesIndex />}
         </div>
+        {isAct && <WhenBand />}
       </div>
     </PublicShell>
   );

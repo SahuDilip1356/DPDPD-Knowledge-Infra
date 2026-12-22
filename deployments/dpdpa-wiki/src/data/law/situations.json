@@ -1,0 +1,94 @@
+{
+  "version": 2,
+  "about": "Each line names a provision and one numbered sub-section; the page shows that sub-section whole, from the law file. Questions are SaralPrivacy's own wording and approved by Dilip on 22 Dec 2026.",
+  "questions_approved": true,
+  "situations": [
+    {
+      "id": "breach",
+      "label": "We had a data breach",
+      "question": "What must we do after a personal data breach?",
+      "lines": [
+        {
+          "provision": "S8",
+          "unit": "6"
+        },
+        {
+          "provision": "R7",
+          "unit": "1"
+        },
+        {
+          "provision": "R7",
+          "unit": "2"
+        }
+      ]
+    },
+    {
+      "id": "withdraw",
+      "label": "A customer withdrew consent",
+      "question": "What happens when a customer withdraws consent?",
+      "lines": [
+        {
+          "provision": "S6",
+          "unit": "6"
+        },
+        {
+          "provision": "S8",
+          "unit": "7"
+        }
+      ]
+    },
+    {
+      "id": "retain",
+      "label": "We keep customer data for years",
+      "question": "How long may we keep customer data?",
+      "lines": [
+        {
+          "provision": "S8",
+          "unit": "7"
+        },
+        {
+          "provision": "R8",
+          "unit": "3"
+        }
+      ]
+    },
+    {
+      "id": "notice",
+      "label": "We collect data through a form",
+      "question": "What must we tell people when we collect their data?",
+      "lines": [
+        {
+          "provision": "S5",
+          "unit": "1"
+        },
+        {
+          "provision": "S6",
+          "unit": "1"
+        }
+      ]
+    },
+    {
+      "id": "children",
+      "label": "Our users include children",
+      "question": "What changes when our users include children?",
+      "lines": [
+        {
+          "provision": "S9",
+          "unit": "1"
+        },
+        {
+          "provision": "S9",
+          "unit": "2"
+        },
+        {
+          "provision": "S9",
+          "unit": "3"
+        },
+        {
+          "provision": "S9",
+          "unit": "4"
+        }
+      ]
+    }
+  ]
+}

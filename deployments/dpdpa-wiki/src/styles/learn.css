@@ -87,7 +87,7 @@ a.cite:hover { color: var(--saffron); }
 .module-meta { margin: 12px 0 0; font-size: 14px; color: rgba(255,255,255,0.7); font-family: var(--font-sans); }
 
 .module-intro { display: grid; gap: 18px; margin-bottom: 26px; }
-@media (min-width: 760px) { .module-intro { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 28px; } }
+@media (min-width: 760px) { .module-intro { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 28px; } .module-intro.is-single { grid-template-columns: minmax(0, 1fr); } }
 .module-answers, .module-toc { background: #fff; border: 1px solid var(--rule); border-radius: 10px; padding: 16px 18px; }
 .module-answers-h { margin: 0 0 10px; font-family: var(--font-sans); font-size: 15px; font-weight: 600; color: var(--ink); }
 .module-answers ul { margin: 0; padding-inline-start: 18px; display: grid; gap: 8px; font-family: var(--font-serif); font-size: 16px; line-height: 1.45; color: var(--ink); }
