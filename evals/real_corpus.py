@@ -469,8 +469,10 @@ def run_real_corpus_suite(
             baseline = stored["summary"]
     summary["model_unavailable"] = len(unavailable)
     failures = check_gates(summary, baseline, min_expected, min_refused)
-    if limit and min_expected is not None:
-        failures.append(f"--limit {limit} is not a full run, so the retrieval floor cannot pass")
+    whole = not limit and holdout and os.path.abspath(golden_path) == GOLDEN_PATH
+    if min_expected is not None and not whole:
+        failures.append("the retrieval floor can only pass on the whole golden set with answers "
+                        "held out: drop --limit, --no-holdout and --dataset")
     if unavailable:
         failures.append(f"{len(unavailable)} call(s) not measured: the model was unavailable "
                         f"({unavailable[-1]['error']})")
@@ -532,7 +534,7 @@ def run_real_corpus_suite(
     if write_baseline:
         if live:
             print("[real-corpus] Not writing a baseline from a live run: the gate is offline.")
-        elif min_expected is None or limit or not holdout or check_gates(summary, None, min_expected):
+        elif min_expected is None or not whole or check_gates(summary, None, min_expected):
             print("[real-corpus] Not writing a baseline: it needs a full run, answers held out, that passes "
                   "--min-expected-in-retrieved and every invariant.")
         else:

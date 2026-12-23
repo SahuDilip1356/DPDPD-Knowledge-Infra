@@ -183,3 +183,13 @@ def test_a_baseline_is_never_written_with_the_answers_left_in(monkeypatch, tmp_p
     monkeypatch.setattr(real_corpus, "BASELINE_PATH", str(tmp_path / "baseline.json"))
     real_corpus.run_real_corpus_suite(holdout=False, min_expected=0.0, write_baseline=True)
     assert not (tmp_path / "baseline.json").exists()
+
+
+@pytest.mark.parametrize("how", ["no_holdout", "other_dataset"])
+def test_only_the_whole_golden_set_with_answers_held_out_passes_the_floor(how, monkeypatch, tmp_path):
+    monkeypatch.setattr(real_corpus, "BASELINE_PATH", str(tmp_path / "baseline.json"))
+    one = tmp_path / "one.jsonl"
+    one.write_text(json.dumps(real_corpus.load_golden(real_corpus.GOLDEN_PATH)[0]) + "\n")
+    args = {"holdout": False} if how == "no_holdout" else {"golden_path": str(one)}
+    assert real_corpus.run_real_corpus_suite(min_expected=0.0, write_baseline=True, **args) == 1
+    assert not (tmp_path / "baseline.json").exists()

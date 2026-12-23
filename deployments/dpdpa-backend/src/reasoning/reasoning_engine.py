@@ -11,6 +11,7 @@ Purpose:
 import glob
 import json
 import os
+import re
 import threading
 import time
 import requests
@@ -29,6 +30,9 @@ LAW_TYPES = ["Act", "Rule"]  # the types build_knowledge_objects gives primary l
 INDEX_TTL_S = 600     # how long the in-process copy of the store is used
 RETRY_S = 30          # how long to wait before reading a failed store again
 STORE_PAGE = 1000     # rows per read; Supabase returns no more than this at once
+
+# Devanagari to Malayalam, and the Arabic script Urdu, Kashmiri and Sindhi are written in
+INDIAN_SCRIPT = re.compile(r"[\u0900-\u0d7f\u0600-\u06ff]")
 
 # Pinecone index host per index name, cached after the first successful lookup
 # (spec dpdpa-wiki-platform, T3, AC2).
@@ -132,6 +136,7 @@ class GroundedReasoningEngine:
     def refresh_index(self) -> None:
         """Read the store again at the next question (after publishing, and in tests)."""
         self._wanted += 1
+        self._retry_at = 0.0
 
     def _fresh(self) -> bool:
         return (self._index is not None and self._loaded == self._wanted
@@ -141,8 +146,11 @@ class GroundedReasoningEngine:
         """The searchable law, read at most once every ten minutes and by one thread at a time.
 
         While one question reads the store, others use the last good copy, and wait only if
-        there is none. A failed or empty read keeps that copy. A failed store is left alone for
-        thirty seconds. Raises StoreUnavailable when the store failed and there is no copy."""
+        there is none. A store with no law in it has failed as surely as one that cannot be
+        read: either way that copy is kept, and the store is left alone for thirty seconds.
+        Raises StoreUnavailable when there is no copy."""
+        if not (self.db_client or self.git_ledger):
+            return None
         if self._fresh():
             return self._index
         if not self._reading.acquire(blocking=self._index is None):
@@ -152,7 +160,7 @@ class GroundedReasoningEngine:
                 return self._index
             if time.monotonic() >= self._retry_at:
                 self._read_store()
-            if self._index is None and time.monotonic() < self._retry_at:
+            if self._index is None:
                 raise StoreUnavailable("The knowledge store could not be read.")
             return self._index
         finally:
@@ -173,6 +181,7 @@ class GroundedReasoningEngine:
             self._index, self._loaded = index, wanted
             self._index_expires = time.monotonic() + INDEX_TTL_S
         else:
+            self._retry_at = time.monotonic() + RETRY_S
             print("[Retrieval] The store holds no primary law."
                   f"{' Using the last good copy.' if self._index else ''}")
 
@@ -186,12 +195,16 @@ class GroundedReasoningEngine:
                 continue
             try:
                 body = row["body"]
+                entities = row.get("entities") or (body.get("entities") if isinstance(body, dict) else None) or []
+                impact = row.get("business_impact") or {}
                 if not (isinstance(body, dict) and isinstance(row["title"], str)
-                        and isinstance(row["summary"], str) and isinstance(row["evidence"], list)):
+                        and isinstance(row["summary"], str) and isinstance(entities, list)
+                        and isinstance(impact, dict) and isinstance(row["evidence"], list)
+                        and all(isinstance(item, dict) and isinstance(item.get("coordinates") or {}, dict)
+                                for item in row["evidence"])):
                     raise TypeError("a field has the wrong type")
                 ko = {**row, "confidence_score": float(row["confidence_score"]),
-                      "business_impact": row.get("business_impact") or {},
-                      "entities": row.get("entities") or body.get("entities") or [],
+                      "business_impact": impact, "entities": entities,
                       "date": str(row.get("legal_time_start") or row.get("date") or "unknown")[:10]}
                 if ko["urn"] not in kept or ko["version"] > kept[ko["urn"]]["version"]:
                     kept[ko["urn"]] = ko
@@ -256,8 +269,8 @@ class GroundedReasoningEngine:
         signposts = index.signposts(query, SIGNPOST_ANSWERS)
         # The keyword search's relevance floor is the refusal gate, over the law and the answers
         # that point to it: the Act's own words rarely match a plainly put question. It reads
-        # Latin script only, so it has no say on a question written even partly in another one.
-        if not (exact or keyword or signposts) and not any(ch.isalpha() and ord(ch) > 127 for ch in query):
+        # Latin script only, so it has no say on a question written even partly in an Indian one.
+        if not (exact or keyword or signposts) and not INDIAN_SCRIPT.search(query):
             return []
 
         lanes = {

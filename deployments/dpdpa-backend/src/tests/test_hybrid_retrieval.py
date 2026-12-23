@@ -278,6 +278,7 @@ def test_an_object_cannot_take_over_a_provisions_label():
 
 @pytest.mark.parametrize("damage", [
     {"confidence_score": None}, {"body": "text"}, {"title": None}, {"evidence": "x"},
+    {"entities": 5}, {"business_impact": "x"}, {"evidence": [None]}, {"evidence": [{"coordinates": "p1"}]},
 ])
 @pytest.mark.parametrize("credibility", ["primary", "primary-derived", "secondary"])
 def test_a_malformed_row_is_skipped_and_the_rest_still_works(damage, credibility, capsys):
@@ -406,3 +407,50 @@ def test_the_factory_cannot_publish_an_object_as_primary_law():
         agent.publish({**make_ko(urn="urn:ki:in:dpdp:opinion:x", title="Vendor opinion", entities=["Consent"]),
                        "source_credibility": claimed})
     assert [o["source_credibility"] for o in written] == ["secondary", "secondary"]
+
+
+def test_a_store_that_reads_as_empty_is_an_outage_and_rests_too():
+    engine, store = supabase_engine([])
+    for _ in range(5):
+        with pytest.raises(re_mod.StoreUnavailable):
+            engine.query("What is consent?")
+    assert store.reads == 1
+    engine, store = supabase_engine(law())
+    engine.retrieve_context("consent")
+    store.rows = []
+    engine.refresh_index()
+    for _ in range(5):
+        assert engine.retrieve_context("consent")
+    assert store.reads == 2
+
+
+def test_a_refresh_reads_again_at_once_even_after_a_failure():
+    engine, store = supabase_engine(law())
+    store.down = True
+    with pytest.raises(re_mod.StoreUnavailable):
+        engine.retrieve_context("consent")
+    store.down = False
+    engine.refresh_index()
+    assert engine.retrieve_context("consent")
+
+
+@pytest.mark.parametrize("question, skips_floor", [
+    ("Pokémon evolution chart", False), ("café résumé", False),
+    ("சம்மதம் என்றால் என்ன?", True), ("رضامندی کیا ہے؟", True),
+])
+def test_only_an_indian_script_skips_the_floor_not_an_accent(question, skips_floor):
+    assert bool(engine_for(law(), vectors=[ACT + "6"]).retrieve_context(question)) is skips_floor
+
+
+def test_a_gemini_embedding_error_never_holds_the_key(monkeypatch):
+    from src.reasoning import model_client as mc
+    client = mc.MockModelClient()
+    client.gemini_key = "SECRET"
+
+    def post(url, **_k):
+        raise RuntimeError(f"403 for url: {url}")
+    monkeypatch.setattr(mc.requests, "post", post)
+    with pytest.raises(RuntimeError) as caught:
+        mc.ModelClient.embed(client, "text")
+    import traceback
+    assert "SECRET" not in "".join(traceback.format_exception(caught.type, caught.value, caught.tb))

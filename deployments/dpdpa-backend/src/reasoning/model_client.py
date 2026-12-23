@@ -517,7 +517,9 @@ class ModelClient:
             result = response.json()
             return result["embedding"]["values"]
         except Exception as e:
-            raise RuntimeError(f"Gemini embedding failed: {str(e)}")
+            # The URL holds the key and requests puts the URL in its messages, so neither is kept.
+            status = getattr(getattr(e, "response", None), "status_code", None)
+            raise RuntimeError(f"Gemini embedding failed: {status or type(e).__name__}") from None
 
     def _embed_openai(self, text: str) -> list:
         url = f"{self.oai_base}/embeddings"
