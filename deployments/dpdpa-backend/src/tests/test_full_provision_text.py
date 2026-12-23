@@ -78,8 +78,7 @@ def test_f2_every_retrieval_path_shows_it(store, search):
 @pytest.mark.parametrize("label,lines", [
     ("S8", ["In force from 13 May 2027: section 8."]),                              # F3
     ("R7", ["In force from 13 May 2027: rule 7."]),
-    ("S1", ["In force from 11 August 2023: section 1(1).",                          # F4
-            "In force from 13 November 2025: section 1(2)."]),
+    ("S1", ["In force from 13 November 2025: section 1(2)."]),                       # F4
     ("S6", ["In force from 13 May 2027: section 6(1)-(8), (10).",
             "In force from 13 November 2026: section 6(9)."]),
     ("S27", ["In force from 13 May 2027: section 27, except 27(1)(d).",
@@ -90,6 +89,12 @@ def test_f2_every_retrieval_path_shows_it(store, search):
 def test_f3_f4_start_dates_come_before_the_text(label, lines):
     prompt = prompt_for(label)
     assert " ".join(lines) + "\n" + LAW[label]["text"][:200] in prompt
+
+
+def test_f4_no_date_is_shown_for_section_1_1():
+    prompt = prompt_for("S1")
+    assert "section 1(1)" not in prompt and "11 August 2023" not in prompt
+    assert "2023-08-11" not in prompt
 
 
 def test_f6_no_bare_date_line():
