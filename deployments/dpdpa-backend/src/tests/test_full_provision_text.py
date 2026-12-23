@@ -179,6 +179,10 @@ def test_f5_a_schedule_starts_with_the_provision_it_works_through(label):
     kind, named = re.search(r"through (section|rule)s? ([^)]*\)?[^)]*(?:\(\d\))?)\)$", entry["provision"]).groups()
     through = re.findall(r"(?<!\()\b(\d+)", named)
     assert through
+    # The Schedule's own heading, such as "[See rules 5(1) and 16]". The Act's line leaves out the
+    # sub-section, as Dilip approved: "applied through section 33", not 33(1).
+    heading = re.search(r"\[See (?:section|rule)s? ([^\]]+)\]", LAW[label]["text"]).group(1)
+    assert named == (heading.replace("33(1)", "33") if label == "ACT-SCHEDULE" else heading)
     title = "Schedule" if label == "ACT-SCHEDULE" else f"{label[4:].title()} Schedule"
     assert entry["provision"].startswith(f"{title} (")
     for n in through:
@@ -189,7 +193,8 @@ def test_f5_a_schedule_starts_with_the_provision_it_works_through(label):
 # ---------------------------------------------------------------- F7, F8
 
 def test_f7_other_objects_keep_their_text():
-    row = {**stored_row("S8"), "interpretation_stance": "plain-language synthesis of primary law",
+    row = {**stored_row("S8"), "urn": "urn:ki:in:dpdp:qa:what-must-we-secure-1a2b3c4d",
+           "interpretation_stance": "plain-language synthesis of primary law",
            "summary": "A reviewed answer."}
     prompt = GroundedReasoningEngine.construct_grounded_prompt(None, "q", [row])
     assert "Summary: A reviewed answer.\nConfidence Score:" in prompt
@@ -207,4 +212,14 @@ def test_f8_missing_full_text_is_said_and_logged(body, dated, capsys):
     prompt = GroundedReasoningEngine.construct_grounded_prompt(None, "q", [row])
     assert "Only part of this provision's text is shown.\n" + row["summary"] in prompt
     assert ("In force from 13 May 2027: section 8." in prompt) is dated
+    assert row["urn"] in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("label", sorted(LAW))
+def test_f8_a_provision_not_marked_verbatim_is_never_shown_as_if_whole(label, capsys):
+    """The factory names objects by the same URNs and sets no stance, so its text is unchecked."""
+    row = {**stored_row(label), "interpretation_stance": None}
+    prompt = GroundedReasoningEngine.construct_grounded_prompt(None, "q", [row])
+    assert "Only part of this provision's text is shown.\n" + row["summary"] in prompt
+    assert "In force from" not in prompt
     assert row["urn"] in capsys.readouterr().out

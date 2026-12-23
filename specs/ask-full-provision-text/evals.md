@@ -57,7 +57,7 @@ verified" goes. The rest of E6 (no `Date:` line, the `/health/ready` rule) stand
 | F5 | The table covers all 75 provisions; its Rule dates equal `provisions.json`; its Act dates match a parse of the G.S.R. 843(E) wording, and its Schedule dates equal those of the section or rule named in the line |
 | F6 | No `Date:` line appears in the prompt |
 | F7 | Pre-written answers and document records keep their text; `summary`, the ranking order and the API's response do not change |
-| F8 | A provision with no stored full text falls back to its summary and is logged; the prompt tells the model "Only part of this provision's text is shown."; no date is made up |
+| F8 | A provision with no stored full text, or not marked verbatim, falls back to its summary and is logged; the prompt tells the model "Only part of this provision's text is shown."; no date is made up |
 | F9 | With the same text and dates, the date lines and layout equal those from `knowledge_objects()` on `feat/slm-training`, except the section 1(1) date, which training must drop too |
 | F10 | Backend tests, both offline evals and the corpus contract pass before and after; no baseline metric falls |
 
