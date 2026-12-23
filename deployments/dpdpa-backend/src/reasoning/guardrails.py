@@ -99,8 +99,8 @@ ALLOWED_PHRASES = sorted(
 _NORMALISE = {ord(c): " " for c in "\t\n\r\f\v\u00a0\u2007\u202f\u2028\u2029"}
 _NORMALISE.update({0x0966 + d: str(d) for d in range(10)})
 SIX_HOURS = re.compile(
-    r"(?<!\w)(?:6|six|छह|छः)(?:\s*\((?:6|six|छह|छः)\))?\s*[-\u2010-\u2015]?\s*"
-    r"(?:hours?|hrs?|घ(?:ं|ण्)ट(?:े|ों|ा))(?![a-z0-9])", re.I)
+    r"(?<!\w)(?:6|six|छह|छः|छ:)\s*(?:\((?:6|six|छह|छः|छ:)\)\s*)?(?:[-\u2010-\u2015]\s*)?"
+    r"(?:hours?|hrs?|घ(?:ं|ण्|न्)ट(?:े|ों|ा))(?![a-z0-9])", re.I)
 # CERT-In's 6-hour rule is the only 6-hour reporting deadline in Indian law;
 # a 6-hour mention is allowed only in a sentence that names CERT-In.
 CERT_IN = re.compile(r"(?<![a-z])CERT-?In(?![a-z])|सर्ट-?इन", re.I)

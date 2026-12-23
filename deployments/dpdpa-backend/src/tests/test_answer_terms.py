@@ -334,3 +334,21 @@ def test_ellipsis_forms(answer, flagged):
 def test_ellipsis_opening_marks(answer, flagged):
     ok, _s, violations = _inspect(answer, "Breach deadlines?")
     assert (not ok and bool(violations)) == flagged, violations
+
+
+# Optional items from the review of 07ed509: छ:, घन्टे, and a long run of spaces
+@pytest.mark.parametrize("answer", [
+    "बोर्ड को छ: घंटे में सूचना दें।",
+    "बोर्ड को 6 घन्टे में सूचना दें।",
+    "बोर्ड को छः घन्टों में सूचना दें।",
+])
+def test_more_hindi_six_hour_forms(answer):
+    ok, _s, violations = _inspect(answer, "Is there a 6 hour rule?")
+    assert not ok and violations, violations
+
+
+def test_long_space_run_is_fast():
+    import time
+    t = time.time()
+    foreign_terms("6" + " " * 20000 + "x. " + "6" + "\n" * 20000 + "y", "")
+    assert time.time() - t < 0.5
