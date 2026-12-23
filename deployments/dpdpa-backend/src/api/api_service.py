@@ -20,7 +20,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from src.storage.db_client import DatabaseClient
-from src.reasoning.reasoning_engine import GroundedReasoningEngine
+from src.reasoning.reasoning_engine import GroundedReasoningEngine, StoreUnavailable
 from src.reasoning.model_client import ModelClient, ModelUnavailable
 
 # Initialize FastAPI App
@@ -271,6 +271,11 @@ def post_query(request: QueryRequest) -> Dict:
             response.get("trace", {}).get("total_duration_ms", 0.0),
         )
         return response
+    except StoreUnavailable:
+        raise HTTPException(
+            status_code=503,
+            detail="The law store is unavailable right now. Please try again shortly.",
+        )
     except ModelUnavailable:
         # An outage is not a refusal: say so, so clients retry instead of trusting "no answer".
         try:

@@ -469,6 +469,8 @@ def run_real_corpus_suite(
             baseline = stored["summary"]
     summary["model_unavailable"] = len(unavailable)
     failures = check_gates(summary, baseline, min_expected, min_refused)
+    if limit and min_expected is not None:
+        failures.append(f"--limit {limit} is not a full run, so the retrieval floor cannot pass")
     if unavailable:
         failures.append(f"{len(unavailable)} call(s) not measured: the model was unavailable "
                         f"({unavailable[-1]['error']})")
@@ -530,8 +532,8 @@ def run_real_corpus_suite(
     if write_baseline:
         if live:
             print("[real-corpus] Not writing a baseline from a live run: the gate is offline.")
-        elif min_expected is None or limit or check_gates(summary, None, min_expected):
-            print("[real-corpus] Not writing a baseline: it needs a full run that passes "
+        elif min_expected is None or limit or not holdout or check_gates(summary, None, min_expected):
+            print("[real-corpus] Not writing a baseline: it needs a full run, answers held out, that passes "
                   "--min-expected-in-retrieved and every invariant.")
         else:
             os.makedirs(os.path.dirname(BASELINE_PATH), exist_ok=True)

@@ -7,7 +7,7 @@ Only objects marked `source_credibility: primary` can be returned. An answer mar
 it cites, never its own words. Everything else in the store is ignored.
 """
 
-from typing import Dict, Iterable, List
+from typing import Dict, Iterable, List, Optional
 
 from src.reasoning.keyword_ranker import Bm25Index, ko_text
 
@@ -21,6 +21,26 @@ def inner_body(ko: Dict) -> Dict:
     return body["body"] if isinstance(body.get("body"), dict) else body
 
 
+def provision_label(ko: Dict) -> Optional[str]:
+    """"S8" only for the object whose URN is Section 8's own, so no other object, whatever its
+    body says, can be returned as a provision the question named."""
+    label = inner_body(ko).get("provision")
+    if not isinstance(label, str):
+        return None
+    if label == "ACT-SCHEDULE":
+        urn = "act:2023:schedule"
+    elif label.startswith("SCH-"):
+        urn = f"rules:2025:schedule:{label[4:].lower()}"
+    else:
+        urn = f"act:2023:sec:{label[1:]}" if label[:1] == "S" else f"rules:2025:rule:{label[1:]}"
+    return label if ko["urn"] == f"urn:ki:in:dpdp:{urn}" else None
+
+
+def cited_labels(ko: Dict) -> List[str]:
+    cited = inner_body(ko).get("cited")
+    return [label for label in cited if isinstance(label, str)] if isinstance(cited, list) else []
+
+
 def law_text(ko: Dict) -> str:
     """A provision is searched by its whole text; its summary stops at 1,500 characters."""
     return f"{ko.get('title') or ''} {inner_body(ko).get('full_text') or ko.get('summary') or ''}"
@@ -31,7 +51,7 @@ class LawIndex:
         objects = list(objects)
         law = [ko for ko in objects if ko.get("source_credibility") == LAW]
         self.by_urn = {ko["urn"]: ko for ko in law}
-        self.by_label = {inner_body(ko)["provision"]: ko["urn"] for ko in law if inner_body(ko).get("provision")}
+        self.by_label = {provision_label(ko): ko["urn"] for ko in law if provision_label(ko)}
         self._law = Bm25Index(law, law_text)
         self._signposts = Bm25Index([ko for ko in objects if ko.get("source_credibility") == SIGNPOST], ko_text)
 
@@ -41,5 +61,5 @@ class LawIndex:
     def signposts(self, query: str, answers: int) -> List[str]:
         """The provisions cited by the best-matching answers, in order of first mention."""
         cited = [label for ko in self._signposts.search(query, answers)
-                 for label in inner_body(ko).get("cited") or []]
+                 for label in cited_labels(ko)]
         return list(dict.fromkeys(self.by_label[label] for label in cited if label in self.by_label))

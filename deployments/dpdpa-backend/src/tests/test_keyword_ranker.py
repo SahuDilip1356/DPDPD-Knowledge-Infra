@@ -105,7 +105,7 @@ class _FakeSupabaseQuery:
 
 def test_supabase_fallback_is_ranked_and_capped():
     rows = [
-        {**ko, "legal_time_start": "2024-01-15T00:00:00", "confidence_score": ko["confidence_score"]}
+        {**ko, "body": {}, "legal_time_start": "2024-01-15T00:00:00", "confidence_score": ko["confidence_score"]}
         for ko in _kos()
     ]
     engine = GroundedReasoningEngine(db_client=SimpleNamespace(supabase=_FakeSupabaseQuery(rows)))

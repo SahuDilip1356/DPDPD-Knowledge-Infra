@@ -19,9 +19,10 @@
    stored answer marked `primary-derived` that matches the question; the engine reads only
    which provisions it cites and ranks those. Its words are never returned, shown to the
    model or cited. The existing keyword relevance floor stays the refusal gate, over the
-   law and the signposts together, as it was before T4. A
-   question with no Latin-script words cannot be scored by that lane, so the floor does
-   not apply to it.
+   law and the signposts together, as it was before T4. It
+   reads Latin script only, so it does not apply to a question written even partly in
+   another script. An object counts as Section 8 only if its URN is Section 8's. A store
+   that cannot be read, with no earlier copy held, gives 503, not a refusal.
 3. **Start dates in every context block.** `query()` takes `as_of_date` (default: today in
    India) and passes it to the prompt. Each block states the provision's status on that
    date, read from the stored object's `body.in_force_from`. The current `Date:` line,

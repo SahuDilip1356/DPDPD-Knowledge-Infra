@@ -214,13 +214,14 @@ def test_the_store_is_read_once_in_ten_minutes(monkeypatch):
     assert store.reads == 2
 
 
-def test_a_store_outage_keeps_the_last_good_index_and_an_empty_one_is_retried(monkeypatch):
+def test_a_store_outage_keeps_the_last_good_index_and_a_first_failure_is_retried(monkeypatch):
     engine, store = supabase_engine(law())
     now = [1000.0]
     monkeypatch.setattr(re_mod.time, "monotonic", lambda: now[0])
     store.down = True
-    assert engine.retrieve_context("consent") == []
-    store.down = False
+    with pytest.raises(re_mod.StoreUnavailable):
+        engine.retrieve_context("consent")
+    store.down, now[0] = False, now[0] + 31
     assert urns(engine.retrieve_context("consent")) == [ACT + "6"]
     store.down, now[0] = True, now[0] + 601
     assert urns(engine.retrieve_context("consent")) == [ACT + "6"]
@@ -256,3 +257,152 @@ def test_latency_stays_under_300_ms_median():
         engine.retrieve_context("When must a breach be reported and is consent needed?")
         took.append(time.perf_counter() - start)
     assert statistics.median(took) < 0.3
+
+
+# ---------------------------------------------------------------- findings of the T4 reviews
+
+@pytest.mark.parametrize("question", [
+    "OTP से सहमति लेना मान्य है क्या?", "Zomato मेरा डेटा बेच सकता है क्या?",
+    "100 कर्मचारियों वाली कंपनी पर कानून लागू है?",
+])
+def test_one_latin_word_does_not_refuse_a_hindi_question(question):
+    assert urns(engine_for(law(), vectors=[ACT + "6"]).retrieve_context(question)) == [ACT + "6"]
+
+
+def test_an_object_cannot_take_over_a_provisions_label():
+    fake = ko("urn:ki:in:dpdp:notification:x", "Notification", "Buy our consent tool", label="S6")
+    got = engine_for(law() + [fake]).retrieve_context("What does Section 6 say?")
+    assert urns(got)[0] == ACT + "6" and "exact" in got[0]["match"]
+    assert all("exact" not in r["match"] for r in got[1:])
+
+
+@pytest.mark.parametrize("damage", [
+    {"confidence_score": None}, {"body": "text"}, {"title": None}, {"evidence": "x"},
+])
+@pytest.mark.parametrize("credibility", ["primary", "primary-derived", "secondary"])
+def test_a_malformed_row_is_skipped_and_the_rest_still_works(damage, credibility, capsys):
+    bad = {**ko("urn:x:bad", "consent", "consent", credibility=credibility), **damage}
+    engine, _ = supabase_engine([bad] + law())
+    assert urns(engine.retrieve_context("consent")) == [ACT + "6"]
+    assert ("urn:x:bad" in capsys.readouterr().out) is (credibility != "secondary")
+
+
+def test_odd_citations_in_an_answer_are_ignored():
+    odd = ko("urn:x:a", "fine leak", "fine leak", credibility="primary-derived", cited=[{"a": 1}, None, "S33"])
+    assert ACT + "33" in urns(engine_for(law() + [odd]).retrieve_context("fine leak"))
+    odd["body"]["cited"] = 7
+    assert engine_for(law() + [odd]).retrieve_context("fine leak") == []
+
+
+def test_a_store_that_cannot_be_read_is_an_outage_not_a_refusal():
+    engine, store = supabase_engine(law())
+    store.down = True
+    with pytest.raises(re_mod.StoreUnavailable):
+        engine.query("What is consent?")
+
+
+def test_the_api_answers_503_when_the_store_is_down(monkeypatch):
+    from fastapi.testclient import TestClient
+    from src.api import api_service
+    monkeypatch.setattr(api_service.reasoning_engine, "retrieve_context",
+                        lambda _q: (_ for _ in ()).throw(re_mod.StoreUnavailable("down")))
+    res = TestClient(api_service.app).post("/knowledge/query", json={"query": "What is consent?"})
+    assert res.status_code == 503 and "law" in res.json()["detail"]
+
+
+def test_an_empty_read_does_not_discard_a_good_copy(monkeypatch):
+    engine, store = supabase_engine(law())
+    engine.retrieve_context("consent")
+    store.rows = []
+    engine.refresh_index()
+    assert urns(engine.retrieve_context("consent")) == [ACT + "6"]
+
+
+def test_an_outage_is_retried_after_thirty_seconds_not_on_every_question(monkeypatch):
+    engine, store = supabase_engine(law())
+    now, tries = [1000.0], []
+    monkeypatch.setattr(re_mod.time, "monotonic", lambda: now[0])
+    engine.retrieve_context("consent")
+    now[0] += 601
+    monkeypatch.setattr(engine, "_stored_objects", lambda: tries.append(1) or 1 / 0)
+    for _ in range(5):
+        engine.retrieve_context("consent")
+    assert len(tries) == 1
+    now[0] += 31
+    engine.retrieve_context("consent")
+    assert len(tries) == 2
+
+
+def test_simultaneous_first_questions_read_the_store_once():
+    from concurrent.futures import ThreadPoolExecutor
+    engine, store = supabase_engine(law())
+    real = store.execute
+    store.execute = lambda: (time.sleep(0.05), real())[1]
+    with ThreadPoolExecutor(10) as pool:
+        assert all(pool.map(engine.retrieve_context, ["consent"] * 20))
+    assert store.reads == 1
+
+
+def test_a_refresh_asked_for_during_a_read_is_not_lost():
+    engine, store = supabase_engine(law())
+    real = store.execute
+
+    def publish_meanwhile():
+        store.execute = real
+        engine.refresh_index()
+        return real()
+    store.execute = publish_meanwhile
+    engine.retrieve_context("consent")
+    engine.retrieve_context("consent")
+    assert store.reads == 2
+
+
+def test_of_two_active_versions_the_newer_text_is_used_once():
+    old, new = law()[0], {**law()[0], "version": 2, "title": "Section 6 — Consent (new)"}
+    for rows in ([old, new], [new, old]):
+        engine, _ = supabase_engine(rows)
+        assert [r["title"] for r in engine.retrieve_context("consent")] == ["Section 6 — Consent (new)"]
+
+
+def test_only_active_rows_are_asked_for():
+    engine, store = supabase_engine(law())
+    asked = []
+    store.is_ = lambda *a: asked.append(a) or store
+    engine.retrieve_context("consent")
+    assert asked == [("system_time_end", "null")]
+
+
+def test_weak_vector_matches_are_dropped(monkeypatch):
+    monkeypatch.setenv("PINECONE_API_KEY", "k")
+    monkeypatch.delenv("OFFLINE_MODE", raising=False)
+    monkeypatch.delenv("PINECONE_INDEX_NAME", raising=False)
+    monkeypatch.setitem(re_mod._PINECONE_HOSTS, "dpdpa-knowledge", "h.example")
+    monkeypatch.setattr(re_mod.requests, "post", lambda *a, **k: SimpleNamespace(
+        raise_for_status=lambda: None,
+        json=lambda: {"matches": [{"id": "a", "score": 0.35}, {"id": "b", "score": 0.34}, {"id": "c"}]}))
+    engine = GroundedReasoningEngine(model_client=SimpleNamespace(embed=lambda t: [0.1]))
+    assert engine._query_pinecone_vectors("q") == ["a"]
+
+
+def test_a_failed_embedding_does_not_print_the_providers_url(monkeypatch, capsys):
+    monkeypatch.setenv("PINECONE_API_KEY", "k")
+    monkeypatch.delenv("OFFLINE_MODE", raising=False)
+    monkeypatch.delenv("PINECONE_INDEX_NAME", raising=False)
+    monkeypatch.setitem(re_mod._PINECONE_HOSTS, "dpdpa-knowledge", "h.example")
+
+    def embed(_t):
+        raise RuntimeError("failed: https://provider.example/embed?key=SECRET")
+    assert GroundedReasoningEngine(model_client=SimpleNamespace(embed=embed))._query_pinecone_vectors("q") == []
+    assert "SECRET" not in capsys.readouterr().out
+
+
+def test_the_factory_cannot_publish_an_object_as_primary_law():
+    """The structuring model fills in source_credibility from the document it reads."""
+    from src.factory.publishing_agent import PublishingAgent
+    from src.tests.test_reasoning_pipeline import make_ko
+    written = []
+    agent = PublishingAgent(db_client=SimpleNamespace(publish_ko=written.append))
+    for claimed in ("primary", "primary-derived"):
+        agent.publish({**make_ko(urn="urn:ki:in:dpdp:opinion:x", title="Vendor opinion", entities=["Consent"]),
+                       "source_credibility": claimed})
+    assert [o["source_credibility"] for o in written] == ["secondary", "secondary"]

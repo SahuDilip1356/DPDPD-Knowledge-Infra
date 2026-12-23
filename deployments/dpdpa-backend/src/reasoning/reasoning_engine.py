@@ -11,6 +11,7 @@ Purpose:
 import glob
 import json
 import os
+import threading
 import time
 import requests
 from typing import Dict, List, Optional, Tuple
@@ -18,8 +19,7 @@ from typing import Dict, List, Optional, Tuple
 from src.reasoning.exact_match import find_provisions
 from src.reasoning.fusion import fuse
 from src.reasoning.guardrails import InputGuardrail, OutputGuardrail
-from src.reasoning.keyword_index import LawIndex
-from src.reasoning.keyword_ranker import tokenize
+from src.reasoning.keyword_index import LAW, SIGNPOST, LawIndex
 from src.reasoning.model_client import MockModelClient
 from src.reasoning.tracer import TraceContext
 
@@ -27,6 +27,7 @@ TOP_K = 10            # provisions returned, and asked of each lane
 SIGNPOST_ANSWERS = 5  # answers whose citations are followed
 LAW_TYPES = ["Act", "Rule"]  # the types build_knowledge_objects gives primary law
 INDEX_TTL_S = 600     # how long the in-process copy of the store is used
+RETRY_S = 30          # how long to wait before reading a failed store again
 STORE_PAGE = 1000     # rows per read; Supabase returns no more than this at once
 
 # Pinecone index host per index name, cached after the first successful lookup
@@ -37,6 +38,11 @@ _PINECONE_HOSTS: Dict[str, str] = {}
 def _reset_pinecone_host_cache() -> None:
     """Forget cached hosts (tests, or after an index is recreated)."""
     _PINECONE_HOSTS.clear()
+
+
+class StoreUnavailable(RuntimeError):
+    """The knowledge store could not be read and no earlier copy is held. An outage, not a
+    refusal: the API returns 503 rather than saying the law has no answer."""
 
 
 class GroundedReasoningEngine:
@@ -54,7 +60,10 @@ class GroundedReasoningEngine:
         self.git_ledger = git_ledger
         self.model_client = model_client
         self._index: Optional[LawIndex] = None
-        self._index_read_at = 0.0
+        self._index_expires = 0.0
+        self._wanted, self._loaded = 1, 0  # a refresh raises _wanted; a read catches _loaded up
+        self._retry_at = 0.0
+        self._reading = threading.Lock()
 
     def _query_pinecone_vectors(self, query: str) -> List[str]:
         """
@@ -114,34 +123,81 @@ class GroundedReasoningEngine:
             return [match["id"] for match in matches if match.get("score", 0.0) >= 0.35]
             
         except Exception as e:
-            print(f"[Pinecone] Search failed: {str(e)}. The other lanes carry on.")
+            # Not the message: an embedding error can hold the request URL, and Gemini's holds the key.
+            print(f"[Pinecone] Search failed ({type(e).__name__}). The other lanes carry on.")
             return []
 
     # ------------------------------------------------------------ the store
 
     def refresh_index(self) -> None:
         """Read the store again at the next question (after publishing, and in tests)."""
-        self._index_read_at = 0.0
+        self._wanted += 1
+
+    def _fresh(self) -> bool:
+        return (self._index is not None and self._loaded == self._wanted
+                and time.monotonic() < self._index_expires)
 
     def _law_index(self) -> Optional[LawIndex]:
-        """The searchable law, read at most once every ten minutes. If the read fails, the
-        last good copy stays in use; after a failed or empty read the next question tries again."""
-        now = time.monotonic()
-        if self._index and self._index_read_at and now - self._index_read_at < INDEX_TTL_S:
+        """The searchable law, read at most once every ten minutes and by one thread at a time.
+
+        While one question reads the store, others use the last good copy, and wait only if
+        there is none. A failed or empty read keeps that copy. A failed store is left alone for
+        thirty seconds. Raises StoreUnavailable when the store failed and there is no copy."""
+        if self._fresh():
             return self._index
+        if not self._reading.acquire(blocking=self._index is None):
+            return self._index
+        try:
+            if self._fresh():
+                return self._index
+            if time.monotonic() >= self._retry_at:
+                self._read_store()
+            if self._index is None and time.monotonic() < self._retry_at:
+                raise StoreUnavailable("The knowledge store could not be read.")
+            return self._index
+        finally:
+            self._reading.release()
+
+    def _read_store(self) -> None:
+        wanted = self._wanted
         try:
             index = LawIndex(self._stored_objects()) if self.db_client else None
             if not (index and index.by_urn) and self.git_ledger:
                 index = LawIndex(self._ledger_objects())
         except Exception as e:
-            print(f"[Retrieval] Could not read the store: {e}. "
+            self._retry_at = time.monotonic() + RETRY_S
+            print(f"[Retrieval] Could not read the store ({type(e).__name__}). "
                   f"{'Using the last good copy.' if self._index else 'Nothing can be retrieved.'}")
-            return self._index
+            return
         if index and index.by_urn:
-            self._index, self._index_read_at = index, now
-            return index
-        self._index = None
-        return None
+            self._index, self._loaded = index, wanted
+            self._index_expires = time.monotonic() + INDEX_TTL_S
+        else:
+            print("[Retrieval] The store holds no primary law."
+                  f"{' Using the last good copy.' if self._index else ''}")
+
+    @staticmethod
+    def _searchable(rows: List[Dict]) -> List[Dict]:
+        """The law and the answers that point to it, newest version of each. A malformed one is
+        named and skipped, so it cannot take the rest of the law down with it."""
+        kept: Dict[str, Dict] = {}
+        for row in rows:
+            if row.get("source_credibility") not in (LAW, SIGNPOST):
+                continue
+            try:
+                body = row["body"]
+                if not (isinstance(body, dict) and isinstance(row["title"], str)
+                        and isinstance(row["summary"], str) and isinstance(row["evidence"], list)):
+                    raise TypeError("a field has the wrong type")
+                ko = {**row, "confidence_score": float(row["confidence_score"]),
+                      "business_impact": row.get("business_impact") or {},
+                      "entities": row.get("entities") or body.get("entities") or [],
+                      "date": str(row.get("legal_time_start") or row.get("date") or "unknown")[:10]}
+                if ko["urn"] not in kept or ko["version"] > kept[ko["urn"]]["version"]:
+                    kept[ko["urn"]] = ko
+            except (KeyError, TypeError, ValueError) as e:
+                print(f"[Retrieval] Skipped a malformed object: {row.get('urn')} ({type(e).__name__})")
+        return list(kept.values())
 
     def _stored_objects(self) -> List[Dict]:
         """Every active object in the database, as plain dicts."""
@@ -154,24 +210,15 @@ class GroundedReasoningEngine:
                 rows += page
                 if len(page) < STORE_PAGE:
                     break
-            return [{**row, "entities": row.get("entities") or (row.get("body") or {}).get("entities", []),
-                     "confidence_score": float(row["confidence_score"]),
-                     "date": (row.get("legal_time_start") or "")[:10] or "unknown"} for row in rows]
+            return self._searchable(rows)
 
         from src.storage.models import KnowledgeObject
         session = self.db_client.Session()
         try:
             active = session.query(KnowledgeObject).filter(
                 KnowledgeObject.system_time_end == None).order_by(KnowledgeObject.urn).all()  # noqa: E711
-            return [{
-                "urn": ko.urn, "title": ko.title, "summary": ko.summary, "body": ko.body,
-                "entities": ko.entities or (ko.body or {}).get("entities", []),
-                "evidence": ko.evidence, "business_impact": ko.business_impact,
-                "interpretation_stance": ko.interpretation_stance,
-                "source_credibility": ko.source_credibility,
-                "confidence_score": float(ko.confidence_score), "version": ko.version,
-                "date": ko.legal_time_start.strftime("%Y-%m-%d") if ko.legal_time_start else "unknown",
-            } for ko in active]
+            return self._searchable([{column.name: getattr(ko, column.name)
+                                      for column in KnowledgeObject.__table__.columns} for ko in active])
         finally:
             session.close()
 
@@ -188,7 +235,7 @@ class GroundedReasoningEngine:
                     latest[urn] = data
             except Exception:
                 continue
-        return list(latest.values())
+        return self._searchable([{"body": ko, "version": 1, **ko} for ko in latest.values()])
 
     # ------------------------------------------------------------ retrieval
 
@@ -209,8 +256,8 @@ class GroundedReasoningEngine:
         signposts = index.signposts(query, SIGNPOST_ANSWERS)
         # The keyword search's relevance floor is the refusal gate, over the law and the answers
         # that point to it: the Act's own words rarely match a plainly put question. It reads
-        # Latin script only, so it has no say on a question without any.
-        if not (exact or keyword or signposts) and (tokenize(query) or query.isascii()):
+        # Latin script only, so it has no say on a question written even partly in another one.
+        if not (exact or keyword or signposts) and not any(ch.isalpha() and ord(ch) > 127 for ch in query):
             return []
 
         lanes = {

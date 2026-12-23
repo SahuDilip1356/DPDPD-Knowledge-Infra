@@ -173,3 +173,13 @@ def test_a_changed_text_stops_the_run_instead_of_scoring_stale_vectors():
 
 def test_packing_keeps_the_direction_of_a_vector():
     assert embeddings.unpack(embeddings.pack([3.0, 4.0])) == pytest.approx([0.6, 0.8])
+
+
+def test_a_partial_run_cannot_pass_the_retrieval_floor():
+    assert real_corpus.run_real_corpus_suite(limit=1, min_expected=0.0) == 1
+
+
+def test_a_baseline_is_never_written_with_the_answers_left_in(monkeypatch, tmp_path):
+    monkeypatch.setattr(real_corpus, "BASELINE_PATH", str(tmp_path / "baseline.json"))
+    real_corpus.run_real_corpus_suite(holdout=False, min_expected=0.0, write_baseline=True)
+    assert not (tmp_path / "baseline.json").exists()
