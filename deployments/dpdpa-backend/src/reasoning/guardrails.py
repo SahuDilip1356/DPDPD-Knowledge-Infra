@@ -109,7 +109,7 @@ CERT_IN = re.compile(r"(?<![a-z])CERT-?In(?![a-z])|सर्ट-?इन", re.I)
 # an ellipsis, "..." or "…", ends one only before a capital, a Devanagari letter after a space, or the end;
 # before lowercase text it is a pause).
 SENTENCE_END = re.compile(r"[\n;!?\u0964\u0965]|(?<!\.)\.(?!\.)(?=[\"'\u201d\u2019)\]*_`]*(?:\s|$|[A-Z\[\u0900-\u0965\u0970-\u097f]))"
-    r"|(?:(?<=\.)\.(?!\.)|\u2026)(?=[\"'\u201d\u2019)\]*_`]*(?:\s*(?:$|[A-Z\[])|\s+[\u0900-\u0965\u0970-\u097f]))")
+    r"|(?:(?<=\.)\.(?!\.)|\u2026)(?=[\"'\u201d\u2019)\]*_`]*(?:\s*[\"'\u201c\u2018(*_`]*(?:$|[A-Z\[])|\s+[\"'\u201c\u2018(*_`]*[\u0900-\u0965\u0970-\u097f]))")
 
 
 def _allowed_spans(text: str) -> List[Tuple[int, int]]:

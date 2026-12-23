@@ -321,3 +321,16 @@ def test_ellipsis_sentence_end(answer, flagged):
 def test_ellipsis_forms(answer, flagged):
     ok, _s, violations = _inspect(answer, "Breach deadlines?")
     assert (not ok and bool(violations)) == flagged, violations
+
+
+# Bugbot on 0930387: opening marks before the next sentence's capital after an ellipsis
+@pytest.mark.parametrize("answer, flagged", [
+    ("Report to CERT-In... **The DPDP Rules** require notice within 6 hours.", True),
+    ('Report to CERT-In\u2026 "The DPDP Rules" require notice within 6 hours.', True),
+    ("Report to CERT-In... (The DPDP Rules require notice within 6 hours.)", True),
+    ("CERT-In के निर्देश\u2026 \u201cबोर्ड को 6 घंटे में सूचना दें।\u201d", True),
+    ("CERT-In requires reporting... (within 6 hours).", False),
+])
+def test_ellipsis_opening_marks(answer, flagged):
+    ok, _s, violations = _inspect(answer, "Breach deadlines?")
+    assert (not ok and bool(violations)) == flagged, violations
