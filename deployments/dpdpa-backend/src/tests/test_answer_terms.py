@@ -164,3 +164,31 @@ def test_six_hours_without_cert_in_is_flagged(answer):
 def test_six_hours_with_cert_in_passes(answer):
     ok, _s, violations = _inspect(answer, "Is there a 6 hour rule?")
     assert ok, violations
+
+
+# Review of a69fa3a: R1 (sentence split) and R2 (6-hour wordings)
+@pytest.mark.parametrize("answer", [
+    "- CERT-In: report cyber incidents\n- DPDP Rules: notify the Board within 6 hours",
+    "CERT-In timelines differ। DPDP नियम 6 hours में सूचना मांगते हैं।",
+    "Report to CERT-In promptly.The DPDP Rules require notice within 6 hours.",
+    "The DPDP Rules require notice within six (6) hours.",
+    "Notify the Board within 6 hrs.",
+    "Notify the Board within 6hours.",
+    "Notify the Board within a 6\u2011hour window.",
+    "Notify the Board within a 6\u2013hour window.",
+    "बोर्ड को 6 घंटे में सूचना दें।",
+    "बोर्ड को छह घंटे में सूचना दें।",
+])
+def test_review_a69fa3a_six_hours_flagged(answer):
+    ok, _s, violations = _inspect(answer, "Is there a 6 hour rule?")
+    assert not ok and violations, violations
+
+
+@pytest.mark.parametrize("answer", [
+    "सर्ट-इन के निर्देश 6 hours की सीमा रखते हैं।",
+    "Notify within 72 hours; 16 hours or 36 hours are not deadlines here.",
+    "Section 8.6 needs reasonable safeguards; report as Rule 7 says.",
+])
+def test_review_a69fa3a_not_flagged(answer):
+    ok, _s, violations = _inspect(answer, "Breach deadlines?")
+    assert ok, violations

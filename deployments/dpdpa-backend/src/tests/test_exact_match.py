@@ -101,3 +101,20 @@ def test_bugbot_cases(query, expected):
 ])
 def test_confirmation_review_cases(query, expected):
     assert find_provisions(query, KNOWN) == expected
+
+
+# Review of a69fa3a: R3, O2 and Bugbot's Aadhaar wordings
+@pytest.mark.parametrize("query, expected", [
+    ("आधार एक्ट की धारा 8", []),
+    ("आधार कानून की धारा 8", []),
+    ("आधार नियम 3 में क्या है", []),
+    ("आधार नम्बर देने पर धारा 8 लागू होती है?", []),
+    ("आधार (लक्षित परिदान) अधिनियम की धारा 8", []),
+    ("आधार डेटा पर धारा 8 लागू होती है?", []),
+    ("आधार प्राधिकरण धारा 8 के बारे में क्या कहता है?", []),
+    ("यूआईडीएआई और धारा 8", []),
+    ("धारा 8, और 9", ["S8", "S9"]),
+    ("धारा 7 किस आधार पर लागू होती है?", ["S7"]),
+])
+def test_review_a69fa3a_cases(query, expected):
+    assert find_provisions(query, KNOWN) == expected

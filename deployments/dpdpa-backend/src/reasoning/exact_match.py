@@ -19,7 +19,7 @@ OTHER_STATUTE = re.compile(
     r"Telecommunications?|Evidence|Right\s+to\s+Information|RTI|Aadhaar)\s+(?:Act|Rules)\b"
     r"|\bSPDI\b|\bAadhaar\b|\b43A\b|\bCERT-?In\b|\bIPC\b|\bBNSS?\b|\bCrPC\b|\bGDPR\b"
     # The same laws named in Hindi: IT Act, Aadhaar, Companies Act, CERT-In, Contract Act
-    r"|सूचना\s*प्रौद्योगिकी|आईटी\s*(?:अधिनियम|नियम)|आधार\s*(?:अधिनियम|कार्ड|संख्या|नंबर)|कंपनी\s*अधिनियम|सर्ट-?इन|संविदा\s*अधिनियम",
+    r"|सूचना\s*प्रौद्योगिकी|आईटी\s*(?:अधिनियम|नियम)|आधार\s*(?:\([^)]*\)\s*)?(?:अधिनियम|एक्ट|ऐक्ट|कानून|नियम|कार्ड|संख्या|नंबर|नम्बर|डेटा|प्राधिकरण|विवरण|प्रमाणीकरण)|यूआईडीएआई|\bUIDAI\b|कंपनी\s*अधिनियम|सर्ट-?इन|संविदा\s*अधिनियम",
     re.IGNORECASE,
 )
 # A clause ends at ; ! ? । (the Hindi danda) or a full stop followed by a capital (not "s. 8"). Commas do
@@ -27,7 +27,7 @@ OTHER_STATUTE = re.compile(
 CLAUSE_END = re.compile(r"[;!?।]|\.(?=\s+[A-Z])")
 
 NUM = r"(\d{1,2})(?!\d)(?:\s*\(\d+\))?"
-LIST = r"((?:\s*(?:,\s*(?:and|&)|,|and|&|और)\s*\d{1,2}(?!\d)(?:\s*\(\d+\))?)*)"
+LIST = r"((?:\s*(?:,\s*(?:and|&|और)|,|and|&|और)\s*\d{1,2}(?!\d)(?:\s*\(\d+\))?)*)"
 SECTION = re.compile(r"(?:\bsections?\b|\bsecs?\.?|\bs\.\s?|धारा)\s*" + NUM + LIST, re.IGNORECASE)
 RULE = re.compile(r"(?:\brules?\b|नियम)\s*" + NUM + LIST, re.IGNORECASE)
 # Bare labels: "S8", "s8", "R7", "R 7" (a space only after a capital; not after an

@@ -91,11 +91,14 @@ ALLOWED_PHRASES = sorted(
     key=len, reverse=True,
 )
 
-SIX_HOURS = re.compile(r"\b(?:6|six)[- ]hours?\b", re.I)
+SIX_HOURS = re.compile(
+    r"\b(?:6|six)(?:\s*\(6\))?\s*[-\u2010-\u2015]?\s*(?:hours?|hrs?)\b"
+    r"|(?<![\d\u0966-\u096f])(?:6|\u096c|छह|छः)\s*घंटे", re.I)
 # CERT-In's 6-hour rule is the only 6-hour reporting deadline in Indian law;
 # a 6-hour mention is allowed only in a sentence that names CERT-In.
-CERT_IN = re.compile(r"\bCERT-?In\b", re.I)
-SENTENCES = re.compile(r"(?<=[.!?;])\s+")
+CERT_IN = re.compile(r"\bCERT-?In\b|सर्ट-?इन", re.I)
+# Sentences end at a line break, ; ! ? or the danda, or a full stop not inside a number.
+SENTENCES = re.compile(r"[\n;!?\u0964]|\.(?!\d)")
 
 
 def _allowed_spans(text: str) -> List[Tuple[int, int]]:
@@ -126,7 +129,7 @@ def foreign_terms(answer: str, query: str) -> List[str]:
             if not any(a <= m.start() and m.end() <= b for a, b in spans):
                 found.append(phrase)
                 break
-    for sentence in SENTENCES.split(text):
+    for sentence in SENTENCES.split(answer or ""):
         if CERT_IN.search(sentence):
             continue
         for m in SIX_HOURS.finditer(sentence):
