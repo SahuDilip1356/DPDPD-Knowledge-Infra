@@ -118,3 +118,13 @@ def test_confirmation_review_cases(query, expected):
 ])
 def test_review_a69fa3a_cases(query, expected):
     assert find_provisions(query, KNOWN) == expected
+
+
+# Review of fc6993b: O1 (आधार before नियम/डेटा/विवरण can mean "basis"), O2 (hyphen)
+@pytest.mark.parametrize("query, expected", [
+    ("धारा 7 के तहत आधार नियम क्या है", ["S7"]),
+    ("आधार-कार्ड पर धारा 8", []),
+    ("आधार-अधिनियम की धारा 8", []),
+])
+def test_review_fc6993b_aadhaar(query, expected):
+    assert find_provisions(query, KNOWN) == expected

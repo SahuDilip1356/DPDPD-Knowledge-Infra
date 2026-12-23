@@ -2,6 +2,7 @@
 Deterministic request and response guardrails for the live reasoning path.
 """
 
+import bisect
 import re
 from typing import Any, Dict, List, Optional, Set, Tuple
 
@@ -91,14 +92,21 @@ ALLOWED_PHRASES = sorted(
     key=len, reverse=True,
 )
 
+# The 6-hour check reads a normalised copy of the answer that keeps every position:
+# each whitespace character becomes one space and Devanagari digits become ASCII ones.
+# One short pattern then matches "6" or "six" (or छह), an optional "(6)"/"(six)", an
+# optional dash and the unit, in English or Hindi.
+_NORMALISE = {ord(c): " " for c in "\t\n\r\f\v\u00a0\u2007\u202f\u2028\u2029"}
+_NORMALISE.update({0x0966 + d: str(d) for d in range(10)})
 SIX_HOURS = re.compile(
-    r"\b(?:6|six)(?:\s*\(6\))?\s*[-\u2010-\u2015]?\s*(?:hours?|hrs?)\b"
-    r"|(?<![\d\u0966-\u096f])(?:6|\u096c|छह|छः)\s*घंटे", re.I)
+    r"(?<!\w)(?:6|six|छह|छः)(?:\s*\((?:6|six)\))?\s*[-\u2010-\u2015]?\s*"
+    r"(?:hours?|hrs?|घ(?:ं|ण्)ट(?:े|ों|ा))(?!\w)", re.I)
 # CERT-In's 6-hour rule is the only 6-hour reporting deadline in Indian law;
 # a 6-hour mention is allowed only in a sentence that names CERT-In.
-CERT_IN = re.compile(r"\bCERT-?In\b|सर्ट-?इन", re.I)
-# Sentences end at a line break, ; ! ? or the danda, or a full stop not inside a number.
-SENTENCES = re.compile(r"[\n;!?\u0964]|\.(?!\d)")
+CERT_IN = re.compile(r"CERT-?In|सर्ट-?इन", re.I)
+# Sentences end at a line break, ; ! ?, the danda, or a full stop followed by a space,
+# the end, or a capital (so URLs, emails, "i.e.," and "8.6" stay inside one sentence).
+SENTENCE_END = re.compile(r"[\n;!?\u0964]|\.(?=\s|$|[A-Z])")
 
 
 def _allowed_spans(text: str) -> List[Tuple[int, int]]:
@@ -129,13 +137,19 @@ def foreign_terms(answer: str, query: str) -> List[str]:
             if not any(a <= m.start() and m.end() <= b for a, b in spans):
                 found.append(phrase)
                 break
-    for sentence in SENTENCES.split(answer or ""):
-        if CERT_IN.search(sentence):
+    raw = answer or ""
+    flat = raw.translate(_NORMALISE)
+    ends = [m.start() for m in SENTENCE_END.finditer(raw)]
+    for m in SIX_HOURS.finditer(flat):
+        k = bisect.bisect_left(ends, m.start())
+        start = ends[k - 1] + 1 if k else 0
+        stop = ends[k] if k < len(ends) else len(raw)
+        # A match that runs across a sentence end belongs to no sentence that names CERT-In.
+        if m.end() <= stop and CERT_IN.search(flat[start:stop]):
             continue
-        for m in SIX_HOURS.finditer(sentence):
-            phrase = m.group(0).lower()
-            if phrase not in found:
-                found.append(phrase)
+        phrase = re.sub(r"\s+", " ", m.group(0).lower())
+        if phrase not in found:
+            found.append(phrase)
     return found
 
 

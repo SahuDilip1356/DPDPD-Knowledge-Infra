@@ -192,3 +192,35 @@ def test_review_a69fa3a_six_hours_flagged(answer):
 def test_review_a69fa3a_not_flagged(answer):
     ok, _s, violations = _inspect(answer, "Breach deadlines?")
     assert ok, violations
+
+
+# Normalise, then match (Dilip, 2026-12-23): review of fc6993b and Bugbot
+@pytest.mark.parametrize("answer", [
+    "Under the DPDP Rules, notify the Board within 6\nhours.",
+    "Notify the Board within six (6)\nhours.",
+    "बोर्ड को 6\nघंटे में सूचना दें।",
+    "बोर्ड को 6 घंटों के भीतर सूचना दें।",
+    "बोर्ड को छह घंटों में सूचना दें।",
+    "बोर्ड को 6 घण्टे में सूचना दें।",
+    "बोर्ड को ६ घंटे में सूचना दें।",
+    "Notify the Board within 6 (six) hours.",
+    "Notify the Board within six\u00a0hours.",
+    "CERT-In is separate.\nThe DPDP Rules: 6 hours.",
+])
+def test_normalised_six_hours_flagged(answer):
+    ok, _s, violations = _inspect(answer, "Is there a 6 hour rule?")
+    assert not ok and violations, violations
+
+
+@pytest.mark.parametrize("answer", [
+    "Report to CERT-In (see incident@cert-in.org.in) within 6 hours.",
+    "Report to CERT-In at www.cert-in.org.in within 6 hours.",
+    "CERT-In, i.e., the national agency, requires reporting within 6 hours.",
+    "CERT-In...requires reporting within 6 hours.",
+    "सर्ट-इन के निर्देश 6 घंटों की सीमा रखते हैं।",
+    "Notify within 72 hours; 16 hours, 26 hours, 36 hours and 6 hourly checks are not deadlines here.",
+    "बोर्ड को 16 घंटे या १६ घंटे नहीं, बिना देरी सूचना दें।",
+])
+def test_normalised_not_flagged(answer):
+    ok, _s, violations = _inspect(answer, "Breach deadlines?")
+    assert ok, violations
