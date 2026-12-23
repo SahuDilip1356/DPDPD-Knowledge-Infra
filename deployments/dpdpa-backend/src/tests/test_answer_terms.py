@@ -224,3 +224,28 @@ def test_normalised_six_hours_flagged(answer):
 def test_normalised_not_flagged(answer):
     ok, _s, violations = _inspect(answer, "Breach deadlines?")
     assert ok, violations
+
+
+# Review of 07ed509: R1 closing marks, R2 CERT-In inside a word, R3 joined Hindi postposition
+@pytest.mark.parametrize("answer", [
+    "Report cyber incidents to CERT-In.** DPDP Rules:** notify the Board within 6 hours.",
+    'Report incidents to "CERT-In." The DPDP Rules require notice within 6 hours.',
+    "Report to CERT-In (as directed.) The DPDP Rules require notice within 6 hours.",
+    "Report to CERT-In.[1] The DPDP Rules require notice within 6 hours.",
+    "Within 6 hours, disconcerting as that is, the DPDP Rules require Board notice.",
+    "बोर्ड को 6 घंटेके भीतर सूचना दें।",
+    "CERT-In के लिए अलग नियम हैं॥ DPDP नियम 6 घंटे में सूचना मांगते हैं।",
+])
+def test_review_07ed509_flagged(answer):
+    ok, _s, violations = _inspect(answer, "Is there a 6 hour rule?")
+    assert not ok and violations, violations
+
+
+@pytest.mark.parametrize("answer", [
+    "Report to CERT-In at cert-in.org.in within 6 hours.",
+    "CERT-Inको 6 घंटे में सूचना दें।",
+    "Notify within 16 hours or run 6 hourly checks.",
+])
+def test_review_07ed509_not_flagged(answer):
+    ok, _s, violations = _inspect(answer, "Breach deadlines?")
+    assert ok, violations
