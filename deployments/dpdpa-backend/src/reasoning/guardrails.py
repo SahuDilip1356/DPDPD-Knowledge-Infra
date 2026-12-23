@@ -92,25 +92,16 @@ ALLOWED_PHRASES = sorted(
 )
 
 SIX_HOURS = re.compile(r"\b(?:6|six)[- ]hours?\b", re.I)
-DPDP_CONTEXT = re.compile(
-    r"\bDPDP\b|\bRule\s+\d|\bthe Board\b|\bthe Act\b"
-    r"|\bData Protection Board\b|\bData Fiduciar(?:y|ies)\b|\bData Principals?\b", re.I)
-# A 6-hour deadline stated for another law's own rules is not misplaced.
-OTHER_REGIME = re.compile(r"\bCERT-?In\b|\bIT Rules\b|\bSPDI\b|\bInformation Technology\b", re.I)
-# Denying a 6-hour deadline is allowed, in these wordings only.
-_HOURS = ["6 hours", "six hours", "6-hour", "six-hour"]
-_HOURS_ALLOWED = ["do not set a {h}", "does not set a {h}", "no {h} deadline", "no {h} rule",
-                  "do not require notice within {h}", "does not require notice within {h}",
-                  "not within {h}"]
-HOURS_ALLOWED = sorted({t.format(h=h).lower() for h in _HOURS for t in _HOURS_ALLOWED},
-                       key=len, reverse=True)
+# CERT-In's 6-hour rule is the only 6-hour reporting deadline in Indian law;
+# a 6-hour mention is allowed only in a sentence that names CERT-In.
+CERT_IN = re.compile(r"\bCERT-?In\b", re.I)
 SENTENCES = re.compile(r"(?<=[.!?;])\s+")
 
 
-def _allowed_spans(text: str, phrases: List[str] = None) -> List[Tuple[int, int]]:
+def _allowed_spans(text: str) -> List[Tuple[int, int]]:
     low = text.lower()
     spans = []
-    for phrase in (ALLOWED_PHRASES if phrases is None else phrases):
+    for phrase in ALLOWED_PHRASES:
         start = low.find(phrase)
         while start != -1:
             spans.append((start, start + len(phrase)))
@@ -122,8 +113,8 @@ def foreign_terms(answer: str, query: str) -> List[str]:
     """Phrases in the answer that import another law's terms or misplace a deadline.
 
     A term the asker used is not flagged (the answer may echo it). Otherwise every
-    occurrence must sit inside one of ALLOWED_PHRASES. A 6-hour deadline is flagged
-    only in a sentence about the DPDP law that does not name CERT-In.
+    occurrence must sit inside one of ALLOWED_PHRASES. Every 6-hour mention is
+    flagged unless its sentence names CERT-In.
     """
     text = re.sub(r"\s+", " ", answer or "")
     spans = _allowed_spans(text)
@@ -136,14 +127,12 @@ def foreign_terms(answer: str, query: str) -> List[str]:
                 found.append(phrase)
                 break
     for sentence in SENTENCES.split(text):
-        m = SIX_HOURS.search(sentence)
-        if not m or not DPDP_CONTEXT.search(sentence) or OTHER_REGIME.search(sentence):
+        if CERT_IN.search(sentence):
             continue
-        if any(a <= m.start() and m.end() <= b for a, b in _allowed_spans(sentence, HOURS_ALLOWED)):
-            continue
-        phrase = m.group(0).lower()
-        if phrase not in found:
-            found.append(phrase)
+        for m in SIX_HOURS.finditer(sentence):
+            phrase = m.group(0).lower()
+            if phrase not in found:
+                found.append(phrase)
     return found
 
 

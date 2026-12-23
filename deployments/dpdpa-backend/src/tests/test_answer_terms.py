@@ -111,8 +111,6 @@ def test_round_three_gdpr_possessive_is_flagged(answer):
     ("The Act does not use the term data controllers.", "Who decides?"),
     ("The Act does not use the term DSARs.", "Access rights?"),
     ("A data subject access request, as you put it, is a request under Section 11.", "How do I handle a DSAR?"),
-    ("The IT Rules require a report within 6 hours.", "What does the IT law say?"),
-    ("The DPDP Rules do not set a 6-hour deadline; Rule 7 asks for intimation without delay.", "Is there a 6 hour rule?"),
 ])
 def test_bugbot_must_not_flag(answer, query):
     ok, _s, violations = _inspect(answer, query)
@@ -140,4 +138,29 @@ def test_confirmation_review_naming_flagged(answer, phrase):
 
 def test_confirmation_review_role_naming_allowed():
     ok, _s, violations = _inspect("A Data Principal is what is called data subject in the GDPR.", "Who is a Data Principal?")
+    assert ok, violations
+
+
+# Dilip's call (2026-12-23): a 6-hour mention is flagged unless its sentence names CERT-In.
+@pytest.mark.parametrize("answer", [
+    "The Digital Personal Data Protection Rules, 2025 require notice to affected users within 6 hours.",
+    "The Rules require breach intimation within six hours.",
+    "Rules 7 and 8 require breach intimation within six hours.",
+    "Rule 7 does not set a 6-hour deadline for intimation, but the detailed report must reach the Board within 6 hours.",
+    "As under the IT Rules, the DPDP Rules require notice to the Board within 6 hours.",
+    "The DPDP Act, which amends the Information Technology Act, requires breach reports within 6 hours.",
+    "The IT Rules require a report within 6 hours.",
+    "The DPDP Rules do not set a 6-hour deadline; Rule 7 asks for intimation without delay.",
+])
+def test_six_hours_without_cert_in_is_flagged(answer):
+    ok, _s, violations = _inspect(answer, "Is there a 6 hour rule?")
+    assert not ok and any("hour" in v for v in violations), violations
+
+
+@pytest.mark.parametrize("answer", [
+    "The 6-hour reporting rule is CERT-In's, not the DPDP Rules'.",
+    "CERT-In directions require reporting within six hours, while Rule 7 sets its own timeline.",
+])
+def test_six_hours_with_cert_in_passes(answer):
+    ok, _s, violations = _inspect(answer, "Is there a 6 hour rule?")
     assert ok, violations
