@@ -18,6 +18,16 @@ from src.reasoning.keyword_ranker import rank_by_relevance
 from src.reasoning.model_client import MockModelClient
 from src.reasoning.tracer import TraceContext
 
+# Pinecone index host per index name, cached after the first successful lookup
+# (spec dpdpa-wiki-platform, T3, AC2).
+_PINECONE_HOSTS: Dict[str, str] = {}
+
+
+def _reset_pinecone_host_cache() -> None:
+    """Forget cached hosts (tests, or after an index is recreated)."""
+    _PINECONE_HOSTS.clear()
+
+
 class GroundedReasoningEngine:
     def __init__(self, db_client=None, git_ledger=None, model_client=None):
         """
@@ -49,20 +59,23 @@ class GroundedReasoningEngine:
             return []
             
         try:
-            # 1. Get host/endpoint from Pinecone Control Plane
+            # 1. Get host/endpoint from Pinecone Control Plane, once per process:
+            # the first successful lookup is cached; a failure is not.
             headers = {
                 "Api-Key": pinecone_key,
                 "Content-Type": "application/json"
             }
-            status_url = f"https://api.pinecone.io/indexes/{index_name}"
-            status_res = requests.get(status_url, headers=headers, timeout=10)
-            if status_res.status_code != 200:
-                print(f"[Pinecone] Warning: Index '{index_name}' status check returned {status_res.status_code}.")
-                return []
-                
-            host = status_res.json().get("host")
+            host = _PINECONE_HOSTS.get(index_name)
             if not host:
-                return []
+                status_url = f"https://api.pinecone.io/indexes/{index_name}"
+                status_res = requests.get(status_url, headers=headers, timeout=10)
+                if status_res.status_code != 200:
+                    print(f"[Pinecone] Warning: Index '{index_name}' status check returned {status_res.status_code}.")
+                    return []
+                host = status_res.json().get("host")
+                if not host:
+                    return []
+                _PINECONE_HOSTS[index_name] = host
 
             # 2. Embed the search query
             query_vector = self.model_client.embed(query)
@@ -74,8 +87,13 @@ class GroundedReasoningEngine:
                 "topK": 5,
                 "includeMetadata": False
             }
-            query_res = requests.post(query_url, headers=headers, json=payload, timeout=15)
-            query_res.raise_for_status()
+            try:
+                query_res = requests.post(query_url, headers=headers, json=payload, timeout=15)
+                query_res.raise_for_status()
+            except Exception:
+                # The host may have moved (index recreated): look it up again next time.
+                _PINECONE_HOSTS.pop(index_name, None)
+                raise
             
             matches = query_res.json().get("matches", [])
             # Return matching URNs (which we set as the vector IDs)
@@ -306,7 +324,7 @@ JSON Response:"""
 
         with trace.span("guardrail_output"):
             _is_valid, sanitized, violations = OutputGuardrail.inspect(
-                parsed_response, retrieved_urns
+                parsed_response, retrieved_urns, query=query_text
             )
         if violations:
             trace.metadata["guardrail_violations"] = violations
