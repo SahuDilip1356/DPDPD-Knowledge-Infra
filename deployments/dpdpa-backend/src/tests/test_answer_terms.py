@@ -294,3 +294,16 @@ def test_section_with_devanagari_digit_not_split():
 def test_hindi_ellipsis_continuation_not_split():
     ok, _s, violations = _inspect("CERT-In के निर्देश...छह घंटे में रिपोर्ट मांगते हैं।", "Breach deadlines?")
     assert ok, violations
+
+
+# Bugbot on 20d8272: an ellipsis followed by a space or capital still ends a sentence
+@pytest.mark.parametrize("answer, flagged", [
+    ("Report to CERT-In... The DPDP Rules require notice within 6 hours.", True),
+    ("Report to CERT-In...The DPDP Rules require notice within 6 hours.", True),
+    ("CERT-In के निर्देश... बोर्ड को 6 घंटे में सूचना दें।", True),
+    ("CERT-In के निर्देश...छह घंटे में रिपोर्ट मांगते हैं।", False),
+    ("CERT-In...requires reporting within 6 hours.", False),
+])
+def test_ellipsis_sentence_end(answer, flagged):
+    ok, _s, violations = _inspect(answer, "Breach deadlines?")
+    assert (not ok and bool(violations)) == flagged, violations
