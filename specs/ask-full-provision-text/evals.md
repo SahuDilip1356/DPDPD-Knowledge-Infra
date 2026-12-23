@@ -63,6 +63,8 @@ verified" goes. The rest of E6 (no `Date:` line, the `/health/ready` rule) stand
 
 F1 to F8 are in `deployments/dpdpa-backend/src/tests/test_full_provision_text.py`. F9 compares
 against the builder on `feat/slm-training`, by hand: 72 of 75 provisions match byte for byte.
+Section 1 differs as approved. For the First and Fourth Schedules the builder prints the date
+sentence twice, so F9 is met in full only once the builder prints it once.
 
 ## Not covered
 

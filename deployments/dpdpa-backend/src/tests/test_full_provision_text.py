@@ -165,13 +165,24 @@ def test_f5_the_table_covers_every_provision_and_agrees_on_the_rules():
             assert [e["from"] for e in STARTS[label]] == [p["in_force_from"]], label
 
 
+def test_f5_every_line_names_its_own_provision():
+    for label, entries in STARTS.items():
+        if label[0] == "R":
+            assert [e["provision"] for e in entries] == [f"rule {label[1:]}"]
+        elif label != "ACT-SCHEDULE" and label[0] == "S" and label[1].isdigit():
+            assert all(re.match(rf"section {label[1:]}(?!\d)", e["provision"]) for e in entries), label
+
+
 @pytest.mark.parametrize("label", [k for k in STARTS if "SCH" in k])
 def test_f5_a_schedule_starts_with_the_provision_it_works_through(label):
     (entry,) = STARTS[label]
     kind, named = re.search(r"through (section|rule)s? ([^)]*\)?[^)]*(?:\(\d\))?)\)$", entry["provision"]).groups()
     through = re.findall(r"(?<!\()\b(\d+)", named)
     assert through
+    title = "Schedule" if label == "ACT-SCHEDULE" else f"{label[4:].title()} Schedule"
+    assert entry["provision"].startswith(f"{title} (")
     for n in through:
+        assert title in LAW[("S" if kind == "section" else "R") + n]["text"]
         assert [e["from"] for e in STARTS[("S" if kind == "section" else "R") + n]] == [entry["from"]]
 
 
