@@ -288,3 +288,9 @@ def test_bugbot_dad5ced_flagged(answer):
 def test_section_with_devanagari_digit_not_split():
     ok, _s, violations = _inspect("CERT-In धारा 8.६ के अनुसार 6 घंटे देता है।", "Breach deadlines?")
     assert ok, violations
+
+
+# Bugbot on c525438: an ellipsis continuing in Hindi stays one sentence
+def test_hindi_ellipsis_continuation_not_split():
+    ok, _s, violations = _inspect("CERT-In के निर्देश...छह घंटे में रिपोर्ट मांगते हैं।", "Breach deadlines?")
+    assert ok, violations
