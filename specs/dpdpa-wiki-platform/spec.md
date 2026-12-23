@@ -13,16 +13,16 @@
    public navigation; the first entry switches them on at the next build.
 2. **Law-lane retrieval with exact matching.** `retrieve_context()` keeps only stored
    objects whose `source_credibility` is `primary`; objects missing the field are
-   dropped. It runs four lanes and fuses them with standard Reciprocal Rank Fusion
-   (k = 60, equal weights), exact hits ranked first, and returns up to 10 provisions:
-   vector, keyword and exact provision over the law, and **signposts**. A signpost is a
-   stored answer marked `primary-derived` that matches the question; the engine reads only
+   dropped. It runs four lanes and fuses them with standard Reciprocal Rank Fusion (k =
+   60, equal weights), exact hits ranked first, and returns up to 10 provisions: vector,
+   keyword and exact provision over the law, and **signposts**. A signpost is a stored
+   answer marked `primary-derived` that matches the question; the engine reads only
    which provisions it cites and ranks those. Its words are never returned, shown to the
-   model or cited. The existing keyword relevance floor stays the refusal gate, over the
-   law and the signposts together, as it was before T4. It
-   reads Latin script only, so it does not apply to a question written even partly in
-   an Indian script. An object counts as Section 8 only if its URN is Section 8's. A store
-   that cannot be read, with no earlier copy held, gives 503, not a refusal.
+   model or cited. Each lane keeps its own cut: the keyword relevance floor for the
+   keyword and signpost lanes, 0.35 for vectors. A question is refused only when every
+   lane is empty (Dilip, 2026-12-23). An object counts as Section 8 only if its URN is
+   Section 8's. A store that cannot be read, with no earlier copy held, gives 503, not a
+   refusal.
 3. **Start dates in every context block.** `query()` takes `as_of_date` (default: today in
    India) and passes it to the prompt. Each block states the provision's status on that
    date, read from the stored object's `body.in_force_from`. The current `Date:` line,

@@ -11,7 +11,6 @@ Purpose:
 import glob
 import json
 import os
-import re
 import threading
 import time
 import requests
@@ -30,9 +29,6 @@ LAW_TYPES = ["Act", "Rule"]  # the types build_knowledge_objects gives primary l
 INDEX_TTL_S = 600     # how long the in-process copy of the store is used
 RETRY_S = 30          # how long to wait before reading a failed store again
 STORE_PAGE = 1000     # rows per read; Supabase returns no more than this at once
-
-# Devanagari to Malayalam, and the Arabic script Urdu, Kashmiri and Sindhi are written in
-INDIAN_SCRIPT = re.compile(r"[\u0900-\u0d7f\u0600-\u06ff]")
 
 # Pinecone index host per index name, cached after the first successful lookup
 # (spec dpdpa-wiki-platform, T3, AC2).
@@ -267,12 +263,8 @@ class GroundedReasoningEngine:
         exact = [index.by_label[label] for label in find_provisions(query, index.by_label)]
         keyword = index.keyword(query, TOP_K)
         signposts = index.signposts(query, SIGNPOST_ANSWERS)
-        # The keyword search's relevance floor is the refusal gate, over the law and the answers
-        # that point to it: the Act's own words rarely match a plainly put question. It reads
-        # Latin script only, so it has no say on a question written even partly in an Indian one.
-        if not (exact or keyword or signposts) and not INDIAN_SCRIPT.search(query):
-            return []
-
+        # Each lane has its own cut (a relevance floor for words, 0.35 for vectors). A question is
+        # refused only when every lane is empty: few people ask in the Act's own words.
         lanes = {
             "vector": [urn for urn in self._query_pinecone_vectors(query) if urn in index.by_urn],
             "keyword": keyword,

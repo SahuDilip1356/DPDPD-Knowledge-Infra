@@ -75,7 +75,7 @@ specs/official-sources T3 (corpus contract for registered sources) merged first.
 - size: M
 - complexity: 7
 - notes: the hard part is keeping refusals while adding lanes. Standard RRF (k = 60, equal
-  weights), exact hits first, the keyword relevance floor kept as the refusal gate; no
+  weights), exact hits first, a refusal only when every lane is empty; no
   tuning on the golden set. Signposts per D2 as revised on 2026-12-23. Write the new baseline only after the gated run passes, and
   give Dilip the live before/after command.
 - verify: cd deployments/dpdpa-backend && python -m pytest -q && cd ../.. && python3 evals/runner.py --corpus real --offline --min-expected-in-retrieved 0.85

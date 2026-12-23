@@ -127,11 +127,18 @@ def test_keyword_lane_reads_the_whole_provision_not_its_summary():
     assert urns(got)[0] == ACT + "8" and "keyword" in got[0]["match"]
 
 
-def test_below_the_relevance_floor_nothing_is_returned_and_no_vector_call_is_made():
-    engine = engine_for(law())
-    engine._query_pinecone_vectors = lambda _q: pytest.fail("a refused question must not be embedded")
-    assert engine.retrieve_context("sourdough bread recipe") == []
-    assert engine.retrieve_context("what is the") == []
+def test_a_question_is_refused_only_when_no_lane_finds_anything():
+    for question in ("sourdough bread recipe", "what is the", "Pokémon evolution chart", "रोटी कैसे बनाएं?"):
+        assert engine_for(law()).retrieve_context(question) == []
+
+
+@pytest.mark.parametrize("question", [
+    "kya consent zaroori hai", "How do I get a shop to forget me?", "mera data delete karwana hai kaise kare",
+    "சம்மதம் என்றால் என்ன?", "رضامندی کیا ہے؟", "ᱥᱟᱦᱢᱚᱛᱤ ᱫᱚ ᱪᱮᱫ?", "ꯌꯥꯅꯕ ꯍꯥꯌꯕꯁꯤ ꯀꯔꯤꯅꯣ?",
+])
+def test_a_vector_match_is_enough_whatever_the_words_or_script(question):
+    got = engine_for(law(), vectors=[ACT + "6"]).retrieve_context(question)
+    assert ACT + "6" in urns(got)
 
 
 def test_plain_words_pass_the_floor_through_an_answer_that_uses_them():
@@ -432,14 +439,6 @@ def test_a_refresh_reads_again_at_once_even_after_a_failure():
     store.down = False
     engine.refresh_index()
     assert engine.retrieve_context("consent")
-
-
-@pytest.mark.parametrize("question, skips_floor", [
-    ("Pokémon evolution chart", False), ("café résumé", False),
-    ("சம்மதம் என்றால் என்ன?", True), ("رضامندی کیا ہے؟", True),
-])
-def test_only_an_indian_script_skips_the_floor_not_an_accent(question, skips_floor):
-    assert bool(engine_for(law(), vectors=[ACT + "6"]).retrieve_context(question)) is skips_floor
 
 
 def test_a_gemini_embedding_error_never_holds_the_key(monkeypatch):
