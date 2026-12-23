@@ -21,6 +21,7 @@ from src.reasoning.fusion import fuse
 from src.reasoning.guardrails import InputGuardrail, OutputGuardrail
 from src.reasoning.keyword_index import LAW, SIGNPOST, LawIndex
 from src.reasoning.model_client import MockModelClient
+from src.reasoning.provision_text import shown_text
 from src.reasoning.tracer import TraceContext
 
 TOP_K = 10            # provisions returned, and asked of each lane
@@ -285,9 +286,8 @@ class GroundedReasoningEngine:
             context_str += f"--- KNOWLEDGE OBJECT {i+1} ---\n"
             context_str += f"CITE AS: [{ko['urn']}]\n"
             context_str += f"Title: {ko['title']}\n"
-            context_str += f"Date: {ko['date']}\n"
             context_str += f"Version: {ko['version']}\n"
-            context_str += f"Summary: {ko['summary']}\n"
+            context_str += f"Summary: {shown_text(ko)}\n"
             context_str += f"Confidence Score: {ko['confidence_score']}\n"
 
             context_str += "Quoted law supporting this object:\n"
