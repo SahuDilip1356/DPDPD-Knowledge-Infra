@@ -144,3 +144,9 @@ def test_aadhaar_full_title_in_brackets():
 ])
 def test_numbered_aadhaar_rules(query, expected):
     assert find_provisions(query, KNOWN) == expected
+
+
+# Bugbot on dad5ced: bracketed title before numbered Aadhaar Rules
+def test_bracketed_aadhaar_rules():
+    q = "आधार (नामांकन और अद्यतन) नियम 7 में क्या है"
+    assert find_provisions(q, KNOWN) == []

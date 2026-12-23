@@ -271,3 +271,20 @@ def test_stop_before_tab_or_nbsp_splits(answer):
 def test_wrapped_six_hours(answer, flagged):
     ok, _s, violations = _inspect(answer, "Breach deadlines?")
     assert (not ok and bool(violations)) == flagged, violations
+
+
+# Bugbot on dad5ced: backtick close, Hindi sentence after a full stop, (छह)
+@pytest.mark.parametrize("answer", [
+    "Report to `CERT-In.` The DPDP Rules require notice within 6 hours.",
+    "Report to CERT-In.बोर्ड को 6 घंटे में सूचना दें।",
+    "बोर्ड को 6 (छह) घंटे में सूचना दें।",
+    "Notify the Board within 6 (छह) hours.",
+])
+def test_bugbot_dad5ced_flagged(answer):
+    ok, _s, violations = _inspect(answer, "Is there a 6 hour rule?")
+    assert not ok and violations, violations
+
+
+def test_section_with_devanagari_digit_not_split():
+    ok, _s, violations = _inspect("CERT-In धारा 8.६ के अनुसार 6 घंटे देता है।", "Breach deadlines?")
+    assert ok, violations
