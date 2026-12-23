@@ -19,7 +19,7 @@ OTHER_STATUTE = re.compile(
     r"Telecommunications?|Evidence|Right\s+to\s+Information|RTI|Aadhaar)\s+(?:Act|Rules)\b"
     r"|\bSPDI\b|\bAadhaar\b|\b43A\b|\bCERT-?In\b|\bIPC\b|\bBNSS?\b|\bCrPC\b|\bGDPR\b"
     # The same laws named in Hindi: IT Act, Aadhaar, Companies Act, CERT-In, Contract Act
-    r"|सूचना\s*प्रौद्योगिकी|आईटी\s*(?:अधिनियम|नियम)|आधार[\s-]*(?:\([^)]{0,200}\)\s*)?(?:अधिनियम|एक्ट|ऐक्ट|कानून|कार्ड|संख्या|नंबर|नम्बर|डेटा|प्राधिकरण|प्रमाणीकरण)|यूआईडीएआई|\bUIDAI\b|कंपनी\s*अधिनियम|सर्ट-?इन|संविदा\s*अधिनियम",
+    r"|सूचना\s*प्रौद्योगिकी|आईटी\s*(?:अधिनियम|नियम)|आधार[\s-]*(?:\([^)]{0,200}\)\s*)?(?:अधिनियम|एक्ट|ऐक्ट|कानून|कार्ड|संख्या|नंबर|नम्बर|डेटा|प्राधिकरण|प्रमाणीकरण)|आधार\s*नियम(?:ों)?\s*(?:के\s*नियम\s*)?\d|यूआईडीएआई|\bUIDAI\b|कंपनी\s*अधिनियम|सर्ट-?इन|संविदा\s*अधिनियम",
     re.IGNORECASE,
 )
 # A clause ends at ; ! ? । (the Hindi danda) or a full stop followed by a capital (not "s. 8"). Commas do

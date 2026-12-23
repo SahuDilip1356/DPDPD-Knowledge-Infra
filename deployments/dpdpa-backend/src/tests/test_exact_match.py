@@ -134,3 +134,13 @@ def test_review_fc6993b_aadhaar(query, expected):
 def test_aadhaar_full_title_in_brackets():
     q = "आधार (वित्तीय और अन्य सहायिकियों, प्रसुविधाओं और सेवाओं का लक्षित परिदान) अधिनियम की धारा 8"
     assert find_provisions(q, KNOWN) == []
+
+
+# Bugbot on ea74bc4: numbered Aadhaar Rules
+@pytest.mark.parametrize("query, expected", [
+    ("आधार नियम 7 में क्या है", []),
+    ("आधार नियमों के नियम 7 में क्या है", []),
+    ("धारा 7 के तहत आधार नियम क्या है", ["S7"]),
+])
+def test_numbered_aadhaar_rules(query, expected):
+    assert find_provisions(query, KNOWN) == expected

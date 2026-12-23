@@ -259,3 +259,15 @@ def test_review_07ed509_not_flagged(answer):
 def test_stop_before_tab_or_nbsp_splits(answer):
     ok, _s, violations = _inspect(answer, "Is there a 6 hour rule?")
     assert not ok and violations, violations
+
+
+# Bugbot on ea74bc4: a CERT-In deadline wrapped between number and unit
+@pytest.mark.parametrize("answer, flagged", [
+    ("Report the incident to CERT-In within 6\nhours.", False),
+    ("Report the incident to CERT-In within six (6)\nhours.", False),
+    ("CERT-In is different. The DPDP Rules need notice within 6\nhours.", True),
+    ("- CERT-In: report incidents\n- DPDP Rules: notify the Board within 6 hours", True),
+])
+def test_wrapped_six_hours(answer, flagged):
+    ok, _s, violations = _inspect(answer, "Breach deadlines?")
+    assert (not ok and bool(violations)) == flagged, violations

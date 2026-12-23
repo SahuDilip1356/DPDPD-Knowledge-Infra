@@ -142,10 +142,13 @@ def foreign_terms(answer: str, query: str) -> List[str]:
     ends = [m.start() for m in SENTENCE_END.finditer(raw)]
     for m in SIX_HOURS.finditer(flat):
         k = bisect.bisect_left(ends, m.start())
+        j = bisect.bisect_left(ends, m.end())
         start = ends[k - 1] + 1 if k else 0
-        stop = ends[k] if k < len(ends) else len(raw)
-        # A match that runs across a sentence end belongs to no sentence that names CERT-In.
-        if m.end() <= stop and CERT_IN.search(flat[start:stop]):
+        stop = ends[j] if j < len(ends) else len(raw)
+        # A line break inside the phrase ("6\nhours") is wrapping, not a sentence end; any
+        # other sentence end inside it means it belongs to no sentence that names CERT-In.
+        wrapped_only = all(raw[e] == "\n" for e in ends[k:j])
+        if wrapped_only and CERT_IN.search(flat[start:stop]):
             continue
         phrase = re.sub(r"\s+", " ", m.group(0).lower())
         if phrase not in found:
