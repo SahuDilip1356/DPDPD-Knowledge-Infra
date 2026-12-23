@@ -307,3 +307,17 @@ def test_hindi_ellipsis_continuation_not_split():
 def test_ellipsis_sentence_end(answer, flagged):
     ok, _s, violations = _inspect(answer, "Breach deadlines?")
     assert (not ok and bool(violations)) == flagged, violations
+
+
+# Bugbot on 4d02b41: spaced ellipsis before lowercase continues; Unicode ellipsis like "..."
+@pytest.mark.parametrize("answer, flagged", [
+    ("CERT-In requires reporting... within 6 hours.", False),
+    ("CERT-In requires reporting\u2026 within 6 hours.", False),
+    ("CERT-In requires reporting\u2026within 6 hours.", False),
+    ("Report to CERT-In\u2026 The DPDP Rules require notice within 6 hours.", True),
+    ("Report to CERT-In\u2026The DPDP Rules require notice within 6 hours.", True),
+    ("CERT-In के निर्देश\u2026 बोर्ड को 6 घंटे में सूचना दें।", True),
+])
+def test_ellipsis_forms(answer, flagged):
+    ok, _s, violations = _inspect(answer, "Breach deadlines?")
+    assert (not ok and bool(violations)) == flagged, violations

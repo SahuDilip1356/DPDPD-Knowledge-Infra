@@ -106,9 +106,10 @@ SIX_HOURS = re.compile(
 CERT_IN = re.compile(r"(?<![a-z])CERT-?In(?![a-z])|सर्ट-?इन", re.I)
 # Sentences end at a line break, ; ! ?, the danda, or a full stop followed by a space,
 # the end, or a capital, after any closing quote, bracket or markdown mark (so URLs, emails, "i.e.,", and "8.6" stay inside one sentence;
-# an ellipsis ends one only before a space, a capital or the end, never before a Devanagari letter).
+# an ellipsis, "..." or "…", ends one only before a capital, a Devanagari letter after a space, or the end;
+# before lowercase text it is a pause).
 SENTENCE_END = re.compile(r"[\n;!?\u0964\u0965]|(?<!\.)\.(?!\.)(?=[\"'\u201d\u2019)\]*_`]*(?:\s|$|[A-Z\[\u0900-\u0965\u0970-\u097f]))"
-    r"|(?<=\.)\.(?!\.)(?=[\"'\u201d\u2019)\]*_`]*(?:\s|$|[A-Z\[]))")
+    r"|(?:(?<=\.)\.(?!\.)|\u2026)(?=[\"'\u201d\u2019)\]*_`]*(?:\s*(?:$|[A-Z\[])|\s+[\u0900-\u0965\u0970-\u097f]))")
 
 
 def _allowed_spans(text: str) -> List[Tuple[int, int]]:
