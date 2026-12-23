@@ -8,15 +8,26 @@ Purpose:
     Ensures zero hallucination by rejecting queries with insufficient evidence.
 """
 
+import glob
 import json
 import os
+import time
 import requests
 from typing import Dict, List, Optional, Tuple
 
+from src.reasoning.exact_match import find_provisions
+from src.reasoning.fusion import fuse
 from src.reasoning.guardrails import InputGuardrail, OutputGuardrail
-from src.reasoning.keyword_ranker import rank_by_relevance
+from src.reasoning.keyword_index import LawIndex
+from src.reasoning.keyword_ranker import tokenize
 from src.reasoning.model_client import MockModelClient
 from src.reasoning.tracer import TraceContext
+
+TOP_K = 10            # provisions returned, and asked of each lane
+SIGNPOST_ANSWERS = 5  # answers whose citations are followed
+LAW_TYPES = ["Act", "Rule"]  # the types build_knowledge_objects gives primary law
+INDEX_TTL_S = 600     # how long the in-process copy of the store is used
+STORE_PAGE = 1000     # rows per read; Supabase returns no more than this at once
 
 # Pinecone index host per index name, cached after the first successful lookup
 # (spec dpdpa-wiki-platform, T3, AC2).
@@ -42,6 +53,8 @@ class GroundedReasoningEngine:
         self.db_client = db_client
         self.git_ledger = git_ledger
         self.model_client = model_client
+        self._index: Optional[LawIndex] = None
+        self._index_read_at = 0.0
 
     def _query_pinecone_vectors(self, query: str) -> List[str]:
         """
@@ -84,7 +97,8 @@ class GroundedReasoningEngine:
             query_url = f"https://{host}/query"
             payload = {
                 "vector": query_vector,
-                "topK": 5,
+                "topK": TOP_K,
+                "filter": {"type": {"$in": LAW_TYPES}},
                 "includeMetadata": False
             }
             try:
@@ -100,139 +114,111 @@ class GroundedReasoningEngine:
             return [match["id"] for match in matches if match.get("score", 0.0) >= 0.35]
             
         except Exception as e:
-            print(f"[Pinecone] Search failed: {str(e)}. Falling back to keyword search.")
+            print(f"[Pinecone] Search failed: {str(e)}. The other lanes carry on.")
             return []
+
+    # ------------------------------------------------------------ the store
+
+    def refresh_index(self) -> None:
+        """Read the store again at the next question (after publishing, and in tests)."""
+        self._index_read_at = 0.0
+
+    def _law_index(self) -> Optional[LawIndex]:
+        """The searchable law, read at most once every ten minutes. If the read fails, the
+        last good copy stays in use; after a failed or empty read the next question tries again."""
+        now = time.monotonic()
+        if self._index and self._index_read_at and now - self._index_read_at < INDEX_TTL_S:
+            return self._index
+        try:
+            index = LawIndex(self._stored_objects()) if self.db_client else None
+            if not (index and index.by_urn) and self.git_ledger:
+                index = LawIndex(self._ledger_objects())
+        except Exception as e:
+            print(f"[Retrieval] Could not read the store: {e}. "
+                  f"{'Using the last good copy.' if self._index else 'Nothing can be retrieved.'}")
+            return self._index
+        if index and index.by_urn:
+            self._index, self._index_read_at = index, now
+            return index
+        self._index = None
+        return None
+
+    def _stored_objects(self) -> List[Dict]:
+        """Every active object in the database, as plain dicts."""
+        if getattr(self.db_client, "supabase", None):
+            rows: List[Dict] = []
+            while True:
+                page = (self.db_client.supabase.table("knowledge_objects").select("*")
+                        .is_("system_time_end", "null").order("urn")
+                        .range(len(rows), len(rows) + STORE_PAGE - 1).execute()).data or []
+                rows += page
+                if len(page) < STORE_PAGE:
+                    break
+            return [{**row, "entities": row.get("entities") or (row.get("body") or {}).get("entities", []),
+                     "confidence_score": float(row["confidence_score"]),
+                     "date": (row.get("legal_time_start") or "")[:10] or "unknown"} for row in rows]
+
+        from src.storage.models import KnowledgeObject
+        session = self.db_client.Session()
+        try:
+            active = session.query(KnowledgeObject).filter(
+                KnowledgeObject.system_time_end == None).order_by(KnowledgeObject.urn).all()  # noqa: E711
+            return [{
+                "urn": ko.urn, "title": ko.title, "summary": ko.summary, "body": ko.body,
+                "entities": ko.entities or (ko.body or {}).get("entities", []),
+                "evidence": ko.evidence, "business_impact": ko.business_impact,
+                "interpretation_stance": ko.interpretation_stance,
+                "source_credibility": ko.source_credibility,
+                "confidence_score": float(ko.confidence_score), "version": ko.version,
+                "date": ko.legal_time_start.strftime("%Y-%m-%d") if ko.legal_time_start else "unknown",
+            } for ko in active]
+        finally:
+            session.close()
+
+    def _ledger_objects(self) -> List[Dict]:
+        """The latest version of every object in the Git ledger."""
+        latest: Dict[str, Dict] = {}
+        pattern = os.path.join(self.git_ledger.base_dir, "objects", "**", "*.json")
+        for path in sorted(glob.glob(pattern, recursive=True)):
+            try:
+                with open(path, "r") as f:
+                    data = json.load(f)
+                urn = data["urn"]
+                if urn not in latest or data.get("version", 1) > latest[urn].get("version", 1):
+                    latest[urn] = data
+            except Exception:
+                continue
+        return list(latest.values())
+
+    # ------------------------------------------------------------ retrieval
 
     def retrieve_context(self, query: str) -> List[Dict]:
         """
-        Retrieves relevant Knowledge Objects using Pinecone semantic search,
-        falling back to ranked keyword matching (database, then GitLedger) if offline.
+        The provisions that bear on a question, best first: at most ten, and only primary law.
+
+        Four lanes are fused: provisions the question names (always first), vector matches,
+        keyword matches, and the provisions cited by the stored answers that match the
+        question. Each result says in "match" which lanes found it.
         """
-        matched_kos = []
-        
-        # 1. Try Pinecone semantic search if available
-        matched_urns = self._query_pinecone_vectors(query)
-        
-        if matched_urns and self.db_client:
-            if getattr(self.db_client, "supabase", None):
-                try:
-                    res = self.db_client.supabase.table("knowledge_objects").select("*").in_("urn", matched_urns).is_("system_time_end", "null").execute()
-                    if res.data:
-                        order_map = {urn: index for index, urn in enumerate(matched_urns)}
-                        sorted_rows = sorted(res.data, key=lambda r: order_map.get(r["urn"], 999))
-                        for row in sorted_rows:
-                            matched_kos.append({
-                                "urn": row["urn"],
-                                "title": row["title"],
-                                "summary": row["summary"],
-                                "entities": row.get("entities") or row.get("body", {}).get("entities", []),
-                                "evidence": row["evidence"],
-                                "business_impact": row["business_impact"],
-                                "confidence_score": float(row["confidence_score"]),
-                                "version": row["version"],
-                                "date": row.get("legal_time_start", "")[:10] if row.get("legal_time_start") else "unknown"
-                            })
-                except Exception as e:
-                    print(f"[Supabase] Error fetching vector search URNs: {str(e)}")
-            else:
-                session = self.db_client.Session()
-                try:
-                    from src.storage.models import KnowledgeObject
-                    # Fetch full records for the URNs returned by Pinecone
-                    db_kos = session.query(KnowledgeObject).filter(
-                        KnowledgeObject.urn.in_(matched_urns),
-                        KnowledgeObject.system_time_end == None
-                    ).all()
-                    
-                    # Maintain the order of matches returned by Pinecone (relevance)
-                    order_map = {urn: index for index, urn in enumerate(matched_urns)}
-                    db_kos = sorted(db_kos, key=lambda k: order_map.get(k.urn, 999))
-                    
-                    for db_ko in db_kos:
-                        matched_kos.append({
-                            "urn": db_ko.urn,
-                            "title": db_ko.title,
-                            "summary": db_ko.summary,
-                            "entities": db_ko.entities if hasattr(db_ko, 'entities') else db_ko.body.get("entities", []),
-                            "evidence": db_ko.evidence,
-                            "business_impact": db_ko.business_impact,
-                            "confidence_score": float(db_ko.confidence_score),
-                            "version": db_ko.version,
-                            "date": db_ko.legal_time_start.strftime("%Y-%m-%d") if db_ko.legal_time_start else "unknown"
-                        })
-                except Exception as e:
-                    print(f"[Database] Error fetching vector search URNs: {str(e)}. Falling back to keyword scan.")
-                finally:
-                    session.close()
+        index = self._law_index()
+        if not index:
+            return []
 
-        # 2. Fallback to ranked keyword search if vector search returned no results
-        if not matched_kos and self.db_client:
-            candidates = []
-            if getattr(self.db_client, "supabase", None):
-                try:
-                    res = self.db_client.supabase.table("knowledge_objects").select("*").is_("system_time_end", "null").execute()
-                    for row in res.data or []:
-                        candidates.append({
-                            "urn": row["urn"],
-                            "title": row["title"],
-                            "summary": row["summary"],
-                            "entities": row.get("entities") or row.get("body", {}).get("entities", []),
-                            "evidence": row["evidence"],
-                            "business_impact": row["business_impact"],
-                            "confidence_score": float(row["confidence_score"]),
-                            "version": row["version"],
-                            "date": row.get("legal_time_start", "")[:10] if row.get("legal_time_start") else "unknown"
-                        })
-                except Exception as e:
-                    print(f"[Supabase] Error running keyword scan: {str(e)}")
-            else:
-                session = self.db_client.Session()
-                try:
-                    from src.storage.models import KnowledgeObject
-                    # Fetch all active KOs (system_time_end is Null)
-                    active_kos = session.query(KnowledgeObject).filter(
-                        KnowledgeObject.system_time_end == None
-                    ).all()
-                    for db_ko in active_kos:
-                        candidates.append({
-                            "urn": db_ko.urn,
-                            "title": db_ko.title,
-                            "summary": db_ko.summary,
-                            "entities": db_ko.entities or (db_ko.body or {}).get("entities", []),
-                            "evidence": db_ko.evidence,
-                            "business_impact": db_ko.business_impact,
-                            "confidence_score": float(db_ko.confidence_score),
-                            "version": db_ko.version,
-                            "date": db_ko.legal_time_start.strftime("%Y-%m-%d") if db_ko.legal_time_start else "unknown"
-                        })
-                finally:
-                    session.close()
-            matched_kos = rank_by_relevance(query, candidates)
+        exact = [index.by_label[label] for label in find_provisions(query, index.by_label)]
+        keyword = index.keyword(query, TOP_K)
+        signposts = index.signposts(query, SIGNPOST_ANSWERS)
+        # The keyword search's relevance floor is the refusal gate, over the law and the answers
+        # that point to it: the Act's own words rarely match a plainly put question. It reads
+        # Latin script only, so it has no say on a question without any.
+        if not (exact or keyword or signposts) and (tokenize(query) or query.isascii()):
+            return []
 
-        # 3. Fallback to GitLedger scanning if database is empty or not configured
-        if not matched_kos and self.git_ledger:
-            # Recursively walk git ledger objects folder
-            obj_dir = os.path.join(self.git_ledger.base_dir, "objects")
-            if os.path.exists(obj_dir):
-                import glob
-                json_files = glob.glob(os.path.join(obj_dir, "**", "*.json"), recursive=True)
-                
-                # Read latest version of each unique URN
-                latest_versions = {}
-                for path in json_files:
-                    try:
-                        with open(path, "r") as f:
-                            data = json.load(f)
-                            urn = data.get("urn")
-                            ver = data.get("version", 1)
-                            if urn not in latest_versions or ver > latest_versions[urn]["version"]:
-                                latest_versions[urn] = data
-                    except Exception:
-                        continue
-                
-                matched_kos = rank_by_relevance(query, list(latest_versions.values()))
-                        
-        return matched_kos
+        lanes = {
+            "vector": [urn for urn in self._query_pinecone_vectors(query) if urn in index.by_urn],
+            "keyword": keyword,
+            "signpost": signposts,
+        }
+        return [{**index.by_urn[urn], "match": match} for urn, match in fuse(lanes, exact, TOP_K)]
 
     def construct_grounded_prompt(self, query: str, context_kos: List[Dict]) -> str:
         """

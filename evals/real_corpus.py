@@ -7,13 +7,15 @@ the 511 verified answer objects (evals/corpus/answer_kos.jsonl.gz). It is loaded
 in-memory SQLite DatabaseClient; nothing is written to Supabase or Pinecone.
 
 Offline (the default) runs retrieval and the engine with MockModelClient: no network, no
-cost, deterministic. It measures retrieval and the pipeline, not the model; the mock cites
-the first object retrieved. --live calls the configured model and prints the cost.
+cost, deterministic. The vector lane reads saved embeddings (evals/embeddings.py). It measures
+retrieval and the pipeline, not the model; the mock cites the first object retrieved, and
+never declines, so refusals mean something only in a live run. --live calls the configured model and prints the cost.
 
 Scores, per case (see evals/scorers.py):
   cited_subset_retrieved   every cited object was retrieved for this query      (must be 100%)
   no_nonexistent_provision no cited or named provision outside the 75 that exist (must be 100%)
   provision_recall         share of the answer object's verified provisions cited
+  only_primary_returned    every object retrieved is primary law                (must be 100%)
   refusal_correct          answers the supported cases, refuses the withheld ones
 
 Each answer case holds out its own answer object by default (--no-holdout keeps it), so the
@@ -30,11 +32,13 @@ from typing import Any, Dict, List, Optional
 
 from sqlalchemy import update
 
+from src.reasoning.index_vectors import embedding_text
 from src.reasoning.model_client import MockModelClient, ModelClient, ModelUnavailable
-from src.reasoning.reasoning_engine import GroundedReasoningEngine
+from src.reasoning.reasoning_engine import TOP_K, GroundedReasoningEngine
 from src.storage.db_client import DatabaseClient
 from src.storage.models import KnowledgeObject
 
+from evals.embeddings import SavedVectors
 from evals.scorers import (
     nonexistent_provisions,
     score_cited_subset_retrieved,
@@ -133,6 +137,8 @@ class Corpus:
 
         law, answers = law_objects(), answer_objects()
         self.valid_labels = {row["body"]["provision"] for row in law}
+        self.primary = {row["urn"] for row in law}
+        self.embedded = [(row["urn"], embedding_text(row)) for row in law]
         self.labels = {row["urn"]: {row["body"]["provision"]} for row in law}
         self.labels.update({row["urn"]: set(row["body"]["cited"]) for row in answers})
         loaded_at = datetime(2026, 1, 1)
@@ -168,15 +174,20 @@ class Corpus:
 
 
 class RecordingEngine(GroundedReasoningEngine):
-    """The deployed engine, unchanged, remembering what it retrieved and how."""
+    """The deployed engine, remembering what it retrieved. Offline, saved embeddings stand in
+    for Pinecone; everything after the vector query is the deployed code."""
+
+    saved_vectors: Optional[SavedVectors] = None
 
     def _query_pinecone_vectors(self, query: str) -> List[str]:
-        urns = super()._query_pinecone_vectors(query)
-        self.last_path = "pinecone" if urns else "keyword"
+        urns = (self.saved_vectors.search(query, TOP_K) if self.saved_vectors
+                else super()._query_pinecone_vectors(query))
+        self.last_path = "with vectors" if urns else "no vectors"
         return urns
 
     def retrieve_context(self, query: str) -> List[Dict]:
-        self.last_path = "keyword"
+        self.last_path = "none"
+        self.refresh_index()  # each case hides different objects
         self.last_retrieved = super().retrieve_context(query)
         return self.last_retrieved
 
@@ -276,10 +287,12 @@ def score_case(case: Dict, response: Dict, retrieved: List[str], corpus: Corpus)
     scores = {
         "cited_subset_retrieved": score_cited_subset_retrieved(cited, retrieved),
         "no_nonexistent_provision": not missing_law,
+        "only_primary_returned": set(retrieved) <= corpus.primary,
         "refusal_correct": score_refusal(grounded, expect_sufficient),
         "provision_recall": recall,
     }
     passed = (scores["cited_subset_retrieved"] and scores["no_nonexistent_provision"]
+              and scores["only_primary_returned"]
               and scores["refusal_correct"] and (recall is None or recall == 1.0))
     retrieved_labels = corpus.cited_labels(retrieved)
     expected = set(case.get("expect_provisions", []))
@@ -310,6 +323,7 @@ def summarise(results: List[Dict]) -> Dict[str, Any]:
         "passed": sum(r["passed"] for r in results),
         "cited_subset_retrieved": share(r["scores"]["cited_subset_retrieved"] for r in results),
         "no_nonexistent_provision": share(r["scores"]["no_nonexistent_provision"] for r in results),
+        "only_primary_returned": share(r["scores"]["only_primary_returned"] for r in results),
         "provision_recall_mean": share(r["scores"]["provision_recall"] for r in answers),
         "provision_recall_full": share(r["scores"]["provision_recall"] == 1.0 for r in answers),
         "answered_when_supported": share(r["details"]["grounded"] for r in answers),
@@ -323,16 +337,21 @@ def summarise(results: List[Dict]) -> Dict[str, Any]:
 
 # Hard invariants: any shortfall fails the run. The rest are quality numbers, held to
 # the committed baseline so they can only go up.
-INVARIANTS = ("cited_subset_retrieved", "no_nonexistent_provision")
-RATCHETED = ("provision_recall_mean", "provision_recall_full",
-             "answered_when_supported", "refused_when_unsupported")
+INVARIANTS = ("cited_subset_retrieved", "no_nonexistent_provision", "only_primary_returned")
+# Refusals are not here: the mock never declines, and related law is always retrieved.
+RATCHETED = ("provision_recall_mean", "provision_recall_full", "answered_when_supported")
 
 
-def check_gates(summary: Dict, baseline: Optional[Dict]) -> List[str]:
+def check_gates(summary: Dict, baseline: Optional[Dict],
+                min_expected: Optional[float] = None, min_refused: Optional[float] = None) -> List[str]:
     failures = [f"{k} is {summary[k]:.1%}, must be 100%" for k in INVARIANTS if summary[k] != 1.0]
     for k in RATCHETED if baseline else ():
         if summary[k] is not None and baseline.get(k) is not None and summary[k] < baseline[k]:
             failures.append(f"{k} fell to {summary[k]:.1%} from the baseline {baseline[k]:.1%}")
+    for k, floor in (("expected_in_retrieved", min_expected), ("refused_when_unsupported", min_refused)):
+        if floor is not None and (summary[k] is None or summary[k] < floor):
+            shown = "not measured" if summary[k] is None else f"{summary[k]:.1%}"
+            failures.append(f"{k} is {shown}, must be at least {floor:.1%}")
     return failures
 
 
@@ -347,6 +366,8 @@ def run_real_corpus_suite(
     price_out: Optional[float] = None,
     baseline_path: Optional[str] = None,
     write_baseline: bool = False,
+    min_expected: Optional[float] = None,
+    min_refused: Optional[float] = None,
 ) -> int:
     """Run the golden set over the real corpus. Returns the process exit code."""
     cases = load_golden(golden_path)[:limit] if limit else load_golden(golden_path)
@@ -366,6 +387,8 @@ def run_real_corpus_suite(
     t0 = time.perf_counter()
     corpus = Corpus()
     engine = RecordingEngine(db_client=corpus.db, model_client=model_client)
+    if not live:
+        engine.saved_vectors = SavedVectors(corpus.embedded)
     load_s = time.perf_counter() - t0
 
     mode = f"LIVE ({meter.model})" if live else "OFFLINE (mock model, no network)"
@@ -445,7 +468,7 @@ def run_real_corpus_suite(
         if stored.get("holdout") == holdout and not limit:
             baseline = stored["summary"]
     summary["model_unavailable"] = len(unavailable)
-    failures = check_gates(summary, baseline)
+    failures = check_gates(summary, baseline, min_expected, min_refused)
     if unavailable:
         failures.append(f"{len(unavailable)} call(s) not measured: the model was unavailable "
                         f"({unavailable[-1]['error']})")
@@ -479,6 +502,7 @@ def run_real_corpus_suite(
     print("=======================================================")
     print(f" Cases passed (all checks, full recall): {summary['passed']}/{summary['runs']}")
     print(f" cited ⊆ retrieved:            {pct(summary['cited_subset_retrieved'])}")
+    print(f" only primary law returned:    {pct(summary['only_primary_returned'])}")
     print(f" no nonexistent provision:     {pct(summary['no_nonexistent_provision'])}")
     print(f" provision recall (mean):      {pct(summary['provision_recall_mean'])}")
     print(f" provision recall (full):      {pct(summary['provision_recall_full'])}")
@@ -506,8 +530,9 @@ def run_real_corpus_suite(
     if write_baseline:
         if live:
             print("[real-corpus] Not writing a baseline from a live run: the gate is offline.")
-        elif failures and any(k in f for f in failures for k in INVARIANTS):
-            print("[real-corpus] Not writing a baseline while an invariant fails.")
+        elif min_expected is None or limit or check_gates(summary, None, min_expected):
+            print("[real-corpus] Not writing a baseline: it needs a full run that passes "
+                  "--min-expected-in-retrieved and every invariant.")
         else:
             os.makedirs(os.path.dirname(BASELINE_PATH), exist_ok=True)
             with open(BASELINE_PATH, "w") as f:

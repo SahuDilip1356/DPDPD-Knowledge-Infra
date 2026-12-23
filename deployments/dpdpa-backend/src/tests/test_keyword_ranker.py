@@ -8,6 +8,7 @@ from types import SimpleNamespace
 import pytest
 
 from src.reasoning.keyword_ranker import TOP_K, rank_by_relevance, tokenize
+from src.reasoning.reasoning_engine import TOP_K as ENGINE_TOP_K
 from src.reasoning.reasoning_engine import GroundedReasoningEngine
 from src.storage.db_client import DatabaseClient
 from src.tests.test_reasoning_pipeline import make_ko
@@ -62,7 +63,8 @@ def test_unrelated_query_retrieves_nothing():
 
 def _kos():
     return [
-        make_ko(urn=d["urn"], title=d["title"], summary=d["summary"], entities=["Data"])
+        {**make_ko(urn=d["urn"], title=d["title"], summary=d["summary"], entities=["Data"]),
+         "source_credibility": "primary"}
         for d in CORPUS
     ]
 
@@ -77,7 +79,7 @@ def test_sqlite_fallback_is_ranked_and_capped(monkeypatch):
     engine = GroundedReasoningEngine(db_client=db)
 
     results = engine.retrieve_context("How fast must a data breach be reported?")
-    assert 1 <= len(results) <= TOP_K
+    assert 1 <= len(results) <= ENGINE_TOP_K
     assert results[0]["urn"] == "urn:ki:test:breach"
     assert engine.retrieve_context("what is the") == []
 
@@ -95,6 +97,8 @@ class _FakeSupabaseQuery:
     def is_(self, *_args):
         return self
 
+    order = range = is_
+
     def execute(self):
         return SimpleNamespace(data=self.rows)
 
@@ -107,7 +111,7 @@ def test_supabase_fallback_is_ranked_and_capped():
     engine = GroundedReasoningEngine(db_client=SimpleNamespace(supabase=_FakeSupabaseQuery(rows)))
 
     results = engine.retrieve_context("personal data")
-    assert len(results) == TOP_K
+    assert len(results) == ENGINE_TOP_K
     breach = engine.retrieve_context("breach reported to the Board")
     assert breach[0]["urn"] == "urn:ki:test:breach"
     assert breach[0]["date"] == "2024-01-15"
@@ -121,6 +125,6 @@ def test_git_ledger_fallback_is_ranked_and_capped(tmp_path):
         (objects / f"{i}.json").write_text(json.dumps(ko))
     engine = GroundedReasoningEngine(git_ledger=SimpleNamespace(base_dir=str(tmp_path)))
 
-    assert len(engine.retrieve_context("personal data")) == TOP_K
+    assert len(engine.retrieve_context("personal data")) == ENGINE_TOP_K
     assert engine.retrieve_context("breach")[0]["urn"] == "urn:ki:test:breach"
     assert engine.retrieve_context("what is the") == []

@@ -72,6 +72,7 @@ def build_eval_db_client():
             "action_required": "Implement reasonable security safeguards and consent management mechanisms."
         }
     )
+    ko_act["source_credibility"] = "primary"  # only primary law is retrieved
     db.publish_ko(ko_act)
     return db
 
@@ -265,12 +266,18 @@ if __name__ == "__main__":
                       help="Baseline to hold offline metrics to (default: evals/baselines/real_corpus_offline.json)")
     real.add_argument("--write-baseline", action="store_true",
                       help="Record this offline run as the new baseline")
+    real.add_argument("--min-expected-in-retrieved", type=float, default=None,
+                      help="Fail unless retrieval finds at least this share of the expected law (0 to 1)")
+    real.add_argument("--min-refused", type=float, default=None,
+                      help="Live only: fail unless at least this share of unsupported cases is refused (0 to 1)")
     args = parser.parse_args()
 
     if args.corpus == "real":
         from evals.real_corpus import BASELINE_PATH, GOLDEN_PATH, run_real_corpus_suite
         if args.live and args.offline:
             parser.error("--live and --offline are mutually exclusive")
+        if args.min_refused is not None and not args.live:
+            parser.error("--min-refused needs --live: the offline mock model never declines")
         sys.exit(run_real_corpus_suite(
             golden_path=args.dataset or GOLDEN_PATH,
             runs_per_case=args.runs or 1,
@@ -282,6 +289,8 @@ if __name__ == "__main__":
             price_out=args.price_out,
             baseline_path=None if args.live else (args.baseline or BASELINE_PATH),
             write_baseline=args.write_baseline,
+            min_expected=args.min_expected_in_retrieved,
+            min_refused=args.min_refused,
         ))
 
     run_eval_suite(

@@ -7,7 +7,7 @@ import socket
 import pytest
 
 import evals.runner  # noqa: F401  puts the deployed backend first on sys.path
-from evals import real_corpus
+from evals import embeddings, real_corpus
 from evals.scorers import nonexistent_provisions, provision_mentions
 from src.reasoning.model_client import ModelClient
 
@@ -128,3 +128,48 @@ def test_partial_outage_is_counted_and_fails_the_gate(monkeypatch, isolated):
     result = report(isolated)
     assert result["summary"]["model_unavailable"] == 1 and result["summary"]["runs"] == 2
     assert any("not measured" in f for f in result["gate_failures"])
+
+
+# ---------------------------------------------------------------- T4: the retrieval gate (AC4, E4)
+
+GOOD = {"cited_subset_retrieved": 1.0, "no_nonexistent_provision": 1.0, "only_primary_returned": 1.0,
+        "expected_in_retrieved": 0.86, "refused_when_unsupported": 0.0}
+
+
+def test_ac4_the_gate_passes_only_at_or_above_the_floor():
+    assert real_corpus.check_gates(GOOD, None, 0.85) == []
+    [failure] = real_corpus.check_gates({**GOOD, "expected_in_retrieved": 0.849}, None, 0.85)
+    assert "expected_in_retrieved" in failure
+    assert real_corpus.check_gates({**GOOD, "expected_in_retrieved": None}, None, 0.85)
+
+
+def test_ac4_anything_but_primary_law_fails_the_run():
+    [failure] = real_corpus.check_gates({**GOOD, "only_primary_returned": 0.98}, None)
+    assert "only_primary_returned" in failure
+
+
+def test_live_refusals_have_their_own_floor():
+    assert real_corpus.check_gates(GOOD, None, 0.85, 0.5)
+    assert real_corpus.check_gates({**GOOD, "refused_when_unsupported": 0.5}, None, 0.85, 0.5) == []
+
+
+def test_ac4_a_run_below_the_floor_exits_non_zero_and_writes_no_baseline(monkeypatch, tmp_path):
+    monkeypatch.setattr(real_corpus, "BASELINE_PATH", str(tmp_path / "baseline.json"))
+    assert real_corpus.run_real_corpus_suite(limit=3, min_expected=1.01, write_baseline=True) == 1
+    assert real_corpus.run_real_corpus_suite(limit=3, write_baseline=True) == 0
+    assert not (tmp_path / "baseline.json").exists()
+
+
+def test_saved_embeddings_cover_every_provision_and_question():
+    saved = embeddings.load()["vectors"]
+    assert {embeddings.key(t) for t in embeddings.wanted()} == set(saved)
+
+
+def test_a_changed_text_stops_the_run_instead_of_scoring_stale_vectors():
+    vectors = embeddings.SavedVectors([])
+    with pytest.raises(KeyError, match="no saved embedding"):
+        vectors.search("a question nobody embedded", 10)
+
+
+def test_packing_keeps_the_direction_of_a_vector():
+    assert embeddings.unpack(embeddings.pack([3.0, 4.0])) == pytest.approx([0.6, 0.8])

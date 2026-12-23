@@ -13,9 +13,15 @@
    public navigation; the first entry switches them on at the next build.
 2. **Law-lane retrieval with exact matching.** `retrieve_context()` keeps only stored
    objects whose `source_credibility` is `primary`; objects missing the field are
-   dropped. It runs three lanes (vector, keyword, exact provision) and fuses them with
-   standard Reciprocal Rank Fusion (k = 60, equal weights), exact hits ranked first. The
-   keyword lane's existing relevance floor stays the refusal gate.
+   dropped. It runs four lanes and fuses them with standard Reciprocal Rank Fusion
+   (k = 60, equal weights), exact hits ranked first, and returns up to 10 provisions:
+   vector, keyword and exact provision over the law, and **signposts**. A signpost is a
+   stored answer marked `primary-derived` that matches the question; the engine reads only
+   which provisions it cites and ranks those. Its words are never returned, shown to the
+   model or cited. The existing keyword relevance floor stays the refusal gate, over the
+   law and the signposts together, as it was before T4. A
+   question with no Latin-script words cannot be scored by that lane, so the floor does
+   not apply to it.
 3. **Start dates in every context block.** `query()` takes `as_of_date` (default: today in
    India) and passes it to the prompt. Each block states the provision's status on that
    date, read from the stored object's `body.in_force_from`. The current `Date:` line,
@@ -127,7 +133,8 @@ optional `ModelSpec` argument; with none it behaves as today. Live runs go throu
 The wiki is a static site prerendered from `provisions.json` and committed data; its
 public pages call no API at runtime (the workspace's Ask does). The backend (FastAPI)
 holds the store (Supabase), the vector index (Pinecone) and the reasoning engine. Stored
-law objects carry `source_credibility: primary`; the 511 model-drafted answers do not
+law objects carry `source_credibility: primary`; the 511 model-drafted answers carry
+`primary-derived` and act only as signposts (D2). They do not
 count as the law lane (two-lanes rule, 3 Oct 2026). The backend image does not contain
 `provisions.json`, so the backend reads provision labels and start dates from the stored
 objects.
@@ -190,17 +197,21 @@ objects.
 
 ### AC4: Fusion finds the expected provisions
 - traces: G2
-- given: the 64 golden cases
+- given: the 64 golden cases and saved embeddings of the provisions and questions, so the
+  vector lane runs offline
 - when: `python3 evals/runner.py --corpus real --offline --min-expected-in-retrieved 0.85` runs
-- then: it exits 0 only if expected-in-retrieved is at least 0.85 (baseline 0.725) and no
-  ratcheted metric falls; the baseline file is rewritten only after that run passes
+- then: it exits 0 only if expected-in-retrieved is at least 0.85 (0.725 before T4), every
+  returned object is primary law, and both invariants hold; the baseline file is rewritten
+  only after that run passes. Refusals are checked live, because related law is always
+  retrieved and the model has to decline
 
 ### AC5: Only primary law is retrieved
 - traces: G2
 - given: a fixture store whose best match is an object without `source_credibility: primary`,
   and one with the field missing
 - when: retrieval runs
-- then: neither is returned
+- then: neither is returned; an answer marked `primary-derived` is not returned either, and
+  only the provisions it cites can be
 
 ### AC6: Every context block states its start-date status
 - traces: G2
@@ -279,6 +290,10 @@ Public Ask, topic pages, third-party commentary, model tuning, user accounts, re
 
 - D1: AC4 measures expected-in-retrieved, not provision recall: the offline mock cites one
   URN, so provision recall cannot pass 91% offline whatever retrieval does.
-- D2: The 511 answers are not law lane (two-lanes rule); retrieval keeps primary law only.
+- D2: The 511 answers are not law lane (two-lanes rule); retrieval returns primary law only.
+  Revised 2026-12-23 (Dilip, "Approve both"): an answer may point to the provisions it
+  cites (signpost). Measured on the 64 golden cases, top 10: 0.73 to 0.75 without signposts,
+  0.88 to 0.89 with them. The golden cases come from the same answers, so this flatters
+  signposts; the 100-case benchmark is the fairer test.
 - D3: `/v1/ask` uses one API key per consumer with a quota, not CORS alone.
 - D4: Empty `/updates` and `/sources` stay noindex and unlisted until the registry has an entry.

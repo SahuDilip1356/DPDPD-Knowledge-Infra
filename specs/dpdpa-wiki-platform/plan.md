@@ -67,16 +67,16 @@ specs/official-sources T3 (corpus contract for registered sources) merged first.
 - verify: cd deployments/dpdpa-backend && python -m pytest -q
 
 ### T4: Fused primary-law retrieval
-- status: todo
+- status: in-progress
 - implements: AC4, AC5
 - depends_on: T2, T3
-- files: deployments/dpdpa-backend/src/reasoning/fusion.py, deployments/dpdpa-backend/src/reasoning/keyword_index.py, deployments/dpdpa-backend/src/reasoning/reasoning_engine.py, deployments/dpdpa-backend/src/tests/test_hybrid_retrieval.py, evals/real_corpus.py
+- files: deployments/dpdpa-backend/src/reasoning/fusion.py, deployments/dpdpa-backend/src/reasoning/keyword_index.py, deployments/dpdpa-backend/src/reasoning/reasoning_engine.py, deployments/dpdpa-backend/src/tests/test_hybrid_retrieval.py, evals/real_corpus.py, evals/embeddings.py
 - risk: tier1
 - size: M
 - complexity: 7
 - notes: the hard part is keeping refusals while adding lanes. Standard RRF (k = 60, equal
   weights), exact hits first, the keyword relevance floor kept as the refusal gate; no
-  tuning on the golden set. Write the new baseline only after the gated run passes, and
+  tuning on the golden set. Signposts per D2 as revised on 2026-12-23. Write the new baseline only after the gated run passes, and
   give Dilip the live before/after command.
 - verify: cd deployments/dpdpa-backend && python -m pytest -q && cd ../.. && python3 evals/runner.py --corpus real --offline --min-expected-in-retrieved 0.85
 
