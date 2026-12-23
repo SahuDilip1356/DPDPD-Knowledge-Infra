@@ -1,13 +1,16 @@
 """Ask shows its model the whole provision and the date it starts.
 
-Checks F1-F4 and F6: specs/ask-full-provision-text/evals.md.
+Checks F1-F8: specs/ask-full-provision-text/evals.md.
 """
 
 import os
+import re
 from types import SimpleNamespace
 
 import pytest
 
+from src.reasoning.keyword_ranker import ko_text
+from src.reasoning.provision_text import STARTS
 from src.reasoning.reasoning_engine import GroundedReasoningEngine
 from src.schemas.corpus_contract import PROVISIONS_PATH, load_law
 from src.storage.db_client import DatabaseClient
@@ -99,3 +102,98 @@ def test_f4_no_date_is_shown_for_section_1_1():
 
 def test_f6_no_bare_date_line():
     assert "\nDate: " not in prompt_for("S8")
+
+
+# ---------------------------------------------------------------- F5: the date table
+
+def named_in_the_notification():
+    """{part of the Act: date}, read from the words of G.S.R. 843(E)."""
+    path = os.path.join(os.path.dirname(__file__), "fixtures", "gsr_843e_2025.txt")
+    with open(path, encoding="utf-8") as f:
+        clauses = f.read().split("\n")[1:4]
+    found = {}
+    for clause, day in zip(clauses, ("2025-11-13", "2026-11-13", "2027-05-13")):
+        words = clause.split("provision", 1)[1]
+
+        def note(part):
+            assert part not in found, f"{part} is named twice"
+            found[part] = day
+
+        def take(pattern, parts):
+            nonlocal words
+            for m in re.finditer(pattern, words):
+                for part in parts(m):
+                    note(part)
+            words = re.sub(pattern, " ", words)
+
+        take(r"section (\d+) except clause \((\w)\) of sub-section \((\d)\) of the said section",
+             lambda m: [f"{m[1]} except {m[1]}({m[3]})({m[2]})"])
+        take(r"clause \((\w)\) of sub-section \((\d)\) of section (\d+)", lambda m: [f"{m[3]}({m[2]})({m[1]})"])
+        take(r"sub-sections? ((?:\(\d+\)|,| |and|to)+) of section (\d+)",
+             lambda m: [f"{m[2]}({n})" for n in numbers(m[1])])
+        for n in numbers(words):
+            note(str(n))
+    return found
+
+
+def numbers(words):
+    """Every number in a list such as "3 to 5, 7 and 9", with ranges filled in."""
+    spans = re.findall(r"(\d+)\)?(?: to |-)\(?(\d+)|(\d+)", words)
+    return [n for a, b, c in spans for n in (range(int(a), int(b) + 1) if a else [int(c)])]
+
+
+def parts_of(name):
+    """The table's "section 6(1)-(8), (10)" as ["6(1)", ..., "6(10)"]."""
+    if ", except " in name:
+        return [name.replace("section ", "").replace(",", "")]
+    number, subs = re.fullmatch(r"section (\d+)(.*)", name).groups()
+    if not subs or re.search(r"\([a-z]\)", subs):
+        return [number + subs]
+    return [f"{number}({n})" for n in numbers(subs)]
+
+
+def test_f5_the_act_dates_are_the_ones_the_notification_names():
+    table = {part: e["from"] for label, entries in STARTS.items() if re.fullmatch(r"S\d+", label)
+             for e in entries for part in parts_of(e["provision"])}
+    assert table == named_in_the_notification()
+
+
+def test_f5_the_table_covers_every_provision_and_agrees_on_the_rules():
+    assert set(STARTS) == set(LAW)
+    for label, p in LAW.items():
+        if p["in_force_from"]:
+            assert [e["from"] for e in STARTS[label]] == [p["in_force_from"]], label
+
+
+@pytest.mark.parametrize("label", [k for k in STARTS if "SCH" in k])
+def test_f5_a_schedule_starts_with_the_provision_it_works_through(label):
+    (entry,) = STARTS[label]
+    kind, named = re.search(r"through (section|rule)s? ([^)]*\)?[^)]*(?:\(\d\))?)\)$", entry["provision"]).groups()
+    through = re.findall(r"(?<!\()\b(\d+)", named)
+    assert through
+    for n in through:
+        assert [e["from"] for e in STARTS[("S" if kind == "section" else "R") + n]] == [entry["from"]]
+
+
+# ---------------------------------------------------------------- F7, F8
+
+def test_f7_other_objects_keep_their_text():
+    row = {**stored_row("S8"), "interpretation_stance": "plain-language synthesis of primary law",
+           "summary": "A reviewed answer."}
+    prompt = GroundedReasoningEngine.construct_grounded_prompt(None, "q", [row])
+    assert "Summary: A reviewed answer.\nConfidence Score:" in prompt
+    assert "In force from" not in prompt
+
+
+def test_f7_ranking_reads_the_summary_and_not_the_full_text():
+    row = stored_row("S8")
+    assert ko_text({**row, "body": {}}) == ko_text(row)
+
+
+@pytest.mark.parametrize("body,dated", [({"provision": "S8"}, True), ({}, False), (None, False)])
+def test_f8_missing_full_text_is_said_and_logged(body, dated, capsys):
+    row = {**stored_row("S8"), "body": body}
+    prompt = GroundedReasoningEngine.construct_grounded_prompt(None, "q", [row])
+    assert "Only part of this provision's text is shown.\n" + row["summary"] in prompt
+    assert ("In force from 13 May 2027: section 8." in prompt) is dated
+    assert row["urn"] in capsys.readouterr().out

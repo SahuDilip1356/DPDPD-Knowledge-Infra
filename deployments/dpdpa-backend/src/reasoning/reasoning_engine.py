@@ -16,6 +16,7 @@ from typing import Dict, List, Optional, Tuple
 from src.reasoning.guardrails import InputGuardrail, OutputGuardrail
 from src.reasoning.keyword_ranker import rank_by_relevance
 from src.reasoning.model_client import MockModelClient
+from src.reasoning.provision_text import shown_text
 from src.reasoning.tracer import TraceContext
 
 class GroundedReasoningEngine:
@@ -107,6 +108,8 @@ class GroundedReasoningEngine:
                                 "urn": row["urn"],
                                 "title": row["title"],
                                 "summary": row["summary"],
+                                "body": row.get("body"),
+                                "interpretation_stance": row.get("interpretation_stance"),
                                 "entities": row.get("entities") or row.get("body", {}).get("entities", []),
                                 "evidence": row["evidence"],
                                 "business_impact": row["business_impact"],
@@ -135,6 +138,8 @@ class GroundedReasoningEngine:
                             "urn": db_ko.urn,
                             "title": db_ko.title,
                             "summary": db_ko.summary,
+                            "body": db_ko.body,
+                            "interpretation_stance": db_ko.interpretation_stance,
                             "entities": db_ko.entities if hasattr(db_ko, 'entities') else db_ko.body.get("entities", []),
                             "evidence": db_ko.evidence,
                             "business_impact": db_ko.business_impact,
@@ -158,6 +163,8 @@ class GroundedReasoningEngine:
                             "urn": row["urn"],
                             "title": row["title"],
                             "summary": row["summary"],
+                            "body": row.get("body"),
+                            "interpretation_stance": row.get("interpretation_stance"),
                             "entities": row.get("entities") or row.get("body", {}).get("entities", []),
                             "evidence": row["evidence"],
                             "business_impact": row["business_impact"],
@@ -180,6 +187,8 @@ class GroundedReasoningEngine:
                             "urn": db_ko.urn,
                             "title": db_ko.title,
                             "summary": db_ko.summary,
+                            "body": db_ko.body,
+                            "interpretation_stance": db_ko.interpretation_stance,
                             "entities": db_ko.entities or (db_ko.body or {}).get("entities", []),
                             "evidence": db_ko.evidence,
                             "business_impact": db_ko.business_impact,
@@ -229,9 +238,8 @@ class GroundedReasoningEngine:
             context_str += f"--- KNOWLEDGE OBJECT {i+1} ---\n"
             context_str += f"CITE AS: [{ko['urn']}]\n"
             context_str += f"Title: {ko['title']}\n"
-            context_str += f"Date: {ko['date']}\n"
             context_str += f"Version: {ko['version']}\n"
-            context_str += f"Summary: {ko['summary']}\n"
+            context_str += f"Summary: {shown_text(ko)}\n"
             context_str += f"Confidence Score: {ko['confidence_score']}\n"
 
             context_str += "Quoted law supporting this object:\n"

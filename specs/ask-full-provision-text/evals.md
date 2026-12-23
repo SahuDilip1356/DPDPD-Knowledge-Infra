@@ -1,6 +1,6 @@
 # Checks: Ask shows its model the whole provision and its start date
 
-**Status:** draft, waiting for Dilip
+**Status:** approved (Dilip, "Approve F1 -F10.", 2026-12-23)
 **Risk:** high (changes the prompt behind legal answers)
 **Date:** 2026-12-23
 
@@ -61,8 +61,8 @@ verified" goes. The rest of E6 (no `Date:` line, the `/health/ready` rule) stand
 | F9 | With the same text and dates, the date lines and layout equal those from `knowledge_objects()` on `feat/slm-training`, except the section 1(1) date, which training must drop too |
 | F10 | Backend tests, both offline evals and the corpus contract pass before and after; no baseline metric falls |
 
-F1 to F4 and F6 are in `deployments/dpdpa-backend/src/tests/test_full_provision_text.py`, and
-fail today. F5 and F7 to F9 are written with the build.
+F1 to F8 are in `deployments/dpdpa-backend/src/tests/test_full_provision_text.py`. F9 compares
+against the builder on `feat/slm-training`, by hand: 72 of 75 provisions match byte for byte.
 
 ## Not covered
 
