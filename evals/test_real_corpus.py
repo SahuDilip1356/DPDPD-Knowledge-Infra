@@ -193,3 +193,13 @@ def test_only_the_whole_golden_set_with_answers_held_out_passes_the_floor(how, m
     args = {"holdout": False} if how == "no_holdout" else {"golden_path": str(one)}
     assert real_corpus.run_real_corpus_suite(min_expected=0.0, write_baseline=True, **args) == 1
     assert not (tmp_path / "baseline.json").exists()
+
+
+def test_a_retrieval_outage_is_not_scored_as_a_refusal(monkeypatch, isolated):
+    monkeypatch.setattr(real_corpus, "ModelClient", FakeLive)
+
+    def down(self, _query):
+        raise real_corpus.StoreUnavailable("vector search failed")
+    monkeypatch.setattr(real_corpus.RecordingEngine, "retrieve_context", down)
+    assert real_corpus.run_real_corpus_suite(live=True, limit=6, max_cost_usd=5.0) == 3
+    assert not list(isolated.glob("real_corpus_*.json"))

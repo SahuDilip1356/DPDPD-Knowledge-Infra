@@ -42,8 +42,9 @@ def _reset_pinecone_host_cache() -> None:
 
 
 class StoreUnavailable(RuntimeError):
-    """The knowledge store could not be read and no earlier copy is held. An outage, not a
-    refusal: the API returns 503 rather than saying the law has no answer."""
+    """The law could not be searched: the store could not be read and no earlier copy is held,
+    or the vector search failed and no other lane found anything. An outage, not a refusal:
+    the API returns 503 rather than saying the law has no answer."""
 
 
 class GroundedReasoningEngine:
@@ -66,9 +67,10 @@ class GroundedReasoningEngine:
         self._retry_at = 0.0
         self._reading = threading.Lock()
 
-    def _query_pinecone_vectors(self, query: str) -> List[str]:
+    def _query_pinecone_vectors(self, query: str) -> Optional[List[str]]:
         """
-        Queries Pinecone REST API for matching KO URNs.
+        Queries Pinecone REST API for matching KO URNs. None means the search failed; an empty
+        list means it worked and nothing matched, or that no vector search is configured.
         """
         pinecone_key = os.getenv("PINECONE_API_KEY")
         index_name = os.getenv("PINECONE_INDEX_NAME", "dpdpa-knowledge")
@@ -94,10 +96,10 @@ class GroundedReasoningEngine:
                 status_res = requests.get(status_url, headers=headers, timeout=10)
                 if status_res.status_code != 200:
                     print(f"[Pinecone] Warning: Index '{index_name}' status check returned {status_res.status_code}.")
-                    return []
+                    return None
                 host = status_res.json().get("host")
                 if not host:
-                    return []
+                    return None
                 _PINECONE_HOSTS[index_name] = host
 
             # 2. Embed the search query
@@ -126,7 +128,7 @@ class GroundedReasoningEngine:
         except Exception as e:
             # Not the message: an embedding error can hold the request URL, and Gemini's holds the key.
             print(f"[Pinecone] Search failed ({type(e).__name__}). The other lanes carry on.")
-            return []
+            return None
 
     # ------------------------------------------------------------ the store
 
@@ -266,8 +268,12 @@ class GroundedReasoningEngine:
         signposts = index.signposts(query, SIGNPOST_ANSWERS)
         # Each lane has its own cut (a relevance floor for words, 0.35 for vectors). A question is
         # refused only when every lane is empty: few people ask in the Act's own words.
+        vectors = self._query_pinecone_vectors(query)
+        if vectors is None and not (exact or keyword or signposts):
+            raise StoreUnavailable("Vector search failed and no other lane found anything.")
+
         lanes = {
-            "vector": [urn for urn in self._query_pinecone_vectors(query) if urn in index.by_urn],
+            "vector": [urn for urn in vectors or [] if urn in index.by_urn],
             "keyword": keyword,
             "signpost": signposts,
         }

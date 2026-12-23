@@ -34,7 +34,7 @@ from sqlalchemy import update
 
 from src.reasoning.index_vectors import embedding_text
 from src.reasoning.model_client import MockModelClient, ModelClient, ModelUnavailable
-from src.reasoning.reasoning_engine import TOP_K, GroundedReasoningEngine
+from src.reasoning.reasoning_engine import TOP_K, GroundedReasoningEngine, StoreUnavailable
 from src.storage.db_client import DatabaseClient
 from src.storage.models import KnowledgeObject
 
@@ -179,7 +179,7 @@ class RecordingEngine(GroundedReasoningEngine):
 
     saved_vectors: Optional[SavedVectors] = None
 
-    def _query_pinecone_vectors(self, query: str) -> List[str]:
+    def _query_pinecone_vectors(self, query: str) -> Optional[List[str]]:
         urns = (self.saved_vectors.search(query, TOP_K) if self.saved_vectors
                 else super()._query_pinecone_vectors(query))
         self.last_path = "with vectors" if urns else "no vectors"
@@ -419,7 +419,7 @@ def run_real_corpus_suite(
                 except BudgetExceeded as exc:
                     stopped = str(exc)
                     break
-                except ModelUnavailable as exc:
+                except (ModelUnavailable, StoreUnavailable) as exc:
                     unavailable.append({"id": case["id"], "run_index": run + 1, "error": str(exc)})
                     streak += 1
                     if streak >= MAX_OUTAGE_STREAK:

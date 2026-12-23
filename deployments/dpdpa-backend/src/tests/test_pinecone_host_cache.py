@@ -59,7 +59,7 @@ def test_two_queries_make_one_host_lookup(calls):
 def test_a_failed_lookup_is_not_cached(calls):
     calls["fail_next_get"] = True
     engine = GroundedReasoningEngine(model_client=_Embedder())
-    assert engine._query_pinecone_vectors("breach") == []
+    assert engine._query_pinecone_vectors("breach") is None
     assert engine._query_pinecone_vectors("breach") == ["urn:ki:in:dpdp:act:2023:s8"]
     assert calls["get"] == 2
     engine._query_pinecone_vectors("consent")
@@ -75,5 +75,5 @@ def test_a_failed_query_drops_the_cached_host(calls, monkeypatch):
         return _Resp(503, {})
 
     monkeypatch.setattr(re_mod.requests, "post", failing_post)
-    assert engine._query_pinecone_vectors("breach") == []
+    assert engine._query_pinecone_vectors("breach") is None
     assert "dpdpa-knowledge" not in re_mod._PINECONE_HOSTS

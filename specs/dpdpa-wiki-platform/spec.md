@@ -22,7 +22,7 @@
    keyword and signpost lanes, 0.35 for vectors. A question is refused only when every
    lane is empty (Dilip, 2026-12-23). An object counts as Section 8 only if its URN is
    Section 8's. A store that cannot be read, with no earlier copy held, gives 503, not a
-   refusal.
+   refusal; so does a failed vector search when no other lane found anything.
 3. **Start dates in every context block.** `query()` takes `as_of_date` (default: today in
    India) and passes it to the prompt. Each block states the provision's status on that
    date, read from the stored object's `body.in_force_from`. The current `Date:` line,

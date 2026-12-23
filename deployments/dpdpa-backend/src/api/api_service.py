@@ -274,7 +274,7 @@ def post_query(request: QueryRequest) -> Dict:
     except StoreUnavailable:
         raise HTTPException(
             status_code=503,
-            detail="The law store is unavailable right now. Please try again shortly.",
+            detail="The law search is unavailable right now. Please try again shortly.",
         )
     except ModelUnavailable:
         # An outage is not a refusal: say so, so clients retry instead of trusting "no answer".

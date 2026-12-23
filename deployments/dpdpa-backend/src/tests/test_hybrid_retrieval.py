@@ -400,7 +400,7 @@ def test_a_failed_embedding_does_not_print_the_providers_url(monkeypatch, capsys
 
     def embed(_t):
         raise RuntimeError("failed: https://provider.example/embed?key=SECRET")
-    assert GroundedReasoningEngine(model_client=SimpleNamespace(embed=embed))._query_pinecone_vectors("q") == []
+    assert GroundedReasoningEngine(model_client=SimpleNamespace(embed=embed))._query_pinecone_vectors("q") is None
     assert "SECRET" not in capsys.readouterr().out
 
 
@@ -453,3 +453,36 @@ def test_a_gemini_embedding_error_never_holds_the_key(monkeypatch):
         mc.ModelClient.embed(client, "text")
     import traceback
     assert "SECRET" not in "".join(traceback.format_exception(caught.type, caught.value, caught.tb))
+
+
+@pytest.mark.parametrize("fails", ["lookup", "no host", "embedding", "query"])
+def test_a_vector_outage_is_an_outage_when_nothing_else_matched(fails, monkeypatch):
+    monkeypatch.setenv("PINECONE_API_KEY", "k")
+    monkeypatch.delenv("OFFLINE_MODE", raising=False)
+    monkeypatch.delenv("PINECONE_INDEX_NAME", raising=False)
+    re_mod._reset_pinecone_host_cache()
+
+    def reply(ok, body):
+        def check():
+            if not ok:
+                raise RuntimeError("HTTP 500")
+        return SimpleNamespace(status_code=200 if ok else 503, json=lambda: body, raise_for_status=check)
+
+    def embed(_t):
+        if fails == "embedding":
+            raise RuntimeError("HTTP 429")
+        return [0.1]
+    monkeypatch.setattr(re_mod.requests, "get", lambda *a, **k: reply(
+        fails != "lookup", {} if fails == "no host" else {"host": "h.example"}))
+    monkeypatch.setattr(re_mod.requests, "post", lambda *a, **k: reply(fails != "query", {"matches": []}))
+    db = DatabaseClient("sqlite:///:memory:")
+    db.supabase = None
+    for row in law():
+        db.publish_ko(row)
+    engine = GroundedReasoningEngine(db_client=db, model_client=SimpleNamespace(embed=embed))
+    with pytest.raises(re_mod.StoreUnavailable):
+        engine.query("mera data delete karwana hai kaise kare")
+    assert urns(engine.retrieve_context("What does Section 8 say?"))[0] == ACT + "8"  # other lanes carry on
+    fails = "nothing"
+    assert engine.retrieve_context("mera data delete karwana hai kaise kare") == []  # working, no match
+    re_mod._reset_pinecone_host_cache()
