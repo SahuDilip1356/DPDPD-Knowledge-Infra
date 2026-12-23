@@ -249,3 +249,13 @@ def test_review_07ed509_flagged(answer):
 def test_review_07ed509_not_flagged(answer):
     ok, _s, violations = _inspect(answer, "Breach deadlines?")
     assert ok, violations
+
+
+# Bugbot on 07ed509: a full stop before a tab or a non-breaking space ends a sentence
+@pytest.mark.parametrize("answer", [
+    "Report to CERT-In.\tThe DPDP Rules require notice within 6 hours.",
+    "Report to CERT-In.\u00a0the DPDP Rules require notice within 6 hours.",
+])
+def test_stop_before_tab_or_nbsp_splits(answer):
+    ok, _s, violations = _inspect(answer, "Is there a 6 hour rule?")
+    assert not ok and violations, violations

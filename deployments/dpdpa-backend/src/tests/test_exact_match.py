@@ -128,3 +128,9 @@ def test_review_a69fa3a_cases(query, expected):
 ])
 def test_review_fc6993b_aadhaar(query, expected):
     assert find_provisions(query, KNOWN) == expected
+
+
+# Bugbot on 07ed509: the full official Aadhaar Act title in brackets
+def test_aadhaar_full_title_in_brackets():
+    q = "आधार (वित्तीय और अन्य सहायिकियों, प्रसुविधाओं और सेवाओं का लक्षित परिदान) अधिनियम की धारा 8"
+    assert find_provisions(q, KNOWN) == []
