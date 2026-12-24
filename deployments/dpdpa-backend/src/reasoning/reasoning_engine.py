@@ -170,22 +170,28 @@ class GroundedReasoningEngine:
 
     def _read_store(self) -> None:
         wanted = self._wanted
-        try:
-            index = LawIndex(self._stored_objects()) if self.db_client else None
-            if not (index and index.by_urn) and self.git_ledger:
+        index, failed, keep_for = None, False, INDEX_TTL_S
+        if self.db_client:
+            try:
+                index = LawIndex(self._stored_objects())
+            except Exception as e:
+                failed = True
+                print(f"[Retrieval] Could not read the database ({type(e).__name__}).")
+        # The ledger stands in for a database with no law in it, or for one that cannot be read
+        # when there is no earlier copy. In the second case the database is tried again soon.
+        if self.git_ledger and not (index and index.by_urn) and not (failed and self._index):
+            try:
                 index = LawIndex(self._ledger_objects())
-        except Exception as e:
-            self._retry_at = time.monotonic() + RETRY_S
-            print(f"[Retrieval] Could not read the store ({type(e).__name__}). "
-                  f"{'Using the last good copy.' if self._index else 'Nothing can be retrieved.'}")
-            return
+                keep_for = RETRY_S if failed else INDEX_TTL_S
+            except Exception as e:
+                print(f"[Retrieval] Could not read the ledger ({type(e).__name__}).")
         if index and index.by_urn:
             self._index, self._loaded = index, wanted
-            self._index_expires = time.monotonic() + INDEX_TTL_S
+            self._index_expires = time.monotonic() + keep_for
         else:
             self._retry_at = time.monotonic() + RETRY_S
-            print("[Retrieval] The store holds no primary law."
-                  f"{' Using the last good copy.' if self._index else ''}")
+            print("[Retrieval] No primary law could be read. "
+                  f"{'Using the last good copy.' if self._index else 'Nothing can be retrieved.'}")
 
     @staticmethod
     def _searchable(rows: List[Dict]) -> List[Dict]:

@@ -553,3 +553,38 @@ def test_a_failed_embedding_never_carries_the_key(provider):
         client.embed("q")  # the bad header is refused before anything is sent
     assert "SECRET" not in "".join(traceback.format_exception(caught.type, caught.value, caught.tb, chain=True))
     assert str(caught.value) == f"{provider} embedding failed: InvalidHeader"
+
+
+def ledger_of(path, rows):
+    (path / "objects").mkdir()
+    for n, row in enumerate(rows):
+        (path / "objects" / f"{n}.json").write_text(json.dumps(row))
+    return SimpleNamespace(base_dir=str(path))
+
+
+def test_the_git_ledger_answers_while_the_database_is_down_and_hands_back_after(tmp_path, monkeypatch):
+    engine, store = supabase_engine([{**r, "title": "from the database"} for r in law()])
+    engine.git_ledger = ledger_of(tmp_path, law())
+    now = [1000.0]
+    monkeypatch.setattr(re_mod.time, "monotonic", lambda: now[0])
+    store.down = True
+    assert [r["title"] for r in engine.retrieve_context("consent")] == ["Section 6 — Consent"]
+    store.down, now[0] = False, now[0] + 31  # not the ten minutes a good read is kept
+    assert [r["title"] for r in engine.retrieve_context("consent")] == ["from the database"]
+
+
+def test_a_later_outage_keeps_the_database_copy_rather_than_the_ledger(tmp_path, monkeypatch):
+    engine, store = supabase_engine([{**r, "title": "from the database"} for r in law()])
+    engine.git_ledger = ledger_of(tmp_path, law())
+    now = [1000.0]
+    monkeypatch.setattr(re_mod.time, "monotonic", lambda: now[0])
+    engine.retrieve_context("consent")
+    store.down, now[0] = True, now[0] + 601
+    assert [r["title"] for r in engine.retrieve_context("consent")] == ["from the database"]
+
+
+def test_a_failed_database_and_an_empty_ledger_is_an_outage(tmp_path):
+    engine, store = supabase_engine(law())
+    engine.git_ledger, store.down = ledger_of(tmp_path, []), True
+    with pytest.raises(re_mod.StoreUnavailable):
+        engine.retrieve_context("consent")
