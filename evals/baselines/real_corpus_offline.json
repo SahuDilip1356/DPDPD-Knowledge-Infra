@@ -3,15 +3,17 @@
   "holdout": true,
   "summary": {
     "runs": 64,
-    "passed": 17,
+    "passed": 6,
     "cited_subset_retrieved": 1.0,
     "no_nonexistent_provision": 1.0,
-    "provision_recall_mean": 0.4472,
-    "provision_recall_full": 0.25,
+    "only_primary_returned": 1.0,
+    "provision_recall_mean": 0.325,
+    "provision_recall_full": 0.1,
     "answered_when_supported": 1.0,
-    "refused_when_unsupported": 0.5,
-    "retrieved_count_mean": 4.6562,
-    "expected_in_retrieved": 0.725,
-    "prompt_tokens_est_mean": 2502
+    "refused_when_unsupported": 0.0,
+    "retrieved_count_mean": 9.8906,
+    "expected_in_retrieved": 0.9139,
+    "prompt_tokens_est_mean": 4761,
+    "model_unavailable": 0
   }
 }

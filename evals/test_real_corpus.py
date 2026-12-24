@@ -7,7 +7,7 @@ import socket
 import pytest
 
 import evals.runner  # noqa: F401  puts the deployed backend first on sys.path
-from evals import real_corpus
+from evals import embeddings, real_corpus
 from evals.scorers import nonexistent_provisions, provision_mentions
 from src.reasoning.model_client import ModelClient
 
@@ -128,3 +128,97 @@ def test_partial_outage_is_counted_and_fails_the_gate(monkeypatch, isolated):
     result = report(isolated)
     assert result["summary"]["model_unavailable"] == 1 and result["summary"]["runs"] == 2
     assert any("not measured" in f for f in result["gate_failures"])
+
+
+# ---------------------------------------------------------------- T4: the retrieval gate (AC4, E4)
+
+GOOD = {"cited_subset_retrieved": 1.0, "no_nonexistent_provision": 1.0, "only_primary_returned": 1.0,
+        "expected_in_retrieved": 0.86, "refused_when_unsupported": 0.0}
+
+
+def test_ac4_the_gate_passes_only_at_or_above_the_floor():
+    assert real_corpus.check_gates(GOOD, None, 0.85) == []
+    [failure] = real_corpus.check_gates({**GOOD, "expected_in_retrieved": 0.849}, None, 0.85)
+    assert "expected_in_retrieved" in failure
+    assert real_corpus.check_gates({**GOOD, "expected_in_retrieved": None}, None, 0.85)
+
+
+def test_ac4_anything_but_primary_law_fails_the_run():
+    [failure] = real_corpus.check_gates({**GOOD, "only_primary_returned": 0.98}, None)
+    assert "only_primary_returned" in failure
+
+
+def test_live_refusals_have_their_own_floor():
+    assert real_corpus.check_gates(GOOD, None, 0.85, 0.5)
+    assert real_corpus.check_gates({**GOOD, "refused_when_unsupported": 0.5}, None, 0.85, 0.5) == []
+
+
+def test_ac4_a_run_below_the_floor_exits_non_zero_and_writes_no_baseline(monkeypatch, tmp_path):
+    monkeypatch.setattr(real_corpus, "BASELINE_PATH", str(tmp_path / "baseline.json"))
+    assert real_corpus.run_real_corpus_suite(limit=3, min_expected=1.01, write_baseline=True) == 1
+    assert real_corpus.run_real_corpus_suite(limit=3, write_baseline=True) == 0
+    assert not (tmp_path / "baseline.json").exists()
+
+
+def test_saved_embeddings_cover_every_provision_and_question():
+    saved = embeddings.load()["vectors"]
+    assert {embeddings.key(t) for t in embeddings.wanted()} == set(saved)
+
+
+def test_a_changed_text_stops_the_run_instead_of_scoring_stale_vectors():
+    vectors = embeddings.SavedVectors([])
+    with pytest.raises(KeyError, match="no saved embedding"):
+        vectors.search("a question nobody embedded", 10)
+
+
+def test_packing_keeps_the_direction_of_a_vector():
+    assert embeddings.unpack(embeddings.pack([3.0, 4.0])) == pytest.approx([0.6, 0.8])
+
+
+def test_a_partial_run_cannot_pass_the_retrieval_floor():
+    assert real_corpus.run_real_corpus_suite(limit=1, min_expected=0.0) == 1
+
+
+def test_a_baseline_is_never_written_with_the_answers_left_in(monkeypatch, tmp_path):
+    monkeypatch.setattr(real_corpus, "BASELINE_PATH", str(tmp_path / "baseline.json"))
+    real_corpus.run_real_corpus_suite(holdout=False, min_expected=0.0, write_baseline=True)
+    assert not (tmp_path / "baseline.json").exists()
+
+
+@pytest.mark.parametrize("how", ["no_holdout", "other_dataset"])
+def test_only_the_whole_golden_set_with_answers_held_out_passes_the_floor(how, monkeypatch, tmp_path):
+    monkeypatch.setattr(real_corpus, "BASELINE_PATH", str(tmp_path / "baseline.json"))
+    one = tmp_path / "one.jsonl"
+    one.write_text(json.dumps(real_corpus.load_golden(real_corpus.GOLDEN_PATH)[0]) + "\n")
+    args = {"holdout": False} if how == "no_holdout" else {"golden_path": str(one)}
+    assert real_corpus.run_real_corpus_suite(min_expected=0.0, write_baseline=True, **args) == 1
+    assert not (tmp_path / "baseline.json").exists()
+
+
+def test_a_retrieval_outage_is_not_scored_as_a_refusal(monkeypatch, isolated):
+    monkeypatch.setattr(real_corpus, "ModelClient", FakeLive)
+
+    def down(self, _query):
+        raise real_corpus.StoreUnavailable("vector search failed")
+    monkeypatch.setattr(real_corpus.RecordingEngine, "retrieve_context", down)
+    assert real_corpus.run_real_corpus_suite(live=True, limit=6, max_cost_usd=5.0) == 3
+    assert not list(isolated.glob("real_corpus_*.json"))
+
+
+def test_a_run_that_falls_below_the_baseline_never_replaces_it(monkeypatch, tmp_path):
+    with open(real_corpus.BASELINE_PATH) as f:
+        better = json.load(f)
+    better["summary"]["provision_recall_mean"] = 0.99
+    path = tmp_path / "baseline.json"
+    path.write_text(json.dumps(better))
+    monkeypatch.setattr(real_corpus, "BASELINE_PATH", str(path))
+    assert real_corpus.run_real_corpus_suite(
+        min_expected=0.85, baseline_path=str(path), write_baseline=True) == 1
+    assert json.loads(path.read_text()) == better
+
+
+def test_a_passing_run_writes_the_baseline(monkeypatch, tmp_path):
+    path = tmp_path / "baseline.json"
+    monkeypatch.setattr(real_corpus, "BASELINE_PATH", str(path))
+    assert real_corpus.run_real_corpus_suite(min_expected=0.85, write_baseline=True) == 0
+    assert json.loads(path.read_text())["summary"]["expected_in_retrieved"] >= 0.85

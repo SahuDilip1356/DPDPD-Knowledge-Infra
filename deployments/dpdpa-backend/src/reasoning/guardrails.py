@@ -2,6 +2,7 @@
 Deterministic request and response guardrails for the live reasoning path.
 """
 
+import bisect
 import re
 from typing import Any, Dict, List, Optional, Set, Tuple
 
@@ -50,6 +51,114 @@ INDIAN_PAN_REGEX = re.compile(r"\b[A-Z]{5}[0-9]{4}[A-Z]\b")
 URN_REGEX = re.compile(r"urn:ki:[a-zA-Z0-9_:\-]+")
 
 
+# Terms the DPDP Act and Rules do not use, and deadlines they do not set
+# (spec dpdpa-wiki-platform, T6, AC7). Each is (pattern, phrase shown in the violation).
+FOREIGN_TERMS = [
+    (re.compile(r"\bDSARs?\b|\bdata subject access requests?\b", re.I), "DSAR"),
+    (re.compile(r"\blegitimate interests?\b", re.I), "legitimate interest"),
+    # "data subject" inside "data subject access request" belongs to the DSAR term.
+    (re.compile(r"\bdata subjects?\b(?!\s+access\s+requests?)", re.I), "data subject"),
+    (re.compile(r"\bdata controllers?\b", re.I), "data controller"),
+]
+
+# The only wordings in which an answer may use those terms: to say the Act lacks them
+# or to name the GDPR's word for an Act concept. An allow-list, not a negation
+# heuristic (REVIEW.md rule 2; Dilip, 22 Dec 2026): any other use is flagged, and a
+# correct answer worded another way is marked ungrounded until its phrase is added here.
+_TERMS = {
+    "DSAR": ["DSAR", "DSARs", "data subject access request", "data subject access requests"],
+    "legitimate interest": ["legitimate interest", "legitimate interests"],
+    "data subject": ["data subject", "data subjects"],
+    "data controller": ["data controller", "data controllers"],
+}
+_ALLOWED_TEMPLATES = [
+    "there is no {t} ground",
+    "there is no {t} basis",
+    "has no {t} ground",
+    "has no {t} basis",
+    "no general {t} ground",
+    "does not recognise {t}",
+    "does not recognize {t}",
+    "does not use the term {t}",
+    "does not use the term \"{t}\"",
+]
+# Naming the GDPR's word for an Act concept is allowed only for the two role terms;
+# a ground or a request type named that way could still be asserted to apply.
+_NAMING_TEMPLATES = ["called a {t} in the GDPR", "called the {t} in the GDPR", "called {t} in the GDPR"]
+_NAMING_TERMS = ["data subject", "data subjects", "data controller", "data controllers"]
+ALLOWED_PHRASES = sorted(
+    {tpl.format(t=v).lower() for vs in _TERMS.values() for v in vs for tpl in _ALLOWED_TEMPLATES}
+    | {tpl.format(t=v).lower() for v in _NAMING_TERMS for tpl in _NAMING_TEMPLATES},
+    key=len, reverse=True,
+)
+
+# The 6-hour check reads a normalised copy of the answer that keeps every position:
+# each whitespace character becomes one space and Devanagari digits become ASCII ones.
+# One short pattern then matches "6" or "six" (or छह), an optional "(6)"/"(six)", an
+# optional dash and the unit, in English or Hindi.
+_NORMALISE = {ord(c): " " for c in "\t\n\r\f\v\u00a0\u2007\u202f\u2028\u2029"}
+_NORMALISE.update({0x0966 + d: str(d) for d in range(10)})
+SIX_HOURS = re.compile(
+    r"(?<!\w)(?:6|six|छह|छः|छ:)\s*(?:\((?:6|six|छह|छः|छ:)\)\s*)?(?:[-\u2010-\u2015]\s*)?"
+    r"(?:hours?|hrs?|घ(?:ं|ण्|न्)ट(?:े|ों|ा))(?![a-z0-9])", re.I)
+# CERT-In's 6-hour rule is the only 6-hour reporting deadline in Indian law;
+# a 6-hour mention is allowed only in a sentence that names CERT-In.
+CERT_IN = re.compile(r"(?<![a-z])CERT-?In(?![a-z])|सर्ट-?इन", re.I)
+# Sentences end at a line break, ; ! ?, the danda, or a full stop followed by a space,
+# the end, or a capital, after any closing quote, bracket or markdown mark (so URLs, emails, "i.e.,", and "8.6" stay inside one sentence;
+# an ellipsis, "..." or "…", ends one only before a capital, a Devanagari letter after a space, or the end;
+# before lowercase text it is a pause).
+SENTENCE_END = re.compile(r"[\n;!?\u0964\u0965]|(?<!\.)\.(?!\.)(?=[\"'\u201d\u2019)\]*_`]*(?:\s|$|[A-Z\[\u0900-\u0965\u0970-\u097f]))"
+    r"|(?:(?<=\.)\.(?!\.)|\u2026)(?=[\"'\u201d\u2019)\]*_`]*(?:\s*[\"'\u201c\u2018(*_`]*(?:$|[A-Z\[])|\s+[\"'\u201c\u2018(*_`]*[\u0900-\u0965\u0970-\u097f]))")
+
+
+def _allowed_spans(text: str) -> List[Tuple[int, int]]:
+    low = text.lower()
+    spans = []
+    for phrase in ALLOWED_PHRASES:
+        start = low.find(phrase)
+        while start != -1:
+            spans.append((start, start + len(phrase)))
+            start = low.find(phrase, start + 1)
+    return spans
+
+
+def foreign_terms(answer: str, query: str) -> List[str]:
+    """Phrases in the answer that import another law's terms or misplace a deadline.
+
+    A term the asker used is not flagged (the answer may echo it). Otherwise every
+    occurrence must sit inside one of ALLOWED_PHRASES. Every 6-hour mention is
+    flagged unless its sentence names CERT-In.
+    """
+    text = re.sub(r"\s+", " ", answer or "")
+    spans = _allowed_spans(text)
+    found: List[str] = []
+    for pattern, phrase in FOREIGN_TERMS:
+        if phrase in found or pattern.search(query or ""):
+            continue
+        for m in pattern.finditer(text):
+            if not any(a <= m.start() and m.end() <= b for a, b in spans):
+                found.append(phrase)
+                break
+    raw = answer or ""
+    flat = raw.translate(_NORMALISE)
+    ends = [m.start() for m in SENTENCE_END.finditer(raw)]
+    for m in SIX_HOURS.finditer(flat):
+        k = bisect.bisect_left(ends, m.start())
+        j = bisect.bisect_left(ends, m.end())
+        start = ends[k - 1] + 1 if k else 0
+        stop = ends[j] if j < len(ends) else len(raw)
+        # A line break inside the phrase ("6\nhours") is wrapping, not a sentence end; any
+        # other sentence end inside it means it belongs to no sentence that names CERT-In.
+        wrapped_only = all(raw[e] == "\n" for e in ends[k:j])
+        if wrapped_only and CERT_IN.search(flat[start:stop]):
+            continue
+        phrase = re.sub(r"\s+", " ", m.group(0).lower())
+        if phrase not in found:
+            found.append(phrase)
+    return found
+
+
 class InputGuardrail:
     """Fast pre-flight checks that do not invoke a model."""
 
@@ -71,7 +180,7 @@ class OutputGuardrail:
 
     @staticmethod
     def inspect(
-        parsed_response: Dict[str, Any], retrieved_urns: Set[str]
+        parsed_response: Dict[str, Any], retrieved_urns: Set[str], query: str = ""
     ) -> Tuple[bool, Dict[str, Any], List[str]]:
         violations: List[str] = []
         sanitized = dict(parsed_response) if isinstance(parsed_response, dict) else {}
@@ -112,6 +221,11 @@ class OutputGuardrail:
             sanitized["sufficient_evidence"] = False
 
         answer_text = sanitized["answer"]
+        imported = foreign_terms(answer_text, query)
+        if imported:
+            violations.append(f"FOREIGN_TERMS: {imported}")
+            sanitized["sufficient_evidence"] = False
+
         if CREDIT_CARD_REGEX.search(answer_text):
             violations.append("PII_CREDIT_CARD_DETECTED")
             answer_text = CREDIT_CARD_REGEX.sub("[REDACTED_CC]", answer_text)

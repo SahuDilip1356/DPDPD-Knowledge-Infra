@@ -1,8 +1,7 @@
 """
-Keyword ranker — the retrieval fallback when vector search is unavailable.
+Keyword ranker — the BM25 search behind retrieval's keyword and signpost lanes.
 
-BM25 over each Knowledge Object's title, summary and entities, capped at the same
-top-k as the Pinecone path. A relevance floor keeps an object only when it matches
+A relevance floor keeps an object only when it matches
 enough of the query's informative words (by IDF weight). A query word that no object
 contains weighs as much as the rarest word that one does, so a question whose key
 term is absent from the corpus retrieves nothing and the engine refuses instead of
@@ -14,7 +13,7 @@ import re
 from collections import Counter
 from typing import Callable, Dict, List, Sequence
 
-TOP_K = 5              # matches the Pinecone query's topK
+TOP_K = 5              # objects returned unless the caller asks for another number
 MIN_COVERAGE = 0.2     # share of the query's IDF weight an object must match
 K1, B = 1.5, 0.75      # standard BM25 parameters
 
@@ -46,9 +45,43 @@ def tokenize(text: str) -> List[str]:
 
 
 def ko_text(ko: Dict) -> str:
-    """The fields the fallback searches: title, summary and entities."""
+    """The fields an answer is searched by: title, summary and entities."""
     entities = ko.get("entities") or []
     return f"{ko.get('title') or ''} {ko.get('summary') or ''} {' '.join(map(str, entities))}"
+
+
+class Bm25Index:
+    """BM25 over a fixed set of objects, tokenized once so it can be searched many times."""
+
+    def __init__(self, docs: Sequence[Dict], text_of: Callable[[Dict], str] = ko_text):
+        self.docs = list(docs)
+        self._terms = [Counter(tokenize(text_of(d))) for d in self.docs]
+        self._lengths = [sum(tf.values()) for tf in self._terms]
+        self._avg_len = (sum(self._lengths) / len(self.docs) if self.docs else 0) or 1.0
+
+    def search(self, query: str, top_k: int = TOP_K, min_coverage: float = MIN_COVERAGE) -> List[Dict]:
+        """At most top_k docs, best first, each clearing the relevance floor."""
+        terms = list(dict.fromkeys(tokenize(query)))
+        if not terms or not self.docs:
+            return []
+
+        n = len(self.docs)
+        df = {t: max(sum(t in tf for tf in self._terms), 1) for t in terms}
+        # df floored at 1: an unseen word weighs like the rarest seen one. Unfloored, it would
+        # outweigh every matched word in a small corpus and nothing could clear the floor.
+        idf = {t: math.log(1 + (n - df[t] + 0.5) / (df[t] + 0.5)) for t in terms}
+        query_weight = sum(idf.values())
+
+        scored = []
+        for i, tf in enumerate(self._terms):
+            matched = [t for t in terms if t in tf]
+            if not matched or sum(idf[t] for t in matched) / query_weight < min_coverage:
+                continue
+            length_norm = K1 * (1 - B + B * self._lengths[i] / self._avg_len)
+            score = sum(idf[t] * tf[t] * (K1 + 1) / (tf[t] + length_norm) for t in matched)
+            scored.append((score, i))
+        scored.sort(key=lambda s: (-s[0], s[1]))
+        return [self.docs[i] for _, i in scored[:top_k]]
 
 
 def rank_by_relevance(
@@ -59,26 +92,4 @@ def rank_by_relevance(
     min_coverage: float = MIN_COVERAGE,
 ) -> List[Dict]:
     """Return at most top_k docs, best first, each clearing the relevance floor."""
-    terms = list(dict.fromkeys(tokenize(query)))
-    if not terms or not docs:
-        return []
-
-    doc_terms = [Counter(tokenize(text_of(d))) for d in docs]
-    n = len(docs)
-    avg_len = sum(sum(tf.values()) for tf in doc_terms) / n or 1.0
-    df = Counter(t for tf in doc_terms for t in terms if t in tf)
-    # df floored at 1: an unseen word weighs like the rarest seen one. Unfloored, it would
-    # outweigh every matched word in a small corpus and nothing could clear the floor.
-    idf = {t: math.log(1 + (n - max(df[t], 1) + 0.5) / (max(df[t], 1) + 0.5)) for t in terms}
-    query_weight = sum(idf.values())
-
-    scored = []
-    for i, tf in enumerate(doc_terms):
-        matched = [t for t in terms if t in tf]
-        if not matched or sum(idf[t] for t in matched) / query_weight < min_coverage:
-            continue
-        length_norm = K1 * (1 - B + B * sum(tf.values()) / avg_len)
-        score = sum(idf[t] * tf[t] * (K1 + 1) / (tf[t] + length_norm) for t in matched)
-        scored.append((score, i))
-    scored.sort(key=lambda s: (-s[0], s[1]))
-    return [docs[i] for _, i in scored[:top_k]]
+    return Bm25Index(docs, text_of).search(query, top_k, min_coverage)
