@@ -97,7 +97,7 @@ class _FakeSupabaseQuery:
     def is_(self, *_args):
         return self
 
-    order = range = is_
+    gte = order = limit = is_
 
     def execute(self):
         return SimpleNamespace(data=self.rows)

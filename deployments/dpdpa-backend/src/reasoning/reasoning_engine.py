@@ -25,6 +25,9 @@ from src.reasoning.provision_text import shown_text
 from src.reasoning.tracer import TraceContext
 
 TOP_K = 10            # provisions returned, and asked of each lane
+# The vector index does not record which objects are primary, so it is asked for many more
+# than are used, and the ones that are not law are dropped here. IDs only, so this is cheap.
+VECTOR_CANDIDATES = 1000
 SIGNPOST_ANSWERS = 5  # answers whose citations are followed
 LAW_TYPES = ["Act", "Rule"]  # the types build_knowledge_objects gives primary law
 INDEX_TTL_S = 600     # how long the in-process copy of the store is used
@@ -109,7 +112,7 @@ class GroundedReasoningEngine:
             query_url = f"https://{host}/query"
             payload = {
                 "vector": query_vector,
-                "topK": TOP_K,
+                "topK": VECTOR_CANDIDATES,
                 "filter": {"type": {"$in": LAW_TYPES}},
                 "includeMetadata": False
             }
@@ -217,15 +220,20 @@ class GroundedReasoningEngine:
     def _stored_objects(self) -> List[Dict]:
         """Every active object in the database, as plain dicts."""
         if getattr(self.db_client, "supabase", None):
+            # Each page starts at the last URN read, not at a row count: publishing closes old
+            # versions, which would shift a count and skip law. Repeats are dropped later.
             rows: List[Dict] = []
+            start = ""
             while True:
                 page = (self.db_client.supabase.table("knowledge_objects").select("*")
-                        .is_("system_time_end", "null").order("urn")
-                        .range(len(rows), len(rows) + STORE_PAGE - 1).execute()).data or []
+                        .is_("system_time_end", "null").gte("urn", start)
+                        .order("urn").order("version").limit(STORE_PAGE).execute()).data or []
                 rows += page
                 if len(page) < STORE_PAGE:
-                    break
-            return self._searchable(rows)
+                    return self._searchable(rows)
+                if page[-1]["urn"] == start:
+                    raise RuntimeError("one URN fills a whole page")
+                start = page[-1]["urn"]
 
         from src.storage.models import KnowledgeObject
         session = self.db_client.Session()
@@ -276,7 +284,7 @@ class GroundedReasoningEngine:
             raise StoreUnavailable("Vector search failed and no other lane found anything.")
 
         lanes = {
-            "vector": [urn for urn in vectors or [] if urn in index.by_urn],
+            "vector": [urn for urn in vectors or [] if urn in index.by_urn][:TOP_K],
             "keyword": keyword,
             "signpost": signposts,
         }

@@ -160,7 +160,7 @@ def test_results_are_capped_at_ten():
     assert len(engine_for(many).retrieve_context("personal data processing")) == 10
 
 
-def test_pinecone_is_asked_for_ten_law_vectors_only(monkeypatch):
+def test_pinecone_is_asked_for_law_types_with_room_for_objects_that_are_not_primary(monkeypatch):
     monkeypatch.setenv("PINECONE_API_KEY", "k")
     monkeypatch.delenv("OFFLINE_MODE", raising=False)
     monkeypatch.setitem(re_mod._PINECONE_HOSTS, "dpdpa-knowledge", "h.example")
@@ -172,7 +172,7 @@ def test_pinecone_is_asked_for_ten_law_vectors_only(monkeypatch):
         return SimpleNamespace(raise_for_status=lambda: None, json=lambda: {"matches": []})
     monkeypatch.setattr(re_mod.requests, "post", post)
     GroundedReasoningEngine(model_client=SimpleNamespace(embed=lambda t: [0.1]))._query_pinecone_vectors("q")
-    assert sent["topK"] == 10
+    assert sent["topK"] == 1000
     assert sent["filter"] == {"type": {"$in": ["Act", "Rule"]}}
 
 
@@ -189,16 +189,22 @@ class Store:
     def is_(self, *_a): return self
     def order(self, *_a): return self
 
-    def range(self, a, b):
-        self.span = (a, b)
+    def gte(self, column, value):
+        assert column == "urn"
+        self.start = value
+        return self
+
+    def limit(self, n):
+        self.size = n
         return self
 
     def execute(self):
         if self.down:
             raise RuntimeError("store down")
         self.reads += 1
-        a, b = self.span
-        return SimpleNamespace(data=self.rows[a:b + 1])
+        rows = sorted((r for r in self.rows if str(r["urn"]) >= self.start and not r.get("system_time_end")),
+                      key=lambda r: (str(r["urn"]), str(r["version"])))
+        return SimpleNamespace(data=rows[:self.size])
 
 
 def supabase_engine(rows):
@@ -504,3 +510,46 @@ def test_malformed_nested_metadata_is_skipped_too(damage, store, capsys):
 def test_a_row_without_a_usable_identity_is_skipped(damage):
     engine, _ = supabase_engine([{**ko("urn:x:bad", "consent", "consent"), **damage}] + law())
     assert urns(engine.retrieve_context("consent")) == [ACT + "6"]
+
+
+def test_law_is_found_behind_many_closer_vectors_that_are_not_primary():
+    """The vector index does not say which objects are primary, so ten closer blogs must not hide the law."""
+    closer = [f"urn:x:blog:{n}" for n in range(40)]
+    got = engine_for(law(), vectors=closer + [ACT + "6"]).retrieve_context("zzz qqq")
+    assert urns(got) == [ACT + "6"]
+
+
+def test_the_vector_lane_still_gives_at_most_ten():
+    many = [ko(ACT + str(n), f"Section {n}", "text", label=f"S{n}") for n in range(1, 21)]
+    assert len(engine_for(many, vectors=[r["urn"] for r in many]).retrieve_context("zzz qqq")) == 10
+
+
+def test_law_published_while_the_store_is_being_read_is_not_lost(monkeypatch):
+    """The publisher adds a new version and closes the old one, which can happen between two pages."""
+    monkeypatch.setattr(re_mod, "STORE_PAGE", 3)
+    engine, store = supabase_engine(law())
+    first = min(store.rows, key=lambda r: r["urn"])
+    store.rows.append({**first, "version": 2, "title": "new version"})
+    read = store.execute
+
+    def execute():
+        page = read()
+        first["system_time_end"] = "2026-12-24"  # closed once the first page is out
+        return page
+    store.execute = execute
+    index = engine._law_index()
+    assert set(index.by_urn) == {r["urn"] for r in law()}
+    assert index.by_urn[first["urn"]]["title"] == "new version"
+
+
+@pytest.mark.parametrize("provider", ["OpenAI", "OpenRouter"])
+def test_a_failed_embedding_never_carries_the_key(provider):
+    import traceback
+    from src.reasoning.model_client import ModelClient
+    client = ModelClient.__new__(ModelClient)
+    client.gemini_key, client.oai_key, client.oai_provider = None, "SECRET\nKEY", provider
+    client.oai_base, client.oai_embed_model = "http://127.0.0.1:9", "m"
+    with pytest.raises(RuntimeError) as caught:
+        client.embed("q")  # the bad header is refused before anything is sent
+    assert "SECRET" not in "".join(traceback.format_exception(caught.type, caught.value, caught.tb, chain=True))
+    assert str(caught.value) == f"{provider} embedding failed: InvalidHeader"

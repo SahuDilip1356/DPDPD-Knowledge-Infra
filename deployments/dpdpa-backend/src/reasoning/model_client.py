@@ -534,7 +534,9 @@ class ModelClient:
             result = response.json()
             return result["data"][0]["embedding"]
         except Exception as e:
-            raise RuntimeError(f"{self.oai_provider} embedding failed: {str(e)}")
+            # A refused header is quoted in the message, and the header holds the key.
+            status = getattr(getattr(e, "response", None), "status_code", None)
+            raise RuntimeError(f"{self.oai_provider} embedding failed: {status or type(e).__name__}") from None
 
 
 class MockModelClient(ModelClient):
