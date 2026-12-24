@@ -534,9 +534,10 @@ def run_real_corpus_suite(
     if write_baseline:
         if live:
             print("[real-corpus] Not writing a baseline from a live run: the gate is offline.")
-        elif min_expected is None or not whole or check_gates(summary, None, min_expected):
-            print("[real-corpus] Not writing a baseline: it needs a full run, answers held out, that passes "
-                  "--min-expected-in-retrieved and every invariant.")
+        elif min_expected is None or failures:
+            print("[real-corpus] Not writing a baseline: it needs a run with --min-expected-in-retrieved "
+                  "that passes every gate, the current baseline included. To accept a lower number on "
+                  "purpose, delete the baseline file first, so the change shows in the diff.")
         else:
             os.makedirs(os.path.dirname(BASELINE_PATH), exist_ok=True)
             with open(BASELINE_PATH, "w") as f:

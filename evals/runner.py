@@ -265,7 +265,7 @@ if __name__ == "__main__":
     real.add_argument("--baseline", type=str, default=None,
                       help="Baseline to hold offline metrics to (default: evals/baselines/real_corpus_offline.json)")
     real.add_argument("--write-baseline", action="store_true",
-                      help="Record this offline run as the new baseline")
+                      help="Record this offline run as the new baseline, if it passes every gate")
     real.add_argument("--min-expected-in-retrieved", type=float, default=None,
                       help="Fail unless retrieval finds at least this share of the expected law (0 to 1)")
     real.add_argument("--min-refused", type=float, default=None,

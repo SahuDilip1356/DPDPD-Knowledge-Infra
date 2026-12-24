@@ -486,3 +486,21 @@ def test_a_vector_outage_is_an_outage_when_nothing_else_matched(fails, monkeypat
     fails = "nothing"
     assert engine.retrieve_context("mera data delete karwana hai kaise kare") == []  # working, no match
     re_mod._reset_pinecone_host_cache()
+
+
+@pytest.mark.parametrize("store", ["supabase", "sqlite"])
+@pytest.mark.parametrize("damage", [{"provision": ["S6"]}, {"provision": {"a": 1}}, {"full_text": ["consent"]}])
+def test_malformed_nested_metadata_is_skipped_too(damage, store, capsys):
+    bad = ko("urn:x:bad", "consent", "consent")
+    bad["body"].update(damage)
+    engine = supabase_engine([bad] + law())[0] if store == "supabase" else engine_for([bad] + law())
+    got = engine.retrieve_context("consent")
+    assert urns(got) == [ACT + "6"]
+    engine.construct_grounded_prompt("consent", got)
+    assert "urn:x:bad" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("damage", [{"version": "2"}, {"version": None}, {"urn": None}, {"urn": 7}])
+def test_a_row_without_a_usable_identity_is_skipped(damage):
+    engine, _ = supabase_engine([{**ko("urn:x:bad", "consent", "consent"), **damage}] + law())
+    assert urns(engine.retrieve_context("consent")) == [ACT + "6"]

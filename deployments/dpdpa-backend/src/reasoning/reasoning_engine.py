@@ -19,7 +19,7 @@ from typing import Dict, List, Optional, Tuple
 from src.reasoning.exact_match import find_provisions
 from src.reasoning.fusion import fuse
 from src.reasoning.guardrails import InputGuardrail, OutputGuardrail
-from src.reasoning.keyword_index import LAW, SIGNPOST, LawIndex
+from src.reasoning.keyword_index import LAW, SIGNPOST, LawIndex, inner_body
 from src.reasoning.model_client import MockModelClient
 from src.reasoning.provision_text import shown_text
 from src.reasoning.tracer import TraceContext
@@ -196,7 +196,10 @@ class GroundedReasoningEngine:
                 body = row["body"]
                 entities = row.get("entities") or (body.get("entities") if isinstance(body, dict) else None) or []
                 impact = row.get("business_impact") or {}
-                if not (isinstance(body, dict) and isinstance(row["title"], str)
+                if not (isinstance(body, dict) and isinstance(row["urn"], str)
+                        and isinstance(row["version"], int) and isinstance(row["title"], str)
+                        and all(isinstance(inner_body(row).get(k), (str, type(None)))
+                                for k in ("provision", "full_text"))
                         and isinstance(row["summary"], str) and isinstance(entities, list)
                         and isinstance(impact, dict) and isinstance(row["evidence"], list)
                         and all(isinstance(item, dict) and isinstance(item.get("coordinates") or {}, dict)

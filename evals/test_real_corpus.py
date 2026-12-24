@@ -203,3 +203,22 @@ def test_a_retrieval_outage_is_not_scored_as_a_refusal(monkeypatch, isolated):
     monkeypatch.setattr(real_corpus.RecordingEngine, "retrieve_context", down)
     assert real_corpus.run_real_corpus_suite(live=True, limit=6, max_cost_usd=5.0) == 3
     assert not list(isolated.glob("real_corpus_*.json"))
+
+
+def test_a_run_that_falls_below_the_baseline_never_replaces_it(monkeypatch, tmp_path):
+    with open(real_corpus.BASELINE_PATH) as f:
+        better = json.load(f)
+    better["summary"]["provision_recall_mean"] = 0.99
+    path = tmp_path / "baseline.json"
+    path.write_text(json.dumps(better))
+    monkeypatch.setattr(real_corpus, "BASELINE_PATH", str(path))
+    assert real_corpus.run_real_corpus_suite(
+        min_expected=0.85, baseline_path=str(path), write_baseline=True) == 1
+    assert json.loads(path.read_text()) == better
+
+
+def test_a_passing_run_writes_the_baseline(monkeypatch, tmp_path):
+    path = tmp_path / "baseline.json"
+    monkeypatch.setattr(real_corpus, "BASELINE_PATH", str(path))
+    assert real_corpus.run_real_corpus_suite(min_expected=0.85, write_baseline=True) == 0
+    assert json.loads(path.read_text())["summary"]["expected_in_retrieved"] >= 0.85
