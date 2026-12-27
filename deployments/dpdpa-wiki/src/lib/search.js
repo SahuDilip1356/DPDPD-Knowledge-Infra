@@ -77,14 +77,16 @@ export function find(typed, today = new Date()) {
   if (!keys.length) return [];
   const label = named(text.slice(0, 200));
   const whole = keys.join(" ");
+  const asTyped = split(text).join(" ");
   return entries()
     .map((e, i) => {
       if (e.fits && !e.fits(text)) return { e, score: 0, i };
       let score = 0;
       for (const k of keys) score += hit(e.inTitle, k) ? 3 : hit(e.inWords, k) ? 4 : 0;
-      if (score && i === 0) score += 1; // a plain answer comes first on a tie
+      if (score && i < ANSWERS.length) score += 1; // a plain answer comes first on a tie
       if (label && e.label === label) score += 100;
-      if (keys.length > 1 && e.inTitle.join(" ") === whole) score += 10; // the term itself
+      const name = e.inTitle.join(" ");
+      if (keys.length > 1 && (name === whole || name === asTyped)) score += 10; // the term or question itself
       return { e, score, i };
     })
     .filter((x) => x.score > 0)

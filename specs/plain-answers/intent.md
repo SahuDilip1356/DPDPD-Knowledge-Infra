@@ -40,7 +40,7 @@ Everything the front page offers organisations today stays public, and old links
 
 ## Non-goals
 
-### NG1: Answers to the other five questions
+### NG1: Answers to the other four questions
 They open the law itself, and say so. Each needs its own wording and legal check.
 
 ### NG2: Answers written by a model on request

@@ -13,10 +13,11 @@
    ═══════════════════════════════════════════════════════════════════ */
 
 /* Stand-ins shown until the web fonts arrive, scaled to the same width so the
-   lines break in the same places. Measured in Chrome: Georgia sets the site's
-   text 1/0.94 as wide as Newsreader, Arial 1/1.09 as wide as Space Grotesk.
-   The Android figure is an estimate. */
-@font-face { font-family: 'Newsreader Stand-in'; src: local('Georgia'); size-adjust: 94%; }
+   lines break in mostly the same places. Georgia's 91.5% is the size that moved
+   fewest lines on both plain answers at nine phone widths, 360 to 430 pixels
+   (Chrome, 27 December 2026). Arial's is measured by width. The Android figure
+   is an estimate. */
+@font-face { font-family: 'Newsreader Stand-in'; src: local('Georgia'); size-adjust: 91.5%; }
 @font-face { font-family: 'Newsreader Stand-in Android'; src: local('Noto Serif'); size-adjust: 89%; }
 @font-face { font-family: 'Space Grotesk Stand-in'; src: local('Arial'), local('Roboto'); size-adjust: 109%; }
 

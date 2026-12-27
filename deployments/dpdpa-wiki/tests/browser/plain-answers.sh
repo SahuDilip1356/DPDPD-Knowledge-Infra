@@ -67,6 +67,19 @@ check "E9 empty and unmatched searches say what to do" 'const b=q(".home-search 
 check "E9 markup shows as text; nothing typed leaves the page or its address" 'const i=q("input[type=search]"),b=q(".home-search button");const set=v=>{Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(i,v);i.dispatchEvent(new Event("input",{bubbles:true}))};const u=location.href;set("<img src=x onerror=window.pwned=1> secretword breach");await w(50);b.click();await w(500);is(!window.pwned&&!q(".home-results img"),"markup ran");is(q(".home-results").innerText.includes("<img src=x"),"not shown as text");is(location.href===u,"address changed");is(!performance.getEntriesByType("resource").some(e=>/secretword/i.test(e.name)),"typed words requested");is(!JSON.stringify([{...localStorage},{...sessionStorage},document.cookie]).includes("secretword"),"typed words stored")'
 
 }
+deletion() {
+go 1280 800 /questions/delete-my-data
+check "E9 desktop: each label opens its own words, marked and in view" 'const c=all(".law-cite");is(c.length>25,"labels "+c.length);for(const x of c){x.click();await w(60);const h=q(".law-panel-h").textContent,m=q("#law-panel mark");is(h===x.textContent,x.textContent+" opened "+h);if(!m){bad.push(x.textContent+" marks nothing");continue}const p=q("#law-panel").getBoundingClientRect(),r=m.getBoundingClientRect();is(r.top>=p.top-1&&r.top<p.bottom,x.textContent+" mark out of view")}'
+js 'const c=all(".law-cite").find(x=>x.textContent==="Section 7(f)");c.focus()' >/dev/null; key Enter
+check "E9 desktop: Section 7(f) opens from the keyboard at the medical emergency words" 'is(/^for responding to a medical emergency/.test(q("#law-panel mark")?.textContent||""),"marked: "+q("#law-panel mark")?.textContent)'
+key Escape
+check "E9 desktop: Escape closes and returns focus" 'is(document.activeElement.textContent==="Section 7(f)","focus on "+document.activeElement.textContent)'
+go 375 812 /questions/delete-my-data
+check "E9 phone: the Seventh Schedule opens under its sentence, and Read all shows it" 'const c=all(".law-cite").find(x=>x.textContent==="Seventh Schedule");c.click();await w();const p=q("#law-panel");is(p,"no panel");is(p&&p.getBoundingClientRect().top>c.getBoundingClientRect().top,"not below");q("#law-panel a").click();await w(2500);const t=q("#law-SCH-SEVENTH").getBoundingClientRect().top;is(t>-5&&t<300,"passage at "+Math.round(t))'
+go 1280 800 /
+check "E5 the front page question opens the deletion answer" 'const a=all(".home-questions a").find(x=>/delete my data/.test(x.textContent));is(a&&a.pathname==="/questions/delete-my-data","link "+(a&&a.pathname));a&&a.click();await w(800);is(/^Can I ask a company/.test(q("h1").textContent),"h1 "+q("h1").textContent)'
+
+}
 LAYOUT='is(document.documentElement.scrollWidth<=innerWidth,"scrolls sideways by "+(document.documentElement.scrollWidth-innerWidth));const small=all("a,button,input,summary").filter(e=>e.checkVisibility()).filter(e=>{const r=e.getBoundingClientRect();if(!r.width||e.closest("[hidden]")||e.matches(".skip-link,.law-cite"))return false;const p=e.parentElement;const inline=e.tagName==="A"&&p&&/^(P|SPAN|LI|DD)$/.test(p.tagName)&&getComputedStyle(e).display==="inline"&&p.innerText.trim()!==e.innerText.trim();return !inline&&r.height<43.5});is(!small.length,"under 44px: "+[...new Set(small.map(e=>(e.innerText||e.type).slice(0,24)))].slice(0,8).join(" | "));is(all("h1").length===1,"h1 count");all("a,button").filter(e=>e.checkVisibility()).forEach(e=>is((e.innerText||e.getAttribute("aria-label")||"").trim(),"unnamed control"))'
 # The page as a reader sees it months after the build, and with a clock set in the past.
 clock() {
@@ -81,8 +94,8 @@ layout() {
   done
 }
 
-GROUPS_RUN="1-front 2-links 3-wide 4-phone 5-search 5a-later 6-home 7-answer 8-orgs"
-group 1-front front & group 2-links links & group 3-wide wide & group 4-phone phone & group 5-search searching &
+GROUPS_RUN="1-front 2-links 3-wide 4-phone 5-search 5a-later 6-home 7-answer 8-orgs 9-delete 9b-delete-layout"
+group 1-front front & group 2-links links & group 3-wide wide & group 4-phone phone & group 5-search searching & group 9-delete deletion &
 DAY=2027-06-01T06:00:00Z SAYS="have been in force since 13 May 2027" NOT="not in force yet" group 5a-later clock &
 # A past clock falls back to the build day, so the page never names 2020. Holds for builds before 13 May 2027.
 if [ "$(date +%Y%m%d)" -lt 20270513 ]; then
@@ -90,7 +103,7 @@ if [ "$(date +%Y%m%d)" -lt 20270513 ]; then
   DAY=2020-01-01T06:00:00Z SAYS="they are not in force yet" NOT="2020" group 5b-past clock &
 fi
 wait
-P=/ group 6-home layout & P=/questions/personal-data-breach group 7-answer layout & P=/for-organisations group 8-orgs layout &
+P=/ group 6-home layout & P=/questions/personal-data-breach group 7-answer layout & P=/for-organisations group 8-orgs layout & P=/questions/delete-my-data group 9b-delete-layout layout &
 wait
 TMP="$DIR/all"; cat "$DIR"/[0-9]*-* > "$TMP"
 # Every group must have reported: a missing one is a failure, not a pass.

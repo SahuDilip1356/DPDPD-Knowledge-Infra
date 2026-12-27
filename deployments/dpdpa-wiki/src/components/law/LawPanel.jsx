@@ -2,7 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { getProvision, displayLabel, routeFor } from "../../lib/law";
 import { passageStatus } from "../../lib/answers";
-import { passageKey } from "../../lib/answer-passages";
+import { clauseOf, passageKey } from "../../lib/answer-passages";
 import passages from "../../data/answers/passages.json";
 
 /* The law behind a sentence of a plain answer (specs/plain-answers, AC4). */
@@ -10,8 +10,11 @@ import passages from "../../data/answers/passages.json";
 const unitPart = (c) => (c.unit ? `(${c.unit})` : "");
 const clausePart = (c) => (c.clause ? `(${c.clause})` : "");
 
-/** "Section 8(6)", "Rule 7(1)(b)". */
-export const citeLabel = (c) => displayLabel(getProvision(c.provision)) + unitPart(c) + clausePart(c);
+/** "Section 8(6)", "Rule 7(1)(b)"; "Section 7(f)" where the words sit in a clause of a provision with no sub-sections. */
+export const citeLabel = (c) => {
+  const clause = c.unit || c.clause ? c.clause : clauseOf(passageText(c), c.words);
+  return displayLabel(getProvision(c.provision)) + unitPart(c) + clausePart({ clause });
+};
 /** The passage a citation opens: "Rule 7(1)" for Rule 7(1)(b). */
 export const passageLabel = (c) => displayLabel(getProvision(c.provision)) + (c.unit ? unitPart(c) : clausePart(c));
 /** The anchor of that passage at the foot of the page. */

@@ -9,10 +9,10 @@
  * against the Act, not rounded for effect.
  */
 
-/** The front page's questions: one is answered in plain words, the rest open the law. */
+/** The front page's questions: those with an `answer` open it, the rest open the law. */
 export const QUESTIONS = [
   { answer: "personal-data-breach" },
-  { text: "Can I ask a company to delete my data?", opens: "S12" },
+  { answer: "delete-my-data" },
   { text: "Can I take back my consent?", opens: "S6" },
   { text: "What can I ask a company about my data?", opens: "S11" },
   { text: "What protects a child’s data?", opens: "S9" },

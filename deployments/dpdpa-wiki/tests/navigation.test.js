@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import { readPage, builtRoutes, meta, canonical, DIST, ROOT } from "./helpers/dist.js";
-import { isDraft } from "../src/data/answers/index.js";
+import { ANSWERS, isDraft } from "../src/data/answers/index.js";
 
 const WORKSPACE = ["/today", "/knowledge", "/actions", "/factory", "/ask", "/admin", "/bible", "/changes", "/infographic", "/workspace"];
 const linkRe = /(?:href|to)="([^"]*)"/g;
@@ -98,8 +98,8 @@ describe("site files (T11, AC14, AC15)", () => {
     const now = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
     const before = fs.readFileSync(path.join(ROOT, "tests/baselines/sitemap.txt"), "utf8").trim().split("\n");
     expect(before.filter((l) => !now.includes(l))).toEqual([]);
-    const added = ["https://dpdpa.wiki/for-organisations", ...(isDraft("personal-data-breach") ? [] : ["https://dpdpa.wiki/questions/personal-data-breach"])];
-    expect(now.filter((l) => !before.includes(l)).sort()).toEqual(added);
+    const added = ["https://dpdpa.wiki/for-organisations", ...ANSWERS.filter((a) => !isDraft(a.slug)).map((a) => `https://dpdpa.wiki/questions/${a.slug}`)];
+    expect(now.filter((l) => !before.includes(l)).sort()).toEqual(added.sort());
   });
 
   it("robots.txt allows the site, blocks the workspace and names the sitemap", () => {

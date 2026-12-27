@@ -10,6 +10,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup, renderToString } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
 import LawPanel, { citeLabel, passageLabel, passageText } from "../src/components/law/LawPanel.jsx";
+import { ANSWERS } from "../src/data/answers/index.js";
 import { STATUS, passageStatus, statusLines } from "../src/lib/answers.js";
 import { citesOf, passageKey } from "../src/lib/answer-passages.js";
 import { getProvision, displayLabel } from "../src/lib/law.js";
@@ -96,7 +97,7 @@ describe("ac6: a build is a release unless it says otherwise", () => {
     expect(sample).toHaveLength(1);
     expect(days.map((d) => `Section 8(6) of the Act. ${passageStatus(S8, d)}`)).toContain(sample[0]);
   });
-  it("shows nothing on the answer, its panel or the sample that is not approved, law, or a fixed label", () => {
+  it.each(ANSWERS.map((a) => [a.slug, a]))("shows nothing on %s, its panel or the sample that is not approved, law, or a fixed label", (slug, record) => {
     const FIXED = new Set(["Draft wording.", "Not yet approved, and not published.", "All questions", "The law, word for word", "Show or hide the passages",
       "Open", "on the wiki", "Back to the answer", "Every answer shows its source", "of the Act.", "Choose any blue label to see the words of law behind that sentence.",
       "Read all of", "Close", "…", ".", STATUS.answerLead]);
@@ -114,9 +115,9 @@ describe("ac6: a build is a release unless it says otherwise", () => {
       .map((t) => t.replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").trim())
       .filter((t) => t && !exact.has(undated(t)) && !words.some((w) => w.includes(t)));
 
-    const article = /<article class="question[\s\S]*<\/article>/.exec(readPage("/questions/personal-data-breach"))[0];
+    const article = /<article class="question[\s\S]*<\/article>/.exec(readPage(`/questions/${slug}`))[0];
     expect(strays(article)).toEqual([]);
-    expect(strays(/<div class="home-sample">[\s\S]*?<\/div>/.exec(readPage("/"))[0])).toEqual([]);
+    if (record === ANSWERS[0]) expect(strays(/<div class="home-sample">[\s\S]*?<\/div>/.exec(readPage("/"))[0])).toEqual([]);
     for (const cite of cites) for (const narrow of [true, false]) for (const chosen of [true, false]) for (const today of days) {
       expect(strays(renderToString(createElement(MemoryRouter, null, createElement(LawPanel, { cite, today, narrow, chosen }))))).toEqual([]);
     }
