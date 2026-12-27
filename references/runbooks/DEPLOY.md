@@ -154,7 +154,7 @@ VITE_WIKI_URL=https://dpdpa.wiki
 # PHASE 4 — Verify on preview 🟦 ⚠️ do not skip
 
 Your own standing rule: nothing reaches production unverified.
-Open both `.vercel.app` URLs and check:
+Open both `.vercel.app` URLs and check. For Ask to answer on the wiki preview, first add that preview's exact address to `ALLOWED_ORIGINS` in Railway, and remove it when you finish.
 
 **Wiki**
 - [ ] Today / Command Center renders
@@ -212,12 +212,16 @@ rather trade cold starts for $5/month.
 
 The privacy notice promises this. Questions are logged by time in UTC, which is 5 hours 30 minutes behind India.
 
-1. List that day's questions. For a question sent before 5:30 am in India, use the day before:
+1. In Terminal, load the admin key. Copy `ADMIN_API_KEY` from Railway's **Variables** tab, run this, paste it and press Enter. Nothing shows as you paste:
+   ```bash
+   read -rs ADMIN_API_KEY
+   ```
+2. In the same window, list that day's questions. For a question sent before 5:30 am in India, use the day before:
    ```bash
    curl -s "https://<your-railway-url>/admin/search-audit?day=YYYY-MM-DD" -H "X-Admin-Key: $ADMIN_API_KEY"
    ```
-2. Find the one they described and copy its `timestamp`. If more than one could match, ask them for more detail.
-3. Delete it. Expect `{"deleted":1}`:
+3. Find the one they described and copy its `timestamp`. If more than one could match, ask them for more detail.
+4. Delete it. Expect `{"deleted":1}`:
    ```bash
    curl -s -X DELETE "https://<your-railway-url>/admin/search-audit/<timestamp>" -H "X-Admin-Key: $ADMIN_API_KEY"
    ```

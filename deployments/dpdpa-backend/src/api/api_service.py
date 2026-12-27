@@ -261,29 +261,28 @@ _search_log_lock = Lock()
 
 
 def _rewrite_search_log(keep) -> int:
-    """Keep the entries `keep` accepts; drop the rest and any unreadable line. Returns the number dropped."""
+    """Keep the entries `keep` accepts; drop the rest and any unreadable line. Returns how many entries `keep` turned down."""
     import json
     with _search_log_lock:
         if not os.path.exists(AUDIT_LOG_PATH):
             return 0
-        kept, dropped = [], 0
+        kept, rejected, unreadable = [], 0, 0
         with open(AUDIT_LOG_PATH, "r", errors="replace") as f:
             for line in f:
                 try:
-                    wanted = keep(json.loads(line))
+                    if keep(json.loads(line)):
+                        kept.append(line)
+                    else:
+                        rejected += 1
                 except (ValueError, KeyError, TypeError, AttributeError):
-                    wanted = False
-                if wanted:
-                    kept.append(line)
-                else:
-                    dropped += 1
-        if dropped:
+                    unreadable += 1
+        if rejected or unreadable:
             # Written beside the log, then swapped in: a failed write leaves the log whole.
             partial = AUDIT_LOG_PATH + ".partial"
             with open(partial, "w") as f:
                 f.writelines(kept)
             os.replace(partial, AUDIT_LOG_PATH)
-        return dropped
+        return rejected
 
 
 def prune_search_log() -> None:
@@ -644,6 +643,7 @@ def get_search_audit(day: Optional[date] = None) -> Dict:
     logs = []
     if os.path.exists(AUDIT_LOG_PATH):
         try:
+            _rewrite_search_log(lambda entry: entry["timestamp"])  # clears damaged lines
             with _search_log_lock, open(AUDIT_LOG_PATH, "r") as f:
                 lines = f.readlines()
             import json

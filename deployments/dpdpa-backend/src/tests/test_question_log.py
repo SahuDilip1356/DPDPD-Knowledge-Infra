@@ -119,3 +119,25 @@ def test_one_question_can_be_found_by_day_and_deleted_on_request(tmp_path, monke
     assert "delete me" not in _queries(log)
     assert len(_queries(log)) == 150
     assert client.delete(url, headers=key).status_code == 404
+
+
+def test_a_server_that_stays_up_forgets_old_addresses(tmp_path, monkeypatch):
+    monkeypatch.setattr(api_service, "AUDIT_LOG_PATH", str(tmp_path / "search_audit.log"))
+    monkeypatch.setattr(api_service, "PRUNE_EVERY_SECONDS", 0.05)
+    limiter = api_service.SlidingWindowRateLimiter()
+    monkeypatch.setattr(api_service, "query_rate_limiter", limiter)
+    with TestClient(api_service.app):
+        limiter._events[("query-day", "192.0.2.1")].append(time.monotonic() - 90_000)
+        assert _wait_until(lambda: not limiter._events)
+
+
+def test_a_damaged_line_is_not_reported_as_the_deleted_question(tmp_path, monkeypatch):
+    log = tmp_path / "search_audit.log"
+    log.write_text("half a li\n" + _entry(1, "still here"))
+    monkeypatch.setattr(api_service, "AUDIT_LOG_PATH", str(log))
+    monkeypatch.setenv("ADMIN_API_KEY", "correct-key")
+    client, key = TestClient(api_service.app), {"X-Admin-Key": "correct-key"}
+    listed = client.get("/admin/search-audit", headers=key)
+    assert [entry["query"] for entry in listed.json()["logs"]] == ["still here"]
+    assert client.delete("/admin/search-audit/2020-01-01T00:00:00Z", headers=key).status_code == 404
+    assert _queries(log) == ["still here"]

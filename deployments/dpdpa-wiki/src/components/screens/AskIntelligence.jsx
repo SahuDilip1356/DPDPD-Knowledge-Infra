@@ -154,7 +154,7 @@ export default function AskIntelligence({ apiOnline = false, checkingApi = false
                     <div className="flex justify-between items-center" style={{ paddingBottom: "8px", borderBottom: "1px solid #F1F5F9" }}>
                       <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
                         <span style={{ fontSize: "14px" }}>🤖</span>
-                        <span style={{ fontWeight: 800, fontSize: "12px", color: "var(--brand-navy)" }}>DPDPA Grounded Engine</span>
+                        <span style={{ fontWeight: 800, fontSize: "12px", color: "var(--brand-navy)" }}>{msg.sample ? "Ask is offline" : "DPDPA Grounded Engine"}</span>
                       </div>
                       {msg.sample
                         ? <span className="status-badge badge-draft badge-sm">Sample, not a live answer</span>
