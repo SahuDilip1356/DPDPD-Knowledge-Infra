@@ -31,9 +31,17 @@ describe("ac8: everyday searches reach the right place", () => {
     // What the first-time reader typed.
     ["bank ne data leak kiya paisa milega kya", "/questions/personal-data-breach"],
     ["mera data delete karo", "/act/section-12"],
+    // The public's words must not lead to the organisations page.
+    ["app is using my data without consent", "/act/section-6"],
     ["small shop", "/for-organisations"],
     ["dukaan", "/for-organisations"]
   ])("%s", (typed, to) => expect(top(typed)?.to).toBe(to));
+
+  it("keeps an employee's or app user's question off the organisations page", () => {
+    for (const t of ["can my employer read my messages", "website took my data", "app is using my data without consent"]) {
+      expect(find(t, today).map((r) => r.to), t).not.toContain("/for-organisations");
+    }
+  });
 
   it("says what each result is, with its date line, and shows at most six", () => {
     expect(top("my data was leaked")).toMatchObject({ kind: "Plain answer", note: "Rule 7 applies from 13 May 2027" });

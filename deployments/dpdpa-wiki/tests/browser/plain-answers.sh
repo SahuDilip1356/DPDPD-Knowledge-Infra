@@ -67,7 +67,7 @@ clock() {
   local js; js="$(mktemp)"
   echo "const R=Date,skew=new R('$DAY').getTime()-R.now();Date=class extends R{constructor(...a){a.length?super(...a):super(R.now()+skew)}static now(){return R.now()+skew}};" > "$js"
   ab --init-script "$js" open "$BASE/questions/personal-data-breach" >/dev/null; ab wait 1200 >/dev/null
-  check "E7 on a clock at $DAY the page says: $SAYS" "is(q('.answer-state').innerText.includes('$SAYS'),q('.answer-state').innerText.slice(0,160))"
+  check "E7 on a clock at $DAY the page says: $SAYS, and does not say: $NOT" "const t=q('.answer-state').innerText;is(t.includes('$SAYS')&&!t.includes('$NOT'),t.slice(0,160))"
 }
 layout() {
   for v in "375 812" "768 1024" "1280 800" "640 400"; do
@@ -77,9 +77,12 @@ layout() {
 
 GROUPS_RUN="1-front 2-links 3-wide 4-phone 5-search 5a-later 6-home 7-answer 8-orgs"
 group 1-front front & group 2-links links & group 3-wide wide & group 4-phone phone & group 5-search searching &
-DAY=2027-06-01T06:00:00Z SAYS="have been in force since 13 May 2027" group 5a-later clock &
-# A past clock falls back to the build day, so this one holds for builds before 13 May 2027.
-[ "$(date +%Y%m%d)" -ge 20270513 ] || DAY=2020-01-01T06:00:00Z SAYS="they are not in force yet" group 5b-past clock &
+DAY=2027-06-01T06:00:00Z SAYS="have been in force since 13 May 2027" NOT="not in force yet" group 5a-later clock &
+# A past clock falls back to the build day, so the page never names 2020. Holds for builds before 13 May 2027.
+if [ "$(date +%Y%m%d)" -lt 20270513 ]; then
+  GROUPS_RUN="$GROUPS_RUN 5b-past"
+  DAY=2020-01-01T06:00:00Z SAYS="they are not in force yet" NOT="2020" group 5b-past clock &
+fi
 wait
 P=/ group 6-home layout & P=/questions/personal-data-breach group 7-answer layout & P=/for-organisations group 8-orgs layout &
 wait

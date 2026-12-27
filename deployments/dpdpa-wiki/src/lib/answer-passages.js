@@ -64,12 +64,12 @@ export function citesOf(record) {
   ]);
 }
 
-/** Whether `words` is a run of at least three whole words in `text`. */
+/** Whether `words` is a run of at least three whole words in `text`; "seventy-two" is one word. */
 function hasPhrase(text, words) {
   if (typeof words !== "string" || words.trim() !== words || words.split(" ").length < 3) return false;
   const at = text.indexOf(words);
   if (at < 0) return false;
-  const letter = /[\p{L}\p{N}]/u;
+  const letter = /[\p{L}\p{N}-]/u;
   return !letter.test(text[at - 1] || " ") && !letter.test(text[at + words.length] || " ");
 }
 

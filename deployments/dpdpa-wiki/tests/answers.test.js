@@ -1,7 +1,7 @@
 /* What a plain answer says about dates (specs/plain-answers, AC7, E7). */
 import { describe, it, expect } from "vitest";
 import record from "../src/data/answers/personal-data-breach.json";
-import { statusLines } from "../src/lib/answers.js";
+import { STATUS, passageStatus, statusLines } from "../src/lib/answers.js";
 import { getProvision, displayLabel } from "../src/lib/law.js";
 
 const before = new Date("2027-05-12T18:29:00Z"); // 23:59 in India on 12 May
@@ -45,5 +45,17 @@ describe("ac7: the note beside the steps", () => {
 describe("ac7: a template that no longer fits stops the page", () => {
   it("when the two Rules start on different days", () => {
     expect(() => say("answer", before, { R14: "2027-06-01" })).toThrow(/status template/);
+  });
+});
+
+describe("ac7: the date line beside a passage", () => {
+  const R7 = getProvision("R7");
+  it("S8 to S10: ahead, in force, not known", () => {
+    expect(passageStatus(R7, before)).toBe("Applies from 13 May 2027.");
+    expect(passageStatus(R7, after)).toBe("In force since 13 May 2027.");
+    expect(passageStatus({ ...R7, in_force_from: null }, after)).toBe("Start date still being checked.");
+  });
+  it("comes from the approved templates", () => {
+    for (const k of ["passageAhead", "passageInForce", "passageUnknown"]) expect(STATUS[k], k).toBeTruthy();
   });
 });

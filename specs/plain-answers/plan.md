@@ -86,7 +86,7 @@ Reused as they are: `PublicShell`, `WhenBand`, `SituationPicker`, `headFor` and 
 - size: S
 - complexity: 4
 - verify: cd deployments/dpdpa-wiki && npm run build && npx vitest run tests/answers.test.js tests/home.test.js
-- notes: templates are S1 to S7 in evals.md, word for word.
+- notes: templates are S1 to S10 in evals.md, word for word.
 
 ### T4: Stop unapproved wording at the build
 - status: done

@@ -93,5 +93,10 @@ W1 to W22 and the status lines are in the answer's fingerprint. So is the lead-i
 | S5 | beside "What you can do", while any of its sections has no date | We have not yet confirmed whether you can use these steps today. The ninety-day limit applies from 13 May 2027. (From that day: "has applied since".) | |
 | S6 | all dates known, some still ahead | You cannot use all of these steps yet. {each provision still ahead} applies from {date}. | |
 | S7 | everything in force | (no note) | |
+| S8 | beside a passage of law whose start date is ahead | Applies from {date}. | |
+| S9 | beside a passage of law already in force | In force since {date}. | |
+| S10 | beside a passage of law with no confirmed date | Start date still being checked. | |
+
+S8 to S10 were already on the page. The second review found they were missing from this table and from the fingerprint, so both now cover them. Their words have not changed.
 
 S1 differs from the mockup in one way: it names the day, so the page stays true if nobody rebuilds it.

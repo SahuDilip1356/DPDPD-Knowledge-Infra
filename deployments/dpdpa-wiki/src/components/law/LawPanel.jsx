@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { getProvision, displayLabel, routeFor, commencement } from "../../lib/law";
+import { getProvision, displayLabel, routeFor } from "../../lib/law";
+import { passageStatus } from "../../lib/answers";
 import { passageKey } from "../../lib/answer-passages";
 import passages from "../../data/answers/passages.json";
 
@@ -20,7 +21,7 @@ export const passageText = (c) => passages[passageKey(c)];
 /** "Intimation of personal data breach. Applies from 13 May 2027." */
 export function PassageMeta({ cite, today }) {
   const p = getProvision(cite.provision);
-  return <>{p.title}. {commencement(p, today)?.label ?? "Start date still being checked"}.</>;
+  return <>{p.title}. {passageStatus(p, today)}</>;
 }
 
 /** A passage with the quoted words marked; `only` leaves out the rest of it. */

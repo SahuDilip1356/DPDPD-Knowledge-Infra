@@ -20,7 +20,10 @@ export const STATUS = {
   stepsUnknown: "We have not yet confirmed whether you can use these steps today.",
   limitAhead: "The ninety-day limit applies from {date}.",
   limitInForce: "The ninety-day limit has applied since {date}.",
-  stepsAhead: "You cannot use all of these steps yet."
+  stepsAhead: "You cannot use all of these steps yet.",
+  passageAhead: "Applies from {date}.",
+  passageInForce: "In force since {date}.",
+  passageUnknown: "Start date still being checked."
 };
 
 const fill = (template, values) => template.replace(/\{(\w+)\}/g, (_, k) => {
@@ -43,6 +46,12 @@ function byDate(provisions, today, name) {
     const key = `${ps.length > 1 ? "many" : "one"}${isInForce(ps[0], today) ? "InForce" : "Ahead"}`;
     return fill(STATUS[key], { names: list(ps.map((p) => name(p))), date: formatDate(iso) });
   });
+}
+
+/** The date line beside a passage of law: "Applies from 13 May 2027." */
+export function passageStatus(p, today) {
+  if (!p.in_force_from) return STATUS.passageUnknown;
+  return fill(isInForce(p, today) ? STATUS.passageInForce : STATUS.passageAhead, { date: formatDate(p.in_force_from) });
 }
 
 /**

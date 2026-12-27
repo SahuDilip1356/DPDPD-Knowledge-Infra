@@ -7,7 +7,8 @@ import { citeLabel, passageText, Marked } from "../law/LawPanel";
 import DraftNote from "../law/DraftNote";
 import { ANSWERS, answerRoute, getAnswer, isDraft } from "../../data/answers";
 import { QUESTIONS } from "../../data/homeContent";
-import { getProvision, displayLabel, routeFor, commencement, listGlossary } from "../../lib/law";
+import { getProvision, displayLabel, routeFor, listGlossary } from "../../lib/law";
+import { passageStatus } from "../../lib/answers";
 import { HOME_TITLE } from "../../lib/questions";
 import { oldLinkTarget } from "../../lib/old-links";
 import { usePageTitle } from "../../lib/usePageTitle";
@@ -31,7 +32,7 @@ function Sample() {
       <h2>Every answer shows its source</h2>
       <p className="home-sample-say">{first.text.split(/(?<=\.) /)[0]}</p>
       <blockquote><Marked text={passageText(cite)} words={cite.words} /></blockquote>
-      <p className="home-sample-src">{citeLabel(cite)} of the Act. {commencement(p, today)?.label ?? "Start date still being checked"}.</p>
+      <p className="home-sample-src">{citeLabel(cite)} of the Act. {passageStatus(p, today)}</p>
     </div>
   );
 }

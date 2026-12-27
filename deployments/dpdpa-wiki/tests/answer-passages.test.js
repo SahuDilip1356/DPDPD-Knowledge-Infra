@@ -21,11 +21,11 @@ const plant = (name, value) => {
   fs.writeFileSync(p, JSON.stringify(value, null, 1) + "\n");
   return p;
 };
-const gate = (env) => spawnSync("node", ["scripts/check-citations.mjs"], { cwd: root, env: { ...process.env, ...env }, encoding: "utf8" });
+const gate = (args = [], env = {}) => spawnSync("node", ["scripts/check-citations.mjs", ...args], { cwd: root, env: { ...process.env, ...env }, encoding: "utf8" });
 const badCite = (change) => {
   const bad = structuredClone(record);
   Object.assign(bad.sections[0].blocks[0].cites[0], change);
-  return gate({ CHECK_ANSWER_FILE: plant("personal-data-breach.json", bad) }).stderr;
+  return gate(["--answer-file", plant("personal-data-breach.json", bad)]).stderr;
 };
 
 describe("ac5: passages come whole from the law file", () => {
@@ -62,7 +62,7 @@ describe("ac5: passages come whole from the law file", () => {
 });
 
 describe("ac5: the build stops on a bad quote", () => {
-  it("passes as committed", () => expect(gate({}).status).toBe(0));
+  it("passes as committed", () => expect(gate().status).toBe(0));
   it("names an unknown provision", () => expect(badCite({ provision: "S99" })).toMatch(/answer personal-data-breach: S99.*unknown provision/));
   it("names an unknown unit", () => expect(badCite({ unit: "19" })).toMatch(/answer personal-data-breach: S8\(19\).*unknown unit/));
   it("names an unknown clause", () => expect(badCite({ clause: "z" })).toMatch(/answer personal-data-breach: S8\(6\)\(z\).*unknown clause/));
@@ -71,27 +71,39 @@ describe("ac5: the build stops on a bad quote", () => {
   it("names words that sit in another clause", () => {
     const bad = structuredClone(record);
     bad.sections[1].blocks[1].items[0].cites[0].clause = "b";
-    expect(gate({ CHECK_ANSWER_FILE: plant("personal-data-breach.json", bad) }).stderr).toMatch(/R7\(1\)\(b\).*words not in the law/);
+    expect(gate(["--answer-file", plant("personal-data-breach.json", bad)]).stderr).toMatch(/R7\(1\)\(b\).*words not in the law/);
   });
   it("refuses a fragment, a cut word, and a phrase the passage repeats", () => {
     for (const words of ["a", "", "hall give the Board and", "give the Boar"]) expect(badCite({ words }), words).toMatch(/words not in the law/);
     const bad = structuredClone(record);
     bad.sections[2].blocks[3].cites[0].clause = "c";
     bad.sections[2].blocks[3].cites[0].words = "on a complaint made by a Data Principal in respect of a";
-    expect(gate({ CHECK_ANSWER_FILE: plant("personal-data-breach.json", bad) }).stderr).toMatch(/S27\(1\)\(c\).*appear twice/);
+    expect(gate(["--answer-file", plant("personal-data-breach.json", bad)]).stderr).toMatch(/S27\(1\)\(c\).*appear twice/);
+  });
+  it("refuses a phrase cut from a hyphenated word", () => {
+    const bad = structuredClone(record);
+    const cite = bad.sections.flatMap((s) => s.blocks).flatMap((b) => [...(b.cites || []), ...(b.items || []).flatMap((i) => i.cites || [])])
+      .find((c) => c.provision === "R7" && c.unit === "2" && c.clause === "b");
+    cite.words = "two hours of becoming";
+    expect(gate(["--answer-file", plant("personal-data-breach.json", bad)]).stderr).toMatch(/R7\(2\)\(b\).*words not in the law/);
+  });
+  it("cannot be pointed at another record from the environment, and stops on a flag with no file", () => {
+    const src = fs.readFileSync(path.join(root, "scripts/check-citations.mjs"), "utf8");
+    expect(src).not.toMatch(/env\.CHECK_(ANSWER|PASSAGES)_FILE/);
+    for (const flag of ["--answer-file", "--passages-file"]) expect(gate([flag]).status, flag).not.toBe(0);
   });
   it("refuses a blank reason for no citation", () => {
     const bad = structuredClone(record);
     Object.assign(bad.sections[0].blocks[0], { cites: [], uncited: " " });
-    expect(gate({ CHECK_ANSWER_FILE: plant("personal-data-breach.json", bad) }).stderr).toMatch(/no citation/);
+    expect(gate(["--answer-file", plant("personal-data-breach.json", bad)]).stderr).toMatch(/no citation/);
   });
   it("refuses a paragraph that carries no law and does not say so", () => {
     const bad = structuredClone(record);
     bad.sections[0].blocks[0].cites = [];
-    expect(gate({ CHECK_ANSWER_FILE: plant("personal-data-breach.json", bad) }).stderr).toMatch(/no citation/);
+    expect(gate(["--answer-file", plant("personal-data-breach.json", bad)]).stderr).toMatch(/no citation/);
   });
   it("names a passages file that is out of date", () => {
     const old = { ...passages, "S8(6)": passages["S8(6)"].replace(" shall give", " may give") };
-    expect(gate({ CHECK_PASSAGES_FILE: plant("passages.json", old) }).stderr).toMatch(/passages out of date/);
+    expect(gate(["--passages-file", plant("passages.json", old)]).stderr).toMatch(/passages out of date/);
   });
 });

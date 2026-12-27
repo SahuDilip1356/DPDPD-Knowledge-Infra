@@ -53,8 +53,14 @@ describe("ac6: a build is a release unless it says otherwise", () => {
   });
   it("covers every status word on the page, the lead-in included", () => {
     expect(fingerprint(record, { ...STATUS, answerLead: "This applies today." })).not.toBe(fingerprint(record));
-    const page = fs.readFileSync(path.join(root, "src/components/screens/Question.jsx"), "utf8");
-    expect(page).not.toMatch(/applies|in force|confirmed/i);
+    expect(fingerprint(record, { ...STATUS, passageUnknown: "In force today." })).not.toBe(fingerprint(record));
+    // No page that shows a passage writes its own date words, or borrows them from elsewhere.
+    for (const f of ["screens/Question.jsx", "screens/Home.jsx", "law/LawPanel.jsx"]) {
+      const code = fs.readFileSync(path.join(root, "src/components", f), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+      // On the front page only the sample is part of the answer.
+      const part = f.endsWith("Home.jsx") ? /function Sample\(\)[\s\S]*?\n\}/.exec(code)[0] : code;
+      expect(part, f).not.toMatch(/applies|in force|confirmed|start date|commencement/i);
+    }
   });
   it("cannot be pointed at another record from the environment", () => {
     const src = fs.readFileSync(path.join(root, "scripts/check-answer-approval.mjs"), "utf8");
