@@ -16,9 +16,9 @@ The Railway back end has been off since September 2026. Before it returns, four 
 ## Decisions your approval covers
 
 1. The notice wording in `deployments/dpdpa-wiki/src/data/privacyNotice.js`, version 1.1. **Approved 27 December 2026.**
-2. Questions are kept for up to 30 days, then deleted by a daily job in the back end.
+2. Questions are kept for up to 30 days, then deleted by an hourly job in the back end.
 3. The basis stated for Ask is consent, given by sending a question after reading the note at the box. So a question from the Today screen or a link now fills the box and waits; before, it was sent on arrival.
-4. OpenAI is the only AI provider, and Pinecone stays off. Turning on either another provider or Pinecone means a new notice version first.
+4. OpenAI is the only AI provider, and Pinecone stays off. Turning on either another provider or Pinecone means a new notice version first. **Open problem, measured offline on 27 December 2026:** with Pinecone off, Ask runs on word search alone and finds 76.7% of the expected law (60 answer cases), against 91.4% with search by meaning. The repo's own gate is 85%. Decide this before approving.
 5. The notice says what Railway and OpenAI keep, and that we can't delete OpenAI's copy.
 6. The unused text comparison page (`/api/v1/diff`) is deleted: it had no limit, and one request could hold up the server for seconds.
 
@@ -51,8 +51,8 @@ The new text cites no section and states no date or penalty.
 | E9 | The 11th question in a minute is blocked, even with a faked `X-Forwarded-For` header. **Must pass before the site points at the new address** | after deploy |
 | E10 | Admin pages refuse a missing or wrong key | after deploy |
 | E11 | The live answer test meets the pass mark Dilip sets, at a cost of $1 or less | `python evals/runner.py --corpus real --live --max-cost-usd 1` |
+| E12 | `subscribers` still holds 0 rows, or everyone on it has been emailed about version 1.1 | read-only count before merge |
 | E13 | An oversized body gets 413, an idle address is forgotten after a day, and a non-ASCII admin key gets 401 | `src/tests/test_hardening.py` |
 | E14 | The OpenAI project for Ask has a hard spending limit switched on | Dilip checks in OpenAI before the switch |
-| E12 | `subscribers` still holds 0 rows, or everyone on it has been emailed about version 1.1 | read-only count before merge |
 
 Revert: `git revert <merge sha>`. The site goes back to notice 1.0, so switch Ask off first.
