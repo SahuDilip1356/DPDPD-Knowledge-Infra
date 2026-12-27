@@ -1,0 +1,85 @@
+/* The law behind each plain answer (specs/plain-answers, AC5, E5). */
+import { describe, it, expect } from "vitest";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { passageFor, clauseText, passageKey } from "../src/lib/answer-passages.js";
+import { getProvision } from "../src/lib/law.js";
+
+const root = fileURLToPath(new URL("../", import.meta.url));
+const read = (p) => JSON.parse(fs.readFileSync(path.join(root, p), "utf8"));
+const record = read("src/data/answers/personal-data-breach.json");
+const passages = read("src/data/answers/passages.json");
+const law = new Map(read("src/data/law/provisions.json").provisions.map((p) => [p.label, p]));
+const glossary = read("src/data/law/glossary.json");
+const cites = record.sections.flatMap((s) => s.blocks).flatMap((b) => [...(b.cites || []), ...(b.items || []).flatMap((i) => i.cites)]);
+
+const plant = (name, value) => {
+  const p = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "ans-")), name);
+  fs.writeFileSync(p, JSON.stringify(value, null, 1) + "\n");
+  return p;
+};
+const gate = (env) => spawnSync("node", ["scripts/check-citations.mjs"], { cwd: root, env: { ...process.env, ...env }, encoding: "utf8" });
+const badCite = (change) => {
+  const bad = structuredClone(record);
+  Object.assign(bad.sections[0].blocks[0].cites[0], change);
+  return gate({ CHECK_ANSWER_FILE: plant("personal-data-breach.json", bad) }).stderr;
+};
+
+describe("ac5: passages come whole from the law file", () => {
+  it("finds numbered sub-sections, a definition, and a provision with neither", () => {
+    expect(passageFor({ provision: "S8", unit: "6" }, law, glossary).text).toMatch(/^\(6\) In the event of a personal data breach/);
+    expect(passageFor({ provision: "S2", clause: "u" }, law, glossary).text).toMatch(/^\(u\) “personal data breach” means/);
+    expect(passageFor({ provision: "S34" }, law, glossary).text).toBe(
+      "34. All sums realised by way of penalties imposed by the Board under this Act, shall be credited to the Consolidated Fund of India.");
+  });
+
+  it("splits clauses, keeping nested ones inside", () => {
+    const r71 = passageFor({ provision: "R7", unit: "1" }, law, glossary).text;
+    expect(clauseText(r71, "a")).toBe("(a) a description of the breach, including its nature, extent and the timing of its occurrence;");
+    expect(clauseText(r71, "e")).toMatch(/^\(e\) business contact information/);
+    expect(clauseText(r71, "f")).toBeNull();
+    const r72 = passageFor({ provision: "R7", unit: "2" }, law, glossary).text;
+    expect(clauseText(r72, "b")).toMatch(/^\(b\) within seventy-two hours[\s\S]*\(vi\) a report/);
+    expect(clauseText(r72, "a")).not.toContain("seventy-two");
+    expect(clauseText(passageFor({ provision: "S27", unit: "1" }, law, glossary).text, "b")).toMatch(/^\(b\) on a complaint made by a Data Principal/);
+  });
+
+  it("shows no heading from the next chapter, and saves every cited passage", () => {
+    expect(cites.length).toBeGreaterThan(20);
+    for (const c of cites) {
+      const text = passages[passageKey(c)];
+      expect(text, passageKey(c)).toBeTruthy();
+      expect(text).toContain(c.words);
+      expect(text).not.toMatch(/CHAPTER/);
+      // Every saved passage is a run of the law file's own words.
+      expect(getProvision(c.provision).text.replace(/\s+/g, " ")).toContain(text);
+    }
+    expect(Object.keys(passages)).toHaveLength(new Set(cites.map(passageKey)).size);
+  });
+});
+
+describe("ac5: the build stops on a bad quote", () => {
+  it("passes as committed", () => expect(gate({}).status).toBe(0));
+  it("names an unknown provision", () => expect(badCite({ provision: "S99" })).toMatch(/answer personal-data-breach: S99.*unknown provision/));
+  it("names an unknown unit", () => expect(badCite({ unit: "19" })).toMatch(/answer personal-data-breach: S8\(19\).*unknown unit/));
+  it("names an unknown clause", () => expect(badCite({ clause: "z" })).toMatch(/answer personal-data-breach: S8\(6\)\(z\).*unknown clause/));
+  it("names words that differ by one letter", () =>
+    expect(badCite({ words: "the Data Fiduciary shalt give the Board" })).toMatch(/answer personal-data-breach: S8\(6\).*words not in the law/));
+  it("names words that sit in another clause", () => {
+    const bad = structuredClone(record);
+    bad.sections[1].blocks[1].items[0].cites[0].clause = "b";
+    expect(gate({ CHECK_ANSWER_FILE: plant("personal-data-breach.json", bad) }).stderr).toMatch(/R7\(1\)\(b\).*words not in the law/);
+  });
+  it("refuses a paragraph that carries no law and does not say so", () => {
+    const bad = structuredClone(record);
+    bad.sections[0].blocks[0].cites = [];
+    expect(gate({ CHECK_ANSWER_FILE: plant("personal-data-breach.json", bad) }).stderr).toMatch(/no citation/);
+  });
+  it("names a passages file that is out of date", () => {
+    const old = { ...passages, "S8(6)": passages["S8(6)"].replace(" shall give", " may give") };
+    expect(gate({ CHECK_PASSAGES_FILE: plant("passages.json", old) }).stderr).toMatch(/passages out of date/);
+  });
+});

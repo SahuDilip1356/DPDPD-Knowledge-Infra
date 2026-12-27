@@ -1,0 +1,144 @@
+{
+ "slug": "personal-data-breach",
+ "question": "What happens if my personal data is breached?",
+ "sections": [
+  {
+   "id": "short",
+   "heading": "The short answer",
+   "blocks": [
+    {
+     "kind": "paragraph",
+     "lead": true,
+     "text": "If a breach affects you, the organisation responsible for your data must tell you. It must also tell the Data Protection Board of India.",
+     "cites": [{ "provision": "S8", "unit": "6", "words": "the Data Fiduciary shall give the Board and each affected Data Principal, intimation of such breach" }]
+    },
+    {
+     "kind": "paragraph",
+     "lead": true,
+     "text": "It must do this without delay, in clear and plain words.",
+     "cites": [{ "provision": "R7", "unit": "1", "words": "in a concise, clear and plain manner and without delay" }]
+    },
+    { "kind": "when", "status": "answer" }
+   ]
+  },
+  {
+   "id": "message",
+   "heading": "What the message must tell you",
+   "blocks": [
+    {
+     "kind": "paragraph",
+     "text": "To the best of its knowledge, the organisation must tell you:",
+     "cites": [{ "provision": "R7", "unit": "1", "words": "to the best of its knowledge, intimate to each affected Data Principal" }]
+    },
+    {
+     "kind": "list",
+     "items": [
+      { "text": "What happened, how far it went and when.", "cites": [{ "provision": "R7", "unit": "1", "clause": "a", "words": "a description of the breach, including its nature, extent and the timing of its occurrence" }] },
+      { "text": "What it is likely to mean for you.", "cites": [{ "provision": "R7", "unit": "1", "clause": "b", "words": "the consequences relevant to her, that are likely to arise from the breach" }] },
+      { "text": "What the organisation is doing, if anything, to reduce the risk.", "cites": [{ "provision": "R7", "unit": "1", "clause": "c", "words": "the measures implemented and being implemented by the Data Fiduciary, if any, to mitigate risk" }] },
+      { "text": "What you can do to protect yourself.", "cites": [{ "provision": "R7", "unit": "1", "clause": "d", "words": "the safety measures that she may take to protect her interests" }] },
+      { "text": "Whom to contact with questions.", "cites": [{ "provision": "R7", "unit": "1", "clause": "e", "words": "business contact information of a person who is able to respond on behalf of the Data Fiduciary" }] }
+     ]
+    },
+    {
+     "kind": "paragraph",
+     "text": "It should reach you through your account with them, or through a contact you registered with them.",
+     "cites": [{ "provision": "R7", "unit": "1", "words": "through her user account or any mode of communication registered by her with the Data Fiduciary" }]
+    }
+   ]
+  },
+  {
+   "id": "steps",
+   "heading": "What you can do",
+   "blocks": [
+    { "kind": "when", "status": "steps" },
+    {
+     "kind": "paragraph",
+     "strong": "Complain to the organisation first.",
+     "text": "You have a right to a complaints process, and you must use it before going to the Board.",
+     "cites": [
+      { "provision": "S13", "unit": "1", "words": "the right to have readily available means of grievance redressal" },
+      { "provision": "S13", "unit": "3", "words": "shall exhaust the opportunity of redressing her grievance under this section before approaching the Board" }
+     ]
+    },
+    {
+     "kind": "paragraph",
+     "text": "It must respond within the period it publishes, which can be no more than ninety days.",
+     "cites": [
+      { "provision": "S13", "unit": "2", "words": "shall respond to any grievances" },
+      { "provision": "R14", "unit": "3", "words": "within a reasonable period not exceeding ninety days" }
+     ]
+    },
+    {
+     "kind": "paragraph",
+     "strong": "Then complain to the Board.",
+     "text": "It first decides whether there are enough grounds for an inquiry.",
+     "cites": [
+      { "provision": "S27", "unit": "1", "clause": "b", "words": "on a complaint made by a Data Principal in respect of a personal data breach" },
+      { "provision": "S28", "unit": "3", "words": "whether there are sufficient grounds to proceed with an inquiry" }
+     ]
+    },
+    {
+     "kind": "paragraph",
+     "text": "After an inquiry, it can impose a penalty if it finds the breach of the law significant. It must hear the organisation first.",
+     "cites": [{ "provision": "S33", "unit": "1", "words": "If the Board determines on conclusion of an inquiry that breach of the provisions of this Act or the rules made thereunder by a person is significant, it may, after giving the person an opportunity of being heard, impose such monetary penalty" }]
+    },
+    {
+     "kind": "paragraph",
+     "text": "Keep your complaint accurate. The Board can warn you or make you pay costs if it finds a complaint false or frivolous.",
+     "cites": [{ "provision": "S28", "unit": "12", "words": "is false or frivolous, it may issue a warning or impose costs on the complainant" }]
+    },
+    {
+     "kind": "paragraph",
+     "strong": "Don’t expect the penalty to come to you.",
+     "text": "Penalties go to the Consolidated Fund of India, which is the government’s account.",
+     "cites": [{ "provision": "S34", "words": "shall be credited to the Consolidated Fund of India" }]
+    },
+    {
+     "kind": "paragraph",
+     "text": "We found nothing in the Act or the Rules that sets out a payment to the people affected. Other laws are not covered here.",
+     "uncited": "our reading: no provision says it"
+    }
+   ]
+  },
+  {
+   "id": "meaning",
+   "heading": "What counts as a breach",
+   "blocks": [
+    {
+     "kind": "paragraph",
+     "text": "It is wider than hacking. Any unauthorised processing of personal data counts. So does accidental disclosure, acquisition, sharing, use, alteration or destruction, or accidental loss of access. In each case it must compromise the data’s confidentiality, integrity or availability.",
+     "cites": [{ "provision": "S2", "clause": "u", "words": "any unauthorised processing of personal data or accidental disclosure, acquisition, sharing, use, alteration, destruction or loss of access to personal data" }]
+    },
+    {
+     "kind": "paragraph",
+     "text": "The law calls the organisation responsible a “Data Fiduciary”: whoever decides, alone or with others, why and how your data is processed.",
+     "cites": [{ "provision": "S2", "clause": "i", "words": "alone or in conjunction with other persons determines the purpose and means of processing of personal data" }]
+    },
+    {
+     "kind": "paragraph",
+     "text": "You are the “Data Principal”: the person the data is about.",
+     "cites": [{ "provision": "S2", "clause": "j", "words": "the individual to whom the personal data relates" }]
+    }
+   ]
+  },
+  {
+   "id": "deadline",
+   "heading": "Is there a 72-hour deadline?",
+   "blocks": [
+    {
+     "kind": "paragraph",
+     "text": "Yes, but it is for the Board, not for you. The organisation must describe the breach to the Board without delay.",
+     "cites": [{ "provision": "R7", "unit": "2", "clause": "a", "words": "without delay, a description of the breach, including its nature, extent, timing and location of occurrence and the likely impact" }]
+    },
+    {
+     "kind": "paragraph",
+     "text": "It must then send fuller details within seventy-two hours of becoming aware of the breach. The Board can allow longer if the organisation asks in writing.",
+     "cites": [{ "provision": "R7", "unit": "2", "clause": "b", "words": "within seventy-two hours of becoming aware of the breach, or within such longer period as the Board may allow on a request made in writing in this behalf" }]
+    }
+   ]
+  }
+ ],
+ "law_note": "These are the passages this answer rests on, from the Gazette of India. The law says “she” and “her” for everyone. This answer covers only the Digital Personal Data Protection Act, 2023 and its Rules. It is not legal advice.",
+ "approved": null
+}

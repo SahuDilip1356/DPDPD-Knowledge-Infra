@@ -8,6 +8,7 @@
  *   module quiz item   may cite only labels in its `cites`, all within `provisions`
  *   scenarios page     src/content/scenarios.md, held to the module rules
  *   privacy notice     src/data/privacyNotice.js, held to its own `cites`
+ *   plain answers      src/data/answers/*.json, each quote matched to the law file
  *
  * Modules are Markdown under src/content/modules/*.md with front-matter; lessons
  * are the `## ` sections of the body. Absent modules are fine (none authored yet).
@@ -116,10 +117,30 @@ if (fs.existsSync(situationsFile)) {
   }
 }
 
+// ── Plain answers (specs/plain-answers, AC5) ──
+// Every citation names a real passage and quotes its exact words, and the
+// passages saved for the browser match the law file.
+// CHECK_ANSWER_FILE and CHECK_PASSAGES_FILE let a test point at planted copies.
+let answerCount = 0;
+{
+  const A = await import(pathToFileURL(path.join(root, "scripts/build-answer-passages.mjs")).href);
+  const { citeProblems } = await import(pathToFileURL(path.join(root, "src/lib/answer-passages.js")).href);
+  const answers = (process.env.CHECK_ANSWER_FILE ? [process.env.CHECK_ANSWER_FILE] : A.answerFiles()).map(A.readAnswer);
+  for (const a of answers) {
+    answerCount++;
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(a.slug || "")) problems.push(`answer "${a.slug}": slug is not kebab-case`);
+    for (const p of citeProblems(a, A.readLaw(), A.readGlossary())) problems.push(`answer ${a.slug}: ${p}`);
+  }
+  const passagesFile = process.env.CHECK_PASSAGES_FILE || A.PASSAGES_FILE;
+  if (!process.env.CHECK_ANSWER_FILE && (!fs.existsSync(passagesFile) || fs.readFileSync(passagesFile, "utf8") !== A.passagesText(answers))) {
+    problems.push("answers: passages out of date: run node scripts/build-answer-passages.mjs");
+  }
+}
+
 if (problems.length) {
   console.error(`check-citations: ${problems.length} problem(s)`);
   for (const p of problems) console.error(`  ✗ ${p}`);
   process.exit(1);
 }
 const notes = provisions.filter((p) => p.note).length;
-console.log(`check-citations: ok — ${notes} note(s), ${files.length} module(s), ${situationCount} situation(s) checked`);
+console.log(`check-citations: ok — ${notes} note(s), ${files.length} module(s), ${situationCount} situation(s), ${answerCount} answer(s) checked`);

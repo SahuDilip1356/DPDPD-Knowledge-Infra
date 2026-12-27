@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { extractCitations, routeForLabel } from "../../lib/citations";
 import { CHAPTERS, formatDate } from "../../lib/law";
+import { indiaDay } from "../../lib/dates";
 import { useToday } from "../../lib/useToday";
 
 /* ═══════════════════════════════════════════════════════════════════
@@ -188,7 +189,7 @@ function Stack({ spec }) {
 function Timeline({ spec }) {
   const events = [...(spec.events || [])].sort((a, b) => String(a.date).localeCompare(String(b.date)));
   // The build day on first render, so hydration matches the prerender; the reader's day after.
-  const today = useToday().toISOString().slice(0, 10);
+  const today = indiaDay(useToday());
   const nowIndex = events.findIndex((e) => e.date > today); // first future event
   const markerAt = nowIndex === -1 ? events.length : nowIndex;
 

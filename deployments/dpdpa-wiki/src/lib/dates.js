@@ -12,8 +12,18 @@ export function formatDate(iso) {
   return `${Number(m[3])} ${MONTHS[Number(m[2]) - 1]} ${Number(m[1])}`;
 }
 
-/** True/false when the record carries a commencement date; null when the date is not known. */
+const INDIA = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" });
+
+/** The calendar day in India at a moment: "2027-05-13". */
+export function indiaDay(onDate = new Date()) {
+  return INDIA.format(onDate);
+}
+
+/**
+ * True/false when the record carries a commencement date; null when the date is
+ * not known. A provision starts at midnight in India, not midnight UTC.
+ */
 export function isInForce(p, onDate = new Date()) {
   if (!p.in_force_from) return null;
-  return new Date(`${p.in_force_from}T00:00:00Z`).getTime() <= onDate.getTime();
+  return p.in_force_from <= indiaDay(onDate);
 }
