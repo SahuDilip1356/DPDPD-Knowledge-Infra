@@ -58,14 +58,17 @@ SUPABASE_SERVICE_KEY=<paste .env line 2>
 OPENAI_API_KEY=<paste .env line 19>
 ADMIN_API_KEY=<new value from: openssl rand -base64 32>
 ALLOWED_ORIGINS=https://dpdpa.wiki,https://www.dpdpa.wiki,https://dpdpa.shiksha
+ALLOWED_ORIGIN_REGEX=https://(www\.)?dpdpa\.wiki
 TRUST_PROXY_HEADERS=1
 ```
 
-- `APP_ENV=production` makes `/health/ready` fail when no AI provider is set, so a broken deploy never goes live.
+- `APP_ENV=production` makes `/health/ready` fail when no AI key is set. It checks that a key is present, not that it works, so also send a test question (step 1.5).
 - Without `ADMIN_API_KEY`, every admin page answers 503.
-- The privacy notice names OpenAI. Before using another AI provider, or adding `PINECONE_API_KEY`, add that company to `deployments/dpdpa-wiki/src/data/privacyNotice.js`.
+- The privacy notice names OpenAI. Before using another AI provider, or adding `PINECONE_API_KEY`, add that company to `deployments/dpdpa-wiki/src/data/privacyNotice.js` and give the notice a new version.
 - Ask works without Pinecone, on word search. To add it, also set `PINECONE_INDEX_NAME=dpdpa-knowledge`.
-- Set a monthly spending limit in the OpenAI dashboard. Ask limits each visitor, not the total.
+- Without `ALLOWED_ORIGIN_REGEX`, any site hosted on Vercel can send questions from its visitors' browsers. To test from a preview, add its exact address to `ALLOWED_ORIGINS`, then remove it.
+- Ask limits each visitor, not the total. In OpenAI, make a separate project and key for Ask, set its **Monthly spend limit**, and turn on **Enforce a hard limit**. Without that switch you only get an email. At the limit, Ask stops for everyone until the next month or until you raise it.
+- The privacy notice says Railway keeps request logs for up to 30 days. That holds on Hobby (7 days) and Pro (30 days), not on Enterprise (up to 90 days).
 
 **Do NOT add `PORT`** — Railway injects it and the Dockerfile reads it.
 **Do NOT add `DATABASE_URL`** — blank is correct; the Supabase client is used. The image has no Postgres driver, so a Postgres address here crashes the service at start-up.
@@ -82,6 +85,11 @@ Open `https://<your-railway-url>/health` in a browser. Expect:
 {"status":"HEALTHY","timestamp":"..."}
 ```
 Then open `/health/ready`. Expect `"status":"READY"` and `"mode":"live"`.
+
+Then send one question. Expect an answer with citations; a 503 means the AI key or the Supabase values are wrong:
+```bash
+curl -s -X POST "https://<your-railway-url>/knowledge/query" -H "Content-Type: application/json" -d '{"query":"What must a notice to a Data Principal contain?"}'
+```
 
 ✅ **Send me that URL.** I wire it into both frontends and push. ⬜
 
@@ -200,14 +208,32 @@ rather trade cold starts for $5/month.
 
 ---
 
+## If someone asks to see or delete an Ask question
+
+The privacy notice promises this. Questions are logged by time in UTC, which is 5 hours 30 minutes behind India.
+
+1. List that day's questions. For a question sent before 5:30 am in India, use the day before:
+   ```bash
+   curl -s "https://<your-railway-url>/admin/search-audit?day=YYYY-MM-DD" -H "X-Admin-Key: $ADMIN_API_KEY"
+   ```
+2. Find the one they described and copy its `timestamp`. If more than one could match, ask them for more detail.
+3. Delete it. Expect `{"deleted":1}`:
+   ```bash
+   curl -s -X DELETE "https://<your-railway-url>/admin/search-audit/<timestamp>" -H "X-Admin-Key: $ADMIN_API_KEY"
+   ```
+
+The log sits on the container's disk, so a redeploy also erases it. OpenAI's copy can't be deleted from here.
+
+---
+
 ## If something fails
 
 | Symptom | Cause |
 | :--- | :--- |
 | Railway build: "no Dockerfile" | Root Directory not set (step 1.2) |
 | Railway deploys but healthcheck fails | Check logs; a missing env var raises on import |
-| Wiki shows "Sandbox Mode" | `VITE_API_URL` wrong/missing, or `ALLOWED_ORIGINS` doesn't include the domain |
-| Ask Intelligence returns nothing | Backend can't reach Pinecone or OpenAI — check those two vars |
+| Wiki shows "Sandbox Mode" | `VITE_API_URL` wrong/missing, `ALLOWED_ORIGINS` doesn't include the domain, or `/health/ready` is failing |
+| Ask says it couldn't answer | Backend can't reach Supabase or OpenAI, or the OpenAI spending limit is reached: check the Railway logs |
 | Vercel build fails on shiksha | Root Directory must be **empty**, not `deployments/dpdpa-shiksha` |
 | Browser console CORS error | Add the exact origin to `ALLOWED_ORIGINS` in Railway |
 

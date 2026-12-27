@@ -46,7 +46,8 @@ export const PRIVACY = {
   askNotice: {
     lead:
       "Please leave out names and other personal details. Saral Privacy uses your question to answer it and to see what people ask, " +
-      "and deletes it within 30 days. It goes to OpenAI to write the answer, and may be processed outside India.",
+      "and deletes our copy within 30 days. It goes to OpenAI to write the answer. OpenAI may keep its own copy for up to 30 days, or longer in some cases, " +
+      "and may process it outside India. By sending a question, you agree to this.",
     link: "Privacy notice"
   },
 
@@ -93,10 +94,10 @@ export const PRIVACY = {
         ]
       },
       paras: [
-        "We rely on your consent, which you give by sending a question after reading the notice at the box. You don't need to tell us who you are, so please leave out names and other personal details.",
-        "Railway runs Ask for us and receives your IP address when you open the workspace. OpenAI receives your question and writes the answer from the law we send with it. Both may process this data outside India.",
-        "We delete your question within 30 days. We don't save your IP address with it: the address stays in the server's memory and is cleared when the server restarts.",
-        "We don't know which questions are yours. To see or delete one sooner, email dpo@saralprivacy.com with roughly when you sent it and what it said."
+        "We rely on your consent, which you give by sending a question after reading the notice at the box. A question you start on another screen waits in the box until you send it. You don't need to tell us who you are, so please leave out names and other personal details.",
+        "Railway runs Ask for us. It receives your IP address when you open the workspace and keeps it in its request logs for up to 30 days. OpenAI receives your question and writes the answer from the law we send with it. It keeps a copy for up to 30 days to check for misuse, or longer if the law or safety requires it. Both may process this data outside India.",
+        "We delete our copy of your question within 30 days. We don't save your IP address with it: our server holds the address in memory for about a day after your last question, to count them.",
+        "We don't know which questions are yours. To see or delete one sooner, email dpo@saralprivacy.com with roughly when you sent it and what it said. We can delete our copy; we can't delete OpenAI's."
       ]
     },
     {
@@ -110,7 +111,7 @@ export const PRIVACY = {
       id: "retention",
       heading: "How long we keep it",
       paras: [
-        "For the checklist: until it is sent, and never more than 12 months after you sign up. For Ask: up to 30 days. You can ask us to delete it sooner."
+        "For the checklist: until it is sent, and never more than 12 months after you sign up. For Ask: our copy of your question, up to 30 days. You can ask us to delete either sooner. Railway and OpenAI keep their own records for the times given under \u201cIf you use Ask\u201d."
       ]
     },
     {

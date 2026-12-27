@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { CitationCard, StatusBadge } from "../ui/SharedComponents";
 import { PRIVACY, PRIVACY_PATH } from "../../data/privacyNotice";
 
@@ -15,7 +15,12 @@ export default function AskIntelligence({ apiOnline = false, checkingApi = false
       suggestedNextSteps: ["Notice requirements", "Penalty limits", "Breach notification SLA"]
     },
   ]);
-  const [input, setInput] = useState("");
+  // A question from another screen, or a link, fills the box. Only the reader sends it,
+  // after seeing the note beside the box: the notice relies on that press as consent.
+  const location = useLocation();
+  const [input, setInput] = useState(
+    () => location.state?.question || new URLSearchParams(location.search).get("q") || ""
+  );
   const [loading, setLoading] = useState(false);
   const [timeScope, setTimeScope] = useState("current");
   const [evidenceTier, setEvidenceTier] = useState("all");
@@ -26,27 +31,9 @@ export default function AskIntelligence({ apiOnline = false, checkingApi = false
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, loading]);
 
-  // A question arriving from the homepage search runs once on mount, so the
-  // reader lands on an answer rather than an empty box they must retype into.
-  // It waits for the health check: sent earlier, it would always get a sample.
-  const seeded = useRef(false);
-  useEffect(() => {
-    if (seeded.current || checkingApi) return;
-    const q = new URLSearchParams(window.location.search).get("q");
-    if (!q) return;
-    seeded.current = true;
-    handleSend(null, q);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [checkingApi]);
-
-  /**
-   * `overrideText` lets a caller send a question that is not yet in `input` —
-   * the homepage hero hands its query over through ?q=, and reading state set
-   * in the same tick would still see the previous value.
-   */
-  const handleSend = async (e, overrideText) => {
-    e?.preventDefault();
-    const userText = (overrideText ?? input).trim();
+  const handleSend = async (e) => {
+    e.preventDefault();
+    const userText = input.trim();
     if (!userText || loading || checkingApi) return;
 
     setInput("");
@@ -62,7 +49,7 @@ export default function AskIntelligence({ apiOnline = false, checkingApi = false
           body: JSON.stringify({ query: userText }),
         });
 
-        if (!response.ok) throw new Error("API responded with error");
+        if (!response.ok) throw Object.assign(new Error("API responded with error"), { status: response.status });
         const data = await response.json();
         
         setMessages((prev) => [
@@ -86,18 +73,10 @@ export default function AskIntelligence({ apiOnline = false, checkingApi = false
           setMessages((prev) => [...prev, { ...res, id: `msg-system-${Date.now()}` }]);
         }, 800);
       }
-    } catch {
+    } catch (err) {
       setMessages((prev) => [
         ...prev,
-        {
-          id: `msg-system-${Date.now()}`,
-          sender: "system",
-          text: "Ask couldn't answer just now. Please try again in a few minutes.",
-          grounded: false,
-          citations: [],
-          qualifications: "This is a fault on our side, not a finding about the law.",
-          suggestedNextSteps: []
-        },
+        { ...failureReply(err.status), id: `msg-system-${Date.now()}` },
       ]);
     } finally {
       setLoading(false);
@@ -199,7 +178,7 @@ export default function AskIntelligence({ apiOnline = false, checkingApi = false
                   {msg.citations && msg.citations.length > 0 && (
                     <div className="chat-citations flex flex-col gap-2" style={{ marginTop: "4px", paddingTop: "10px", borderTop: "1px solid #F1F5F9" }}>
                       <span style={{ fontSize: "11px", fontWeight: 800, color: "var(--brand-navy)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
-                        Verified Gazette Evidence
+                        {msg.sample ? "Sample citation" : "Verified Gazette Evidence"}
                       </span>
                       {msg.citations.map((cit, idx) => (
                         <div key={idx} className="flex flex-col gap-1.5" style={{ marginTop: "4px" }}>
@@ -347,6 +326,17 @@ export default function AskIntelligence({ apiOnline = false, checkingApi = false
       </div>
     </div>
   );
+}
+
+/** What to show when a question gets no answer. Exported for tests/ask.test.js. */
+export function failureReply(status) {
+  const [text, qualifications] =
+    status === 429
+      ? ["You've reached the limit on questions for now. Please try again later.", "Ask allows a set number of questions per minute and per day."]
+      : status === 422 || status === 413
+        ? ["That question is too long for Ask. Please shorten it and send it again.", "Nothing was searched."]
+        : ["Ask couldn't answer just now. Please try again in a few minutes.", "This is a fault on our side, not a finding about the law."];
+  return { sender: "system", text, grounded: false, citations: [], qualifications, suggestedNextSteps: [] };
 }
 
 // ─── Prepared samples, for when the back end is off ──────────────────────────

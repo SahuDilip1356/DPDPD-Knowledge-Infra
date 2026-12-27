@@ -37,10 +37,10 @@ gcloud run deploy dpdpa-backend \
 ---
 
 ## 🔒 Required Environment Variables
-- `DATABASE_URL`: Connection string to your Supabase PostgreSQL database.
-- `GEMINI_API_KEY`: API key for Gemini models (used in the Ingestion Pipeline & Grounded Q&A).
-- `OPENAI_API_KEY` (Optional): API key for fallback OpenAI models.
-- `PINECONE_API_KEY`: Pinecone Vector Database credentials.
+- `SUPABASE_URL` / `SUPABASE_SERVICE_KEY`: Where Ask reads the law. Leave `DATABASE_URL` blank: the image has no Postgres driver, so a Postgres address stops the service at start-up. Railway steps: `references/runbooks/DEPLOY.md`.
+- `GEMINI_API_KEY`: Gemini key for the ingestion pipeline. Leave it unset on the live service: it takes over from OpenAI, which the privacy notice names.
+- `OPENAI_API_KEY`: Writes the live answers.
+- `PINECONE_API_KEY` (Optional): Pinecone Vector Database credentials.
 - `PINECONE_INDEX_NAME`: Name of your vector index.
 - `ADMIN_API_KEY`: Transitional, server-only key protecting every `/admin/*` route. Generate 32+ random characters and never use a `VITE_` prefix.
 - `APP_ENV`: Set to `production` in Railway so readiness fails closed when no model provider is configured.

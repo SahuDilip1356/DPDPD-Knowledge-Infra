@@ -116,3 +116,62 @@ def test_openrouter_is_used_for_generation_and_vision(monkeypatch):
     )
     assert model.generate("prompt") == "generated"
     assert model.generate_vision("prompt", "image/png", b"bytes") == "vision"
+
+
+def test_an_oversized_body_is_refused_whether_or_not_it_states_its_size(monkeypatch):
+    monkeypatch.setenv("DISABLE_RATE_LIMITS", "1")
+    big = b'{"query": "' + b"x" * 200_000 + b'"}'
+    headers = {"Content-Type": "application/json", "Origin": "https://dpdpa.wiki"}
+    stated = client.post("/knowledge/query", content=big, headers=headers)
+    streamed = client.post("/knowledge/query", content=iter([big[:100_000], big[100_000:]]), headers=headers)
+    for response in (stated, streamed):
+        assert response.status_code == 413
+        assert response.headers["access-control-allow-origin"] == "https://dpdpa.wiki"
+
+
+def test_reading_stops_at_the_body_limit():
+    import asyncio
+    from src.api.api_service import MAX_BODY_BYTES, BodySizeLimit
+    pulled = 0
+
+    async def receive():
+        nonlocal pulled
+        pulled += 1
+        return {"type": "http.request", "body": b"x" * 10_000, "more_body": True}
+
+    sent = []
+
+    async def send(message):
+        sent.append(message)
+
+    async def never(*_args):
+        raise AssertionError("the app must not see an oversized body")
+
+    asyncio.run(BodySizeLimit(never)({"type": "http", "headers": []}, receive, send))
+    assert sent[0]["status"] == 413
+    assert pulled <= MAX_BODY_BYTES // 10_000 + 1
+
+
+def test_the_unlimited_text_diff_is_gone():
+    assert client.get("/api/v1/diff?source_a=a&source_b=b").status_code == 404
+
+
+def test_the_limiter_forgets_an_address_after_a_day(monkeypatch):
+    from src.api import api_service
+    limiter = api_service.SlidingWindowRateLimiter()
+    clock = [1000.0]
+    monkeypatch.setattr(api_service.time, "monotonic", lambda: clock[0])
+    limiter.enforce("query-day", "192.0.2.1", 100, 86_400)
+    clock[0] += 86_000
+    limiter.enforce("query-day", "192.0.2.2", 100, 86_400)
+    limiter.forget_idle()
+    assert len(limiter._events) == 2
+    clock[0] += 500
+    limiter.forget_idle()
+    assert [key[1] for key in limiter._events] == ["192.0.2.2"]
+
+
+def test_a_non_ascii_admin_key_is_refused_not_an_error(monkeypatch):
+    monkeypatch.setenv("ADMIN_API_KEY", "correct-key")
+    response = client.get("/admin/stats", headers={b"X-Admin-Key": b"caf\xe9"})
+    assert response.status_code == 401

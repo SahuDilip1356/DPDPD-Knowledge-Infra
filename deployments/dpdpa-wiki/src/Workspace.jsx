@@ -56,7 +56,8 @@ export default function Workspace() {
       setLoadingHealth(false);
       return;
     }
-    apiFetch("/health/ready", { method: "GET" })
+    // Ask can't send until this settles, so a server that never answers counts as offline.
+    apiFetch("/health/ready", { method: "GET", signal: AbortSignal.timeout(10_000) })
       .then((r) => setApiOnline(r.ok))
       .catch(() => setApiOnline(false))
       .finally(() => setLoadingHealth(false));

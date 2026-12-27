@@ -17,8 +17,10 @@ The Railway back end has been off since September 2026. Before it returns, four 
 
 1. The notice wording in `deployments/dpdpa-wiki/src/data/privacyNotice.js`, version 1.1.
 2. Questions are kept for up to 30 days, then deleted by a daily job in the back end.
-3. The basis stated for Ask is consent, given by sending a question after reading the note at the box.
+3. The basis stated for Ask is consent, given by sending a question after reading the note at the box. So a question from the Today screen or a link now fills the box and waits; before, it was sent on arrival.
 4. OpenAI is the only AI provider, and Pinecone stays off. Turning on either another provider or Pinecone means a new notice version first.
+5. The notice says what Railway and OpenAI keep, and that we can't delete OpenAI's copy.
+6. The unused text comparison page (`/api/v1/diff`) is deleted: it had no limit, and one request could hold up the server for seconds.
 
 ## Legal claims ledger
 
@@ -27,7 +29,10 @@ The new text cites no section and states no date or penalty.
 | Claim | Source | Verdict |
 |---|---|---|
 | Consent is given by sending a question after reading the note | Same basis and form as version 1.0, Act s.5(1) and s.6(1) | hedge: Dilip decides |
-| Questions are deleted within 30 days | Our own promise, held by `test_question_log.py` | pass |
+| Our copy of a question is deleted within 30 days | Our own promise, held by `test_question_log.py` | pass |
+| Railway keeps the IP address in request logs for up to 30 days | Railway docs, Logs, read 27 December 2026: Hobby 7 days, Pro 30, Enterprise up to 90 | hedge: true unless the plan is Enterprise |
+| OpenAI keeps a copy for up to 30 days, or longer if the law or safety requires it | OpenAI docs, Your data, read 27 December 2026 | pass |
+| Our server holds the IP address for about a day | `forget_idle` in `api_service.py`, run hourly | pass |
 | The IP address is not saved with the question | `log_search_query` in `api_service.py` | pass |
 | OpenAI and Railway may process the data outside India | Neither region is confirmed, so the notice says "may" | hedge |
 
@@ -36,16 +41,18 @@ The new text cites no section and states no date or penalty.
 | # | Check | How it is run |
 |---|---|---|
 | E1 | With the back end off, every reply is marked as a sample and never as grounded | `tests/ask.test.js`, and a browser check |
-| E2 | A question arriving in the address waits for the health check, then gets a live answer | browser check against a local stand-in for the back end |
+| E2 | A question from the Today screen or a link fills the box and sends nothing until the reader sends it; it then gets a live answer | `tests/ask.test.js`, and a browser check that counts requests to a local stand-in |
 | E3 | The notice names the question, IP address, Railway, OpenAI, "outside India", 30 days and consent; the note sits at the Ask box | `tests/ask.test.js` |
-| E4 | Logged questions are gone before 30 days, including on a server nobody is using | `src/tests/test_question_log.py` |
+| E4 | Logged questions are gone before 30 days, at start-up and while the server stays up; one can be found by day and deleted on request | `src/tests/test_question_log.py` |
 | E5 | The back end starts and passes its tests on Python 3.12 | pytest and uvicorn |
 | E6 | Site build, citation gate and all existing tests stay green | `npm run build && npx vitest run` |
 | E7 | On a new Railway address, `/health/ready` says `READY` and `live` | after deploy |
 | E8 | Ten known questions each cite the right section, and an off-topic question is refused | after deploy |
-| E9 | The 11th question in a minute is blocked, even with a faked `X-Forwarded-For` header | after deploy |
+| E9 | The 11th question in a minute is blocked, even with a faked `X-Forwarded-For` header. **Must pass before the site points at the new address** | after deploy |
 | E10 | Admin pages refuse a missing or wrong key | after deploy |
 | E11 | The live answer test meets the pass mark Dilip sets, at a cost of $1 or less | `python evals/runner.py --corpus real --live --max-cost-usd 1` |
+| E13 | An oversized body gets 413, an idle address is forgotten after a day, and a non-ASCII admin key gets 401 | `src/tests/test_hardening.py` |
+| E14 | The OpenAI project for Ask has a hard spending limit switched on | Dilip checks in OpenAI before the switch |
 | E12 | `subscribers` still holds 0 rows, or everyone on it has been emailed about version 1.1 | read-only count before merge |
 
 Revert: `git revert <merge sha>`. The site goes back to notice 1.0, so switch Ask off first.

@@ -14,9 +14,10 @@ import time
 from collections import defaultdict, deque
 from threading import Lock, Thread
 from typing import Dict, List, Optional
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from src.storage.db_client import DatabaseClient
@@ -61,6 +62,43 @@ else:
 # Vercel preview deployments get a generated subdomain per build.
 allow_origin_regex = os.getenv("ALLOWED_ORIGIN_REGEX", r"https://.*\.vercel\.app")
 
+MAX_BODY_BYTES = 64 * 1024
+
+
+class BodySizeLimit:
+    """Refuse a large request body before it is held in memory.
+
+    The length check on a question and the rate limit both run after the whole body
+    has been read. This reads at most the limit, then hands the body on.
+    """
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            return await self.app(scope, receive, send)
+        messages, size, more = [], 0, True
+        stated = dict(scope["headers"]).get(b"content-length", b"")
+        if stated.isdigit():
+            size = int(stated) if int(stated) > MAX_BODY_BYTES else 0
+        while more and size <= MAX_BODY_BYTES:
+            message = await receive()
+            messages.append(message)
+            size += len(message.get("body", b""))
+            more = message.get("more_body", False)
+        if size > MAX_BODY_BYTES:
+            response = JSONResponse({"detail": "Request body too large."}, status_code=413)
+            return await response(scope, receive, send)
+
+        async def replay():
+            return messages.pop(0) if messages else await receive()
+
+        await self.app(scope, replay, send)
+
+
+# Added before CORS so that CORS wraps it: a browser can then read the 413.
+app.add_middleware(BodySizeLimit)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=allowed_origins,
@@ -143,6 +181,13 @@ class SlidingWindowRateLimiter:
                 )
             events.append(now)
 
+    def forget_idle(self, seconds: int = 86_400):
+        """Drop every address not seen for a day, the longest window in use."""
+        cutoff = time.monotonic() - seconds
+        with self._lock:
+            for key in [k for k, events in self._events.items() if not events or events[-1] <= cutoff]:
+                del self._events[key]
+
     def reset(self):
         with self._lock:
             self._events.clear()
@@ -182,7 +227,7 @@ def require_admin(x_admin_key: str = Header(default="")) -> None:
     configured_key = (os.getenv("ADMIN_API_KEY") or "").strip()
     if not configured_key:
         raise HTTPException(status_code=503, detail="Admin surface not configured.")
-    if not secrets.compare_digest(x_admin_key, configured_key):
+    if not secrets.compare_digest(x_admin_key.encode(), configured_key.encode()):
         raise HTTPException(status_code=401, detail="Invalid or missing admin key.")
 
 
@@ -208,44 +253,63 @@ def log_search_query(
         print(f"[!] Warning: Failed to write search audit log: {le}")
 
 
-# The privacy notice says a question is deleted within 30 days: 29 kept, plus the day
-# that can pass before the next daily prune.
+# The privacy notice says a question is deleted within 30 days: 29 kept, which leaves
+# a day of hourly retries if a prune fails.
 SEARCH_LOG_KEEP = timedelta(days=29)
+PRUNE_EVERY_SECONDS = 3_600
 _search_log_lock = Lock()
+
+
+def _rewrite_search_log(keep) -> int:
+    """Keep the entries `keep` accepts; drop the rest and any unreadable line. Returns the number dropped."""
+    import json
+    with _search_log_lock:
+        if not os.path.exists(AUDIT_LOG_PATH):
+            return 0
+        kept, dropped = [], 0
+        with open(AUDIT_LOG_PATH, "r", errors="replace") as f:
+            for line in f:
+                try:
+                    wanted = keep(json.loads(line))
+                except (ValueError, KeyError, TypeError, AttributeError):
+                    wanted = False
+                if wanted:
+                    kept.append(line)
+                else:
+                    dropped += 1
+        if dropped:
+            # Written beside the log, then swapped in: a failed write leaves the log whole.
+            partial = AUDIT_LOG_PATH + ".partial"
+            with open(partial, "w") as f:
+                f.writelines(kept)
+            os.replace(partial, AUDIT_LOG_PATH)
+        return dropped
 
 
 def prune_search_log() -> None:
     """Drop logged questions past their time, and any line whose age cannot be read."""
-    import json
     cutoff = datetime.utcnow() - SEARCH_LOG_KEEP
-    with _search_log_lock:
-        if not os.path.exists(AUDIT_LOG_PATH):
-            return
-        kept = []
-        with open(AUDIT_LOG_PATH, "r") as f:
-            for line in f:
-                try:
-                    if datetime.fromisoformat(json.loads(line)["timestamp"].rstrip("Z")) > cutoff:
-                        kept.append(line)
-                except (ValueError, KeyError, TypeError, AttributeError):
-                    continue
-        with open(AUDIT_LOG_PATH, "w") as f:
-            f.writelines(kept)
+    _rewrite_search_log(lambda entry: datetime.fromisoformat(entry["timestamp"].rstrip("Z")) > cutoff)
 
 
-def _prune_daily() -> None:
+def _forget_old_visitor_data() -> None:
+    query_rate_limiter.forget_idle()
+    try:
+        prune_search_log()
+    except Exception as e:
+        print(f"[!] Warning: Failed to prune the search audit log: {type(e).__name__}")
+
+
+def _forget_hourly() -> None:
     while True:
-        time.sleep(86_400)
-        try:
-            prune_search_log()
-        except Exception as e:
-            print(f"[!] Warning: Failed to prune the search audit log: {type(e).__name__}")
+        time.sleep(PRUNE_EVERY_SECONDS)
+        _forget_old_visitor_data()
 
 
 @app.on_event("startup")
-def start_search_log_pruning() -> None:
-    prune_search_log()
-    Thread(target=_prune_daily, daemon=True).start()
+def start_forgetting_old_visitor_data() -> None:
+    _forget_old_visitor_data()
+    Thread(target=_forget_hourly, daemon=True).start()
 
 
 model_client = ModelClient()
@@ -573,25 +637,36 @@ def get_section_history(urn: str) -> Dict:
  
  
 @app.get("/admin/search-audit", dependencies=[Depends(require_admin)])
-def get_search_audit() -> Dict:
+def get_search_audit(day: Optional[date] = None) -> Dict:
     """
-    Returns the recent search queries logged by users for administrative auditing.
+    Returns the last 100 questions asked, newest first, or every question asked on one UTC day.
     """
     logs = []
     if os.path.exists(AUDIT_LOG_PATH):
         try:
-            with open(AUDIT_LOG_PATH, "r") as f:
+            with _search_log_lock, open(AUDIT_LOG_PATH, "r") as f:
                 lines = f.readlines()
             import json
-            for line in reversed(lines[-100:]):
+            for line in reversed(lines if day else lines[-100:]):
                 line_str = line.strip()
                 if line_str:
-                    logs.append(json.loads(line_str))
+                    entry = json.loads(line_str)
+                    if day is None or entry["timestamp"].startswith(day.isoformat()):
+                        logs.append(entry)
         except Exception as e:
             raise HTTPException(status_code=500, detail=f"Failed to read audit log: {str(e)}")
     return {"logs": logs}
- 
- 
+
+
+@app.delete("/admin/search-audit/{timestamp}", dependencies=[Depends(require_admin)])
+def delete_logged_question(timestamp: str) -> Dict:
+    """Delete one logged question, by its exact timestamp, when the person who asked it wants it gone."""
+    deleted = _rewrite_search_log(lambda entry: entry["timestamp"] != timestamp)
+    if not deleted:
+        raise HTTPException(status_code=404, detail="No logged question has that timestamp.")
+    return {"deleted": deleted}
+
+
 @app.get("/admin/stats", dependencies=[Depends(require_admin)])
 def get_admin_stats() -> Dict:
     """
@@ -666,33 +741,3 @@ def get_bible_content() -> Dict:
         return {"content": content}
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to read DPDPA Bible: {str(e)}")
-
-
-@app.get("/api/v1/diff")
-def compute_text_diff(source_a: str = Query(...), source_b: str = Query(...)) -> Dict:
-    """
-    Computes a side-by-side color-coded legal redline diff between two document texts or URNs.
-    """
-    import difflib
-    lines_a = source_a.splitlines()
-    lines_b = source_b.splitlines()
-    matcher = difflib.SequenceMatcher(None, lines_a, lines_b)
-    
-    diff_output = []
-    for tag, i1, i2, j1, j2 in matcher.get_opcodes():
-        if tag == 'equal':
-            for line in lines_a[i1:i2]:
-                diff_output.append({"type": "unchanged", "text": line})
-        elif tag == 'replace':
-            for line in lines_a[i1:i2]:
-                diff_output.append({"type": "deletion", "text": line})
-            for line in lines_b[j1:j2]:
-                diff_output.append({"type": "addition", "text": line})
-        elif tag == 'delete':
-            for line in lines_a[i1:i2]:
-                diff_output.append({"type": "deletion", "text": line})
-        elif tag == 'insert':
-            for line in lines_b[j1:j2]:
-                diff_output.append({"type": "addition", "text": line})
-                
-    return {"diff": diff_output}
