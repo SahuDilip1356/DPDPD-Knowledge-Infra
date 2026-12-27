@@ -41,9 +41,9 @@ write the change.
 | # | Our words | Rests on | Look for | Dilip |
 |---|---|---|---|---|
 | W1 | If a breach affects you, the organisation responsible for your data must tell you. It must also tell the Data Protection Board of India. | S8(6) | "organisation responsible" for Data Fiduciary | |
-| W2 | It must do this without delay, in clear and plain words. | R7(1) | "clear and plain" is the duty to you; R7(2)(a) sets "without delay" for the Board | |
+| W2 | Once it knows of the breach, it must tell you without delay, in clear and plain words. | R7(1) | corrected 27 Dec 2026 (Dilip, "Push with both") | |
 | W3 | To the best of its knowledge, the organisation must tell you: what happened, how far it went and when; what it is likely to mean for you; what it is doing, if anything, to reduce the risk; what you can do to protect yourself; whom to contact with questions. | R7(1)(a) to (e) | nothing dropped | |
-| W4 | It should reach you through your account with them, or through a contact you registered with them. | R7(1) | "should" where the Rule says "shall" | |
+| W4 | It must reach you through your account with them, or through a contact you registered with them. | R7(1) | corrected 27 Dec 2026 (Dilip, "Push with both") | |
 | W5 | You have a right to a complaints process, and you must use it before going to the Board. | S13(1), S13(3) | "exhaust" | |
 | W6 | It must respond within the period it publishes, which can be no more than ninety days. | S13(2), R14(3) | the Rule's own wording is awkward | |
 | W7 | The Board first decides whether there are enough grounds for an inquiry. | S27(1)(b), S28(3) | | |
@@ -67,7 +67,7 @@ write the change.
 | W24 | (13 Nov 2026: Rule 4) Registration and duties of Consent Managers. | same | | |
 | W25 | (13 May 2027: the other Rules) The rest, including notices, breaches, children’s data and your rights. | same | | |
 
-### Changes proposed by the code review, 27 December 2026 (Dilip decides)
+### Changes proposed by the code review, 27 December 2026 (both accepted by Dilip, "Push with both")
 
 | Line | Now | Proposed | Why |
 |---|---|---|---|

@@ -15,7 +15,7 @@
     {
      "kind": "paragraph",
      "lead": true,
-     "text": "It must do this without delay, in clear and plain words.",
+     "text": "Once it knows of the breach, it must tell you without delay, in clear and plain words.",
      "cites": [{ "provision": "R7", "unit": "1", "words": "in a concise, clear and plain manner and without delay" }]
     },
     { "kind": "when", "status": "answer" }
@@ -42,7 +42,7 @@
     },
     {
      "kind": "paragraph",
-     "text": "It should reach you through your account with them, or through a contact you registered with them.",
+     "text": "It must reach you through your account with them, or through a contact you registered with them.",
      "cites": [{ "provision": "R7", "unit": "1", "words": "through her user account or any mode of communication registered by her with the Data Fiduciary" }]
     }
    ]
