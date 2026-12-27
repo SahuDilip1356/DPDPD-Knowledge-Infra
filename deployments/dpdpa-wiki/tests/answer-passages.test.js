@@ -59,6 +59,17 @@ describe("ac5: passages come whole from the law file", () => {
     }
     expect(Object.keys(passages)).toHaveLength(new Set(cites.map(passageKey)).size);
   });
+
+  it("stops only where the next part of the law begins, never before an Explanation or Illustration", () => {
+    for (const c of cites.filter((c) => c.unit)) {
+      const full = getProvision(c.provision).text.replace(/\s+/g, " ").trim();
+      const text = passages[passageKey(c)];
+      const rest = full.slice(full.indexOf(text) + text.length).trim();
+      expect(rest === "" || rest.startsWith(`(${Number(c.unit) + 1}) `) || /^CHAPTER [IVXLC]+\b/.test(rest), `${passageKey(c)} stops before: ${rest.slice(0, 40)}`).toBe(true);
+    }
+    expect(passages["S17(1)"]).toContain("Explanation.—For the purposes of this clause, the expressions “default” and “financial institution”");
+    expect(passages["S17(1)"]).toMatch(/Illustration\. X, an individual, takes a loan[\s\S]*assets and liabilities\.$/);
+  });
 });
 
 describe("ac5: the build stops on a bad quote", () => {

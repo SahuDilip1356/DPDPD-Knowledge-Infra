@@ -51,7 +51,7 @@ export function passageFor(cite, byLabel, glossary) {
     const text = entry && squash(entry.definition);
     return text && at.includes(text) ? { text } : { error: "unknown clause" };
   }
-  const raw = cite.unit ? unitText(p.text, cite.unit) : squash(p.text);
+  const raw = cite.unit ? unitText(p.text, cite.unit, { whole: true }) : squash(p.text);
   if (!raw) return { error: "unknown unit" };
   return { text: raw.replace(NEXT_CHAPTER, "").trim() };
 }
