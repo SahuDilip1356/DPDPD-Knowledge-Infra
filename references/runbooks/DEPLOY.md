@@ -87,7 +87,7 @@ Open `https://<your-railway-url>/health` in a browser. Expect:
 ```
 Then open `/health/ready`. Expect `"status":"READY"`, `"mode":"live"` and `"meaning_search":true`.
 
-Then send one question. Expect an answer with citations; a 503 means the AI key or the Supabase values are wrong:
+Then send one question, and open `/health/ready` again: `law_with_vectors` should now say `75 of 75`. A lower number means the stored law and the shipped vectors differ, and those provisions are found by their words only. Expect the question to get an answer with citations; a 503 means the AI key or the Supabase values are wrong:
 ```bash
 curl -s -X POST "https://<your-railway-url>/knowledge/query" -H "Content-Type: application/json" -d '{"query":"What must a notice to a Data Principal contain?"}'
 ```

@@ -234,3 +234,13 @@ def test_a_passing_run_writes_the_baseline(monkeypatch, tmp_path):
     monkeypatch.setattr(real_corpus, "BASELINE_PATH", str(path))
     assert real_corpus.run_real_corpus_suite(min_expected=0.85, write_baseline=True) == 0
     assert json.loads(path.read_text())["summary"]["expected_in_retrieved"] >= 0.85
+
+
+@pytest.mark.parametrize("name", ["OPENAI_API_KEY", "OPENROUTER_API_KEY"])
+def test_a_live_run_searches_by_meaning_as_the_service_would(name, monkeypatch):
+    for key in ("GEMINI_API_KEY", "GOOGLE_API_KEY", "OPENAI_API_KEY", "OPENROUTER_API_KEY", "EMBED_MODEL"):
+        monkeypatch.delenv(key, raising=False)
+    monkeypatch.setenv(name, "k")
+    metered = real_corpus.MeteredModelClient(ModelClient(), 1.0)
+    assert metered.price_embed > 0
+    assert real_corpus.RecordingEngine(model_client=metered).searches_by_meaning

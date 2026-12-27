@@ -355,6 +355,7 @@ def get_readiness() -> Dict:
         "model_configured": model_configured,
         "mode": "live" if model_configured else "offline",
         "meaning_search": reasoning_engine.searches_by_meaning,
+        "law_with_vectors": reasoning_engine.law_with_vectors(),
     }
 
 

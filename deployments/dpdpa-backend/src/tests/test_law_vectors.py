@@ -11,7 +11,7 @@ from src.reasoning.model_client import MockModelClient, ModelClient
 from src.reasoning.reasoning_engine import GroundedReasoningEngine
 from src.schemas.corpus_contract import PROVISIONS_PATH, load_law
 from src.storage.db_client import DatabaseClient
-from src.tests.test_full_provision_text import stored_row
+from src.tests.test_full_provision_text import FakeSupabase, stored_row
 
 pytestmark = pytest.mark.skipif(not os.path.exists(PROVISIONS_PATH),
                                 reason="the law file ships outside this package")
@@ -117,3 +117,49 @@ def test_readiness_says_whether_ask_searches_by_meaning(monkeypatch):
     assert client.get("/health/ready").json()["meaning_search"] is True
     monkeypatch.setattr(api_service.reasoning_engine, "model_client", client_near("S12", "other"))
     assert client.get("/health/ready").json()["meaning_search"] is False
+
+
+def test_law_read_from_supabase_is_searched_by_meaning_too():
+    engine = GroundedReasoningEngine(db_client=SimpleNamespace(supabase=FakeSupabase([stored_row("S12")])),
+                                     model_client=client_near("S12"))
+    assert found(engine) == [LAW["S12"]["urn"]]
+
+
+@pytest.mark.parametrize("bad", [[float("nan")] * 1536, [float("inf")] * 1536, [0.0] * 1536, [0.1] * 768, []])
+def test_an_unusable_question_vector_is_an_outage_not_an_empty_result(bad):
+    engine = engine_with(SimpleNamespace(embed_model=MODEL, embed=lambda _q: bad))
+    with pytest.raises(re_mod.StoreUnavailable):
+        engine.retrieve_context(HINGLISH)
+
+
+def test_the_length_of_a_question_vector_does_not_change_the_match():
+    vector = law_vectors.load().vector(LAW["S12"]["urn"], LAW["S12"]["text"])
+    short = SimpleNamespace(embed_model=MODEL, embed=lambda _q: [x / 10 for x in vector])
+    assert found(engine_with(short)) == found(engine_with(client_near("S12"))) != []
+
+
+def test_offline_mode_sends_nothing(monkeypatch):
+    monkeypatch.setenv("OFFLINE_MODE", "1")
+
+    def sent(_q):
+        raise AssertionError("a question was sent")
+    engine = engine_with(SimpleNamespace(embed_model=MODEL, embed=sent))
+    assert found(engine) == [] and not engine.searches_by_meaning
+
+
+def test_a_blank_pinecone_key_does_not_switch_the_lane_off(monkeypatch):
+    monkeypatch.setenv("PINECONE_API_KEY", "  ")
+    assert found(engine_with(client_near("S12")))[0] == LAW["S12"]["urn"]
+
+
+def test_readiness_counts_the_provisions_that_have_a_vector(monkeypatch):
+    from fastapi.testclient import TestClient
+    from src.api import api_service
+    amended = stored_row("S12")
+    amended["body"]["full_text"] += " "
+    engine = engine_with(client_near("S8"), [stored_row("S8"), amended])
+    monkeypatch.setattr(api_service, "reasoning_engine", engine)
+    ready = lambda: TestClient(api_service.app).get("/health/ready").json()["law_with_vectors"]  # noqa: E731
+    assert ready() is None  # no question yet, so the law has not been read
+    engine.retrieve_context(HINGLISH)
+    assert ready() == "1 of 2"

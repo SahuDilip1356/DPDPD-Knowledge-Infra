@@ -47,7 +47,7 @@ The new text cites no section and states no date or penalty.
 | E4 | Logged questions are gone before 30 days, at start-up and while the server stays up; one can be found by day and deleted on request | `src/tests/test_question_log.py` |
 | E5 | The back end starts and passes its tests on Python 3.12 | pytest and uvicorn |
 | E6 | Site build, citation gate and all existing tests stay green | `npm run build && npx vitest run` |
-| E7 | On a new Railway address, `/health/ready` says `READY`, `live` and `meaning_search: true` | after deploy |
+| E7 | On a new Railway address, `/health/ready` says `READY`, `live` and `meaning_search: true`; after one question it also says `law_with_vectors: 75 of 75` | after deploy |
 | E8 | Ten known questions each cite the right section, and an off-topic question is refused | after deploy |
 | E9 | The 11th question in a minute is blocked, even with a faked `X-Forwarded-For` header. **Must pass before the site points at the new address** | after deploy |
 | E10 | Admin pages refuse a missing or wrong key | after deploy |

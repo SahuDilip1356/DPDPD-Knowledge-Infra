@@ -38,7 +38,9 @@ def pack(vector: List[float]) -> str:
 
 
 def unit(vector: List[float]) -> List[float]:
-    norm = math.sqrt(sum(x * x for x in vector)) or 1.0
+    norm = math.sqrt(sum(x * x for x in vector))
+    if not (norm and math.isfinite(norm)):
+        raise ValueError("a vector is empty, all zeros or not finite")
     return [x / norm for x in vector]
 
 

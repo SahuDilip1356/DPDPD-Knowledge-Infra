@@ -68,7 +68,7 @@ PRICES = {
     "gpt-4o": (2.50, 10.00),
     "openai/gpt-4o": (2.50, 10.00),
 }
-EMBED_PRICES = {"text-embedding-3-small": 0.02, "openai/text-embedding-3-small": 0.02}
+EMBED_PRICES = {"text-embedding-3-small": 0.02}
 UNKNOWN_PRICE = (5.00, 15.00)  # deliberately high, so an unknown model trips the budget early
 MAX_OUTPUT_TOKENS = 2048       # the engine's own cap; used to bound a call before it is made
 CHARS_PER_TOKEN = 4
@@ -207,10 +207,6 @@ def model_name(client: ModelClient) -> str:
     return client.oai_chat_model or "unknown"
 
 
-def embed_model_name(client: ModelClient) -> str:
-    return "text-embedding-004" if client.gemini_key else (client.oai_embed_model or "unknown")
-
-
 class MeteredModelClient:
     """Wraps the live client: estimates the cost of every call and refuses one that would
     take the run over budget. Tokens are estimated as characters / 4 (the client does not
@@ -226,7 +222,7 @@ class MeteredModelClient:
         self.price_in = known[0] if price_in is None else price_in
         self.price_out = known[1] if price_out is None else price_out
         self.price_known = local or self.model in PRICES or None not in (price_in, price_out)
-        self.embed_model = embed_model_name(client)
+        self.embed_model = client.embed_model  # the engine compares it with the law's vectors
         self.price_embed = EMBED_PRICES.get(self.embed_model, 0.0)
         self.spent = 0.0
         self.tokens_in = self.tokens_out = self.tokens_embed = 0
