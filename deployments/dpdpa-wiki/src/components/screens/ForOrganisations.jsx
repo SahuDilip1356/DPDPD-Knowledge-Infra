@@ -15,11 +15,17 @@ import "../../styles/home.css";
    course, assessment, common questions and the checklist form. */
 export default function ForOrganisations() {
   usePageTitle(ORGANISATIONS_TITLE);
-  // The situation picker handles #sit-…; these two sections are not in the
-  // page yet when a link from another page arrives, so the jump is made here.
+  // The situation picker handles #sit-…. For these two, the jump waits until
+  // the picker above has folded to one situation: made sooner, it lands far
+  // below the section. Instant, so nothing moves under a scroll in progress.
   useEffect(() => {
-    if (!/^#(assessment|checklist)$/.test(window.location.hash)) return;
-    document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ block: "start" });
+    if (!/^#(assessment|checklist)$/.test(window.location.hash)) return undefined;
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => {
+        document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ block: "start", behavior: "instant" });
+      });
+    });
+    return () => cancelAnimationFrame(frame);
   }, []);
 
   // Authored module titles win over the fallback list once the files exist.

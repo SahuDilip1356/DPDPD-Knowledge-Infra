@@ -101,7 +101,7 @@
   gap: 28px;
   height: 68px;
 }
-.pub-brand { flex-shrink: 0; }
+.pub-brand { flex-shrink: 0; display: inline-flex; align-items: center; min-height: 44px; }
 .pub-brand:hover { text-decoration: none; }
 
 .pub-nav {
@@ -225,7 +225,7 @@
 .sit-lines { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
 .sit-line { border-top: 1px solid var(--rule); padding-top: 14px; }
 .sit-cite { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; margin: 0 0 6px; font-size: 14px; }
-.sit-cite a { font-weight: 500; color: #1A4FA3; }
+.sit-cite a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 500; color: var(--link); }
 .sit-title { color: var(--body); }
 .sit-quote { margin: 0; font-family: var(--font-serif); font-size: 1.08rem; line-height: 1.55; color: var(--ink); }
 .sit-quote mark { background: #FFE7C7; color: var(--ink); padding: 0 2px; }
@@ -583,4 +583,4 @@
 @media (max-width: 560px) {
   .assess-options { padding-inline-start: 0; }
 }
-#sit-list, .sit-panel { scroll-margin-top: 88px; }
+#sit-list, .sit-panel, #assessment, #checklist { scroll-margin-top: 88px; }
