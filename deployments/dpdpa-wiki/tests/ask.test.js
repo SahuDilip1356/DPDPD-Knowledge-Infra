@@ -82,6 +82,10 @@ describe("the notice covers Ask", () => {
       expect(text, s).toContain(s);
     }
   });
+  it("names Railway and OpenAI where the notice lists who receives data", () => {
+    const text = PRIVACY.sections.find((s) => s.id === "recipients").paras.join(" ");
+    expect(text).toContain("For Ask, Railway and OpenAI receive the data described under \u201cIf you use Ask\u201d.");
+  });
   it("puts a short note beside the box, linked to the full notice", () => {
     const src = fs.readFileSync(path.join(ROOT, "src/components/screens/AskIntelligence.jsx"), "utf8");
     expect(src).toContain("PRIVACY.askNotice.lead");

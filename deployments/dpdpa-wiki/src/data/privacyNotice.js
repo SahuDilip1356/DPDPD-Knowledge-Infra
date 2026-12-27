@@ -4,7 +4,7 @@
  * (AskIntelligence.jsx), and the full notice at /privacy (Privacy.jsx).
  *
  * 1.0 approved by Dilip on 2026-12-19 (specs/wiki-privacy-notice/evals.md).
- * 1.1 adds Ask: draft, not yet approved (specs/ask-restart/evals.md).
+ * 1.1 adds Ask: approved by Dilip on 2026-12-27 (specs/ask-restart/evals.md).
  * Change a word here and the version must change too: a sign-up records the
  * version its person saw (src/lib/subscribe.js).
  *
@@ -104,7 +104,8 @@ export const PRIVACY = {
       id: "recipients",
       heading: "Who else receives it",
       paras: [
-        "Supabase stores the checklist record, in Mumbai, India. No email service has it yet: we haven't started sending. When we do, it will be named here first. We don't sell your data or share it for anyone's marketing."
+        "Supabase stores the checklist record, in Mumbai, India. No email service has it yet: we haven't started sending. When we do, it will be named here first. We don't sell your data or share it for anyone's marketing.",
+        "For Ask, Railway and OpenAI receive the data described under \u201cIf you use Ask\u201d."
       ]
     },
     {

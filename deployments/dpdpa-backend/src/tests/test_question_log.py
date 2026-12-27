@@ -137,7 +137,14 @@ def test_a_damaged_line_is_not_reported_as_the_deleted_question(tmp_path, monkey
     monkeypatch.setattr(api_service, "AUDIT_LOG_PATH", str(log))
     monkeypatch.setenv("ADMIN_API_KEY", "correct-key")
     client, key = TestClient(api_service.app), {"X-Admin-Key": "correct-key"}
-    listed = client.get("/admin/search-audit", headers=key)
-    assert [entry["query"] for entry in listed.json()["logs"]] == ["still here"]
     assert client.delete("/admin/search-audit/2020-01-01T00:00:00Z", headers=key).status_code == 404
     assert _queries(log) == ["still here"]
+
+
+def test_a_damaged_line_does_not_stop_the_list(tmp_path, monkeypatch):
+    log = tmp_path / "search_audit.log"
+    log.write_text("half a li\n" + _entry(1, "still here"))
+    monkeypatch.setattr(api_service, "AUDIT_LOG_PATH", str(log))
+    monkeypatch.setenv("ADMIN_API_KEY", "correct-key")
+    listed = TestClient(api_service.app).get("/admin/search-audit", headers={"X-Admin-Key": "correct-key"})
+    assert [entry["query"] for entry in listed.json()["logs"]] == ["still here"]

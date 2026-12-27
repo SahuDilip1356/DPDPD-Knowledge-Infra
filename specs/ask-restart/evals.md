@@ -1,6 +1,6 @@
 # Restarting Ask: evals
 
-**Draft, 27 December 2026. Not yet approved by Dilip.** Branch: `fix/ask-restart-prep`.
+**Notice 1.1 approved by Dilip on 27 December 2026, with one added sentence naming Railway and OpenAI under "Who else receives it". The evals and the other decisions below are not yet approved.** Branch: `fix/ask-restart-prep`.
 
 **Risk tier: High.** The change covers personal data, a privacy notice and the hosted answer service.
 
@@ -15,7 +15,7 @@ The Railway back end has been off since September 2026. Before it returns, four 
 
 ## Decisions your approval covers
 
-1. The notice wording in `deployments/dpdpa-wiki/src/data/privacyNotice.js`, version 1.1.
+1. The notice wording in `deployments/dpdpa-wiki/src/data/privacyNotice.js`, version 1.1. **Approved 27 December 2026.**
 2. Questions are kept for up to 30 days, then deleted by a daily job in the back end.
 3. The basis stated for Ask is consent, given by sending a question after reading the note at the box. So a question from the Today screen or a link now fills the box and waits; before, it was sent on arrival.
 4. OpenAI is the only AI provider, and Pinecone stays off. Turning on either another provider or Pinecone means a new notice version first.
