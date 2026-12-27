@@ -1,0 +1,72 @@
+/* The breach answer as built (specs/plain-answers, AC3, AC6; E3, E6). */
+import { describe, it, expect } from "vitest";
+import fs from "node:fs";
+import path from "node:path";
+import record from "../src/data/answers/personal-data-breach.json";
+import passages from "../src/data/answers/passages.json";
+import { readPage, bodyText, title, meta, canonical, jsonLd, DIST } from "./helpers/dist.js";
+import { isDraft } from "../src/data/answers/index.js";
+import { citesOf } from "../src/lib/answer-passages.js";
+
+const route = "/questions/personal-data-breach";
+const html = readPage(route);
+const text = bodyText(html || "");
+const squash = (s) => s.replace(/\s+/g, " ");
+
+describe("ac3: the answer is complete without a script", () => {
+  it("has one main heading and the five sections, in order", () => {
+    expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
+    let at = -1;
+    for (const s of record.sections) {
+      const i = text.indexOf(s.heading, at + 1);
+      expect(i, s.heading).toBeGreaterThan(at);
+      at = i;
+    }
+  });
+  it("says every sentence of the record", () => {
+    for (const s of record.sections) for (const b of s.blocks) {
+      for (const part of b.items || (b.text ? [b] : [])) {
+        expect(text).toContain(part.text);
+        if (part.strong) expect(text).toContain(part.strong);
+      }
+    }
+  });
+  it("shows every cited passage whole, each label linking to its own", () => {
+    for (const [key, words] of Object.entries(passages)) expect(text, key).toContain(squash(words));
+    const links = [...html.matchAll(/<a class="cite" href="#([^"]+)"/g)].map((m) => m[1]);
+    expect(links).toHaveLength(citesOf(record).length);
+    for (const id of links) expect(html, id).toContain(`id="${id}"`);
+    expect(html).toMatch(/<details open/);
+    expect(html).not.toContain('role="button"');
+  });
+  it("says what it is not, and when it applies", () => {
+    expect(text).toContain("It is not legal advice.");
+    expect(text).toContain("This answer covers only the Digital Personal Data Protection Act, 2023 and its Rules.");
+    expect(text).toContain("When this applies. The two Rules behind this answer, Rule 7 and Rule 14,");
+    expect(text).toContain("We have not yet confirmed whether you can use these steps today.");
+  });
+});
+
+describe("ac6: a draft says so, and is not listed", () => {
+  const draft = isDraft(record.slug);
+  const sitemap = fs.readFileSync(path.join(DIST, "sitemap.xml"), "utf8");
+  it("has exactly one robots tag, which fits its approval", () => {
+    const robots = html.match(/<meta name="robots"[^>]*>/g);
+    expect(robots).toHaveLength(1);
+    if (draft) expect(robots[0]).toContain('content="noindex"');
+    else expect(robots[0]).toContain("index, follow");
+  });
+  it("marks itself, and is in the sitemap only once approved", () => {
+    expect(text.includes("Draft wording.")).toBe(draft);
+    expect(sitemap.includes(`https://dpdpa.wiki${route}<`)).toBe(!draft);
+  });
+});
+
+describe("ac11: its own page details", () => {
+  it("title, description, address and breadcrumb", () => {
+    expect(title(html)).toBe("What happens if my personal data is breached? | DPDPA Wiki");
+    expect(meta(html, "description")).toMatch(/^If a breach affects you, the organisation responsible/);
+    expect(canonical(html)).toBe(`https://dpdpa.wiki${route}`);
+    expect(jsonLd(html).some((j) => j["@type"] === "BreadcrumbList")).toBe(true);
+  });
+});

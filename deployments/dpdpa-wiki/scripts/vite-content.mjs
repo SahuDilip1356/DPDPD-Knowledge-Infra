@@ -27,6 +27,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { indiaDay } from "../src/lib/dates.js";
+import { answerFiles, readAnswer } from "./build-answer-passages.mjs";
+import { approvalOf } from "./check-answer-approval.mjs";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
 const LAW_FILE = path.join(ROOT, "src/data/law/provisions.json");
@@ -43,6 +45,9 @@ const BODY_FIELDS = ["text", "source", "questions", "note", "note_cites", "rows"
  * day in India, where the law's dates apply, whatever the build machine's zone.
  */
 export const BUILD_DAY = indiaDay();
+
+/** Answers whose wording is not approved: the page marks them (specs/plain-answers, AC6). */
+export const DRAFT_ANSWERS = answerFiles().map(readAnswer).filter(approvalOf).map((a) => a.slug);
 
 const IDS = /^virtual:(law|course|scenarios)(?:\/(.+))?$/;
 const js = (value) => JSON.stringify(value);
