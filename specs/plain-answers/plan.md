@@ -43,12 +43,19 @@ Reused as they are: `PublicShell`, `WhenBand`, `SituationPicker`, `headFor` and 
 - Vitest here has no browser. Clicks, focus and network calls are checked by a committed
   `agent-browser` script, `tests/browser/plain-answers.sh`, which writes its evidence file.
 - One pull request. The live site changes once, when it merges.
+- A label such as Rule 7(1)(b) opens the whole numbered sub-section with its phrase marked. The
+  build checks the phrase sits in the lettered clause; the reader never sees half a list.
+- A paragraph with no citation must say why in the record (`uncited`), or the build stops.
+- `src/lib/answers.js` is pure: the page passes it the law lookup. A status template that no longer
+  fits the law record (the two Rules start on different days) stops the build.
+- "Section 6" and "rule 7" typed in search go to that provision, ahead of any word match.
+- Text and buttons in saffron are darker everywhere on the public site, to reach 4.5 to 1.
 - Tests are named after their criterion (`ac5: …`).
 
 ## Tasks
 
 ### T1: Write the breach answer record with its passages
-- status: todo
+- status: done
 - implements: AC5
 - depends_on: none
 - files: src/data/answers/personal-data-breach.json, src/lib/answer-passages.js, scripts/build-answer-passages.mjs, scripts/check-citations.mjs, tests/answer-passages.test.js
@@ -59,7 +66,7 @@ Reused as they are: `PublicShell`, `WhenBand`, `SituationPicker`, `headFor` and 
 - notes: hard part is clauses: 27(1)(b), 7(1)(a) to (e), and 7(2)(b), which holds (i) to (vi).
 
 ### T2: Compare start dates on the Indian calendar
-- status: todo
+- status: done
 - implements: AC7
 - depends_on: none
 - files: src/lib/dates.js, src/lib/useToday.js, tests/dates.test.js
@@ -71,7 +78,7 @@ Reused as they are: `PublicShell`, `WhenBand`, `SituationPicker`, `headFor` and 
   the badges on every Rule page. "Today" is never earlier than the build day.
 
 ### T3: Work out the status lines
-- status: todo
+- status: done
 - implements: AC7
 - depends_on: T1, T2
 - files: src/lib/answers.js, src/lib/when.js, src/components/law/WhenBand.jsx, tests/answers.test.js, tests/home.test.js
@@ -82,7 +89,7 @@ Reused as they are: `PublicShell`, `WhenBand`, `SituationPicker`, `headFor` and 
 - notes: templates are S1 to S7 in evals.md, word for word.
 
 ### T4: Stop unapproved wording at the build
-- status: todo
+- status: done
 - implements: AC6
 - depends_on: T3
 - files: scripts/check-answer-approval.mjs, package.json, .github/workflows/release-gate.yml, tests/approval.test.js
@@ -94,7 +101,7 @@ Reused as they are: `PublicShell`, `WhenBand`, `SituationPicker`, `headFor` and 
   values. `--fingerprint <slug>` prints the value; it goes in only on Dilip's approval.
 
 ### T5: Build the answer page
-- status: todo
+- status: done
 - implements: AC3
 - depends_on: T3
 - files: src/components/screens/Question.jsx, src/styles/question.css, src/App.jsx, src/lib/seo.js, tests/question.test.js
@@ -105,7 +112,7 @@ Reused as they are: `PublicShell`, `WhenBand`, `SituationPicker`, `headFor` and 
 - notes: labels are links to the full passage below, so they work without a script.
 
 ### T6: Mark drafts on the page
-- status: todo
+- status: done
 - implements: AC6
 - depends_on: T4, T5
 - files: scripts/prerender.mjs, src/components/screens/Question.jsx, src/lib/seo.js, tests/question.test.js
@@ -116,7 +123,7 @@ Reused as they are: `PublicShell`, `WhenBand`, `SituationPicker`, `headFor` and 
 - notes: `index.html` carries its own robots tag, which the prerender must replace, not repeat.
 
 ### T7: Show the cited words beside or under the sentence
-- status: todo
+- status: done
 - implements: AC4
 - depends_on: T5
 - files: src/components/law/LawPanel.jsx, src/components/screens/Question.jsx, src/styles/question.css, tests/question.test.js, tests/browser/plain-answers.sh
@@ -126,7 +133,7 @@ Reused as they are: `PublicShell`, `WhenBand`, `SituationPicker`, `headFor` and 
 - verify: cd deployments/dpdpa-wiki && ALLOW_DRAFT_ANSWERS=1 npm run build && npx vitest run tests/question.test.js && bash tests/browser/plain-answers.sh e4
 
 ### T8: Give the sign-up form its own file
-- status: todo
+- status: done
 - implements: AC2
 - depends_on: none
 - files: src/components/home/SubscribeForm.jsx, src/components/screens/Home.jsx, src/data/privacyNotice.js, tests/privacy.test.js, tests/baselines/front-page.json
@@ -138,7 +145,7 @@ Reused as they are: `PublicShell`, `WhenBand`, `SituationPicker`, `headFor` and 
   the notice file. The baseline is today's front-page text, saved from a build of main first.
 
 ### T9: Build the organisations page
-- status: todo
+- status: done
 - implements: AC2, AC11
 - depends_on: T8
 - files: src/components/screens/ForOrganisations.jsx, src/App.jsx, src/lib/seo.js, tests/organisations.test.js, tests/privacy.test.js
@@ -150,7 +157,7 @@ Reused as they are: `PublicShell`, `WhenBand`, `SituationPicker`, `headFor` and 
   The form saves `/for-organisations` as its page, which the notice already covers.
 
 ### T10: Add the front-page search
-- status: todo
+- status: done
 - implements: AC8, AC9
 - depends_on: T1
 - files: src/lib/search.js, src/components/home/Search.jsx, src/data/search-words.json, tests/search.test.js, tests/browser/plain-answers.sh
@@ -162,7 +169,7 @@ Reused as they are: `PublicShell`, `WhenBand`, `SituationPicker`, `headFor` and 
   is used in a pattern. The list is its own chunk, loaded on first use.
 
 ### T11: Rebuild the front page
-- status: todo
+- status: done
 - implements: AC1, AC11
 - depends_on: T5, T9, T10
 - files: src/components/screens/Home.jsx, src/data/homeContent.js, src/styles/home.css, src/lib/seo.js, tests/home.test.js
@@ -173,7 +180,7 @@ Reused as they are: `PublicShell`, `WhenBand`, `SituationPicker`, `headFor` and 
 - notes: `tests/situations.test.js` reads the front page today; point it at the new page in T12.
 
 ### T12: Forward the old front-page links
-- status: todo
+- status: done
 - implements: AC2
 - depends_on: T11
 - files: src/lib/old-links.js, src/components/screens/Home.jsx, src/components/screens/ForOrganisations.jsx, tests/organisations.test.js, tests/situations.test.js
@@ -184,7 +191,7 @@ Reused as they are: `PublicShell`, `WhenBand`, `SituationPicker`, `headFor` and 
 - notes: an allow-list of three forms. `#sit-` already scrolls itself; the other two do not.
 
 ### T13: Update the menu
-- status: todo
+- status: done
 - implements: AC10, AC11
 - depends_on: T12
 - files: src/components/marketing/PublicShell.jsx, tests/navigation.test.js, tests/smoke.test.js, tests/baselines/sitemap.txt, tests/bundle-budget.test.js
@@ -195,7 +202,7 @@ Reused as they are: `PublicShell`, `WhenBand`, `SituationPicker`, `headFor` and 
 - notes: the sitemap baseline is taken from a build of main.
 
 ### T14: Run the release checks on the preview
-- status: todo
+- status: in-progress
 - implements: AC12
 - depends_on: T6, T7, T13
 - files: specs/plain-answers/evals.md, .sd/qa/plain-answers.md

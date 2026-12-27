@@ -32,15 +32,16 @@ function Answer({ record }) {
   const narrow = useNarrow();
   const cites = citesOf(record);
   const [open, setOpen] = useState(null); // index into cites
-  const [fold, setFold] = useState(true);
+  const [unfolded, setUnfolded] = useState(false); // narrow screens only
   const last = useRef(null);
   const labels = useRef([]);
 
-  // On a narrow screen the passages fold away, unless the link asked for one.
+  // On a narrow screen the passages fold away, unless the link asked for one;
+  // on a wide one, and with scripts off, they are always open.
   // The panel closes when the layout changes, because it moves.
   useEffect(() => {
     if (narrow === null) return;
-    setFold(!narrow || /^#law-/.test(window.location.hash));
+    setUnfolded(/^#law-/.test(window.location.hash));
     setOpen(null);
   }, [narrow]);
 
@@ -80,7 +81,7 @@ function Answer({ record }) {
     <LawPanel
       cite={cites[i]} chosen={open !== null} narrow={narrow} today={today} onClose={close}
       // Unfold first, so the browser's own jump to the passage lands on it.
-      onReadAll={() => flushSync(() => setFold(true))}
+      onReadAll={() => flushSync(() => setUnfolded(true))}
     />
   );
 
@@ -91,7 +92,7 @@ function Answer({ record }) {
     const cut = part.text.lastIndexOf(" ") + 1;
     const label = ([c, i]) => (
       <a
-        key={i} className="law-cite" href={`#${passageId(c)}`} ref={(el) => { labels.current[i] = el; }}
+        key={i} className="law-cite" data-primary-action={i === 0 ? "" : undefined} href={`#${passageId(c)}`} ref={(el) => { labels.current[i] = el; }}
         onClick={(e) => choose(e, i)}
         {...(narrow === null ? {} : {
           role: "button", "aria-expanded": open === i, "aria-controls": "law-panel",
@@ -154,7 +155,7 @@ function Answer({ record }) {
           <div className="pub-container">
             <h2 id="law-h">The law, word for word</h2>
             <p className="question-law-note">{record.law_note}</p>
-            <details open={fold} onToggle={(e) => setFold(e.currentTarget.open)}>
+            <details open={!narrow || unfolded} onToggle={(e) => { if (narrow) setUnfolded(e.currentTarget.open); }}>
               <summary>Show or hide the passages</summary>
               {shown.map((c) => (
                 <article key={passageKey(c)} className="passage" id={passageId(c)} tabIndex={-1}>

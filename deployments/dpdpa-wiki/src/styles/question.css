@@ -29,21 +29,21 @@
 .answer .answer-lead { font-family: var(--font-serif); font-size: 1.4rem; line-height: 1.5; }
 .answer .answer-state { background: var(--hl); padding: 14px 18px; margin-block: 20px 0; }
 .answer h2 + .answer-state { margin-top: 0; }
-.answer-list { padding-left: 1.2em; margin: 0 0 16px; }
+.answer-list { list-style: disc; padding-left: 1.2em; margin: 0 0 16px; }
 .answer-list li { padding: 5px 0; }
 .answer-list li::marker { color: var(--saffron); }
 .nb { white-space: nowrap; }
 
 /* A label is small in the line but 44px tall to the finger. */
-.cite {
+.law-cite {
   display: inline-block; position: relative; white-space: nowrap; vertical-align: 0.08em;
   font: 500 14px/1.3 var(--font-sans); padding: 5px 9px; margin: 1px 2px;
   background: #E9EEF7; color: var(--link); border-radius: 3px; text-decoration: none;
 }
-.cite::after { content: ""; position: absolute; inset: -9px -2px; }
-.cite:hover { background: #D7E1F2; text-decoration: none; }
-.cite[aria-expanded="true"] { background: var(--link); color: #fff; }
-.cite:focus-visible, .law-panel a:focus-visible, .law-panel button:focus-visible, .question a:focus-visible, .question summary:focus-visible {
+.law-cite::after { content: ""; position: absolute; inset: -9px -2px; }
+.law-cite:hover { background: #D7E1F2; text-decoration: none; }
+.law-cite[aria-expanded="true"] { background: var(--link); color: #fff; }
+.law-cite:focus-visible, .law-panel a:focus-visible, .law-panel button:focus-visible, .question a:focus-visible, .question summary:focus-visible {
   outline: 3px solid var(--link); outline-offset: 3px; border-radius: 2px;
 }
 
@@ -81,4 +81,4 @@
   .is-ready .question-law summary { display: flex; align-items: center; min-height: 48px; font-weight: 600; color: var(--link); cursor: pointer; }
 }
 @media (max-width: 420px) { .answer .answer-lead { font-size: 1.28rem; } }
-@media (prefers-reduced-motion: no-preference) { .cite { transition: background 150ms; } }
+@media (prefers-reduced-motion: no-preference) { .law-cite { transition: background 150ms; } }

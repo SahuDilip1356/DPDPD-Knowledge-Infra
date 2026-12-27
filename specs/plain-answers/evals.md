@@ -63,6 +63,12 @@ write the change.
 | W21 | The law says "she" and "her" for everyone. | S2(y) | | |
 | W22 | This answer covers only the Digital Personal Data Protection Act, 2023 and its Rules. It is not legal advice. | | | |
 
+| W23 | (13 Nov 2025: Rules 1, 2 and 17 to 21) How the Board is set up and how it works. | front page, "What applies when" | Rules 1 and 2 are the title and the definitions | |
+| W24 | (13 Nov 2026: Rule 4) Registration and duties of Consent Managers. | same | | |
+| W25 | (13 May 2027: the other Rules) The rest, including notices, breaches, children’s data and your rights. | same | | |
+
+W1 to W22 and the status lines are in the answer's fingerprint. W23 to W25 are on the front page and are not.
+
 ## Status lines the page fills in by date
 
 `{day}` is the reader's day, or the day the page was made when scripting is off.
@@ -72,7 +78,8 @@ write the change.
 | S1 | before 13 May 2027 | When this applies. The two Rules behind this answer, Rule 7 and Rule 14, apply from 13 May 2027. On {day} they are not in force yet. | |
 | S2 | from 13 May 2027 | When this applies. The two Rules behind this answer, Rule 7 and Rule 14, have been in force since 13 May 2027. | |
 | S3 | a cited section of the Act has no date | We have not yet confirmed when the sections of the Act start. | |
-| S4 | some cited sections have a date | Section {n} applies from {date}. We have not yet confirmed when the other sections start. | |
+| S4 | some cited sections have a date | Section {n} applies from {date}. (Two or more: "Section {n} and Section {n} apply from {date}." Already started: "has applied since", "have applied since".) We have not yet confirmed when the other sections start. | |
+| S4a | every cited section has a date | The first sentence of S4, alone | |
 | S5 | beside "What you can do", while any of its sections has no date | We have not yet confirmed whether you can use these steps today. The ninety-day limit applies from 13 May 2027. (From that day: "has applied since".) | |
 | S6 | all dates known, some still ahead | You cannot use all of these steps yet. {each provision still ahead} applies from {date}. | |
 | S7 | everything in force | (no note) | |

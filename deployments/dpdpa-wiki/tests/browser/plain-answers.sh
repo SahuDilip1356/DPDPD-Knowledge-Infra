@@ -33,6 +33,9 @@ check "E2 /#when stays on the front page" 'is(location.pathname==="/","moved to 
 
 }
 wide() {
+go 375 812 /questions/personal-data-breach; ab set viewport 1280 800 >/dev/null; ab wait 400 >/dev/null
+check "E4 the passages are open on a wide screen, even after a resize" 'is(q("details").open,"folded");is(q("#law-S34").checkVisibility(),"hidden")'
+check "E4 labels look like labels" 'const s=getComputedStyle(q(".law-cite"));is(s.fontSize==="14px","font "+s.fontSize);is(s.backgroundColor==="rgb(233, 238, 247)","background "+s.backgroundColor)'
 go 1280 800 /questions/personal-data-breach
 check "E4 desktop: click shows the passage beside, phrase marked" 'const c=all(".law-cite")[3];c.click();await w();is(c.getAttribute("aria-expanded")==="true","not expanded");is(q(".law-panel-h").textContent===c.textContent,"wrong passage");const m=q("#law-panel mark");is(m&&m.textContent.startsWith("a description of the breach"),"wrong words");const p=q("#law-panel").getBoundingClientRect(),r=m.getBoundingClientRect();is(p.left>c.getBoundingClientRect().right,"not beside");is(r.top>=p.top&&r.top<p.bottom,"mark not in view")'
 key Escape

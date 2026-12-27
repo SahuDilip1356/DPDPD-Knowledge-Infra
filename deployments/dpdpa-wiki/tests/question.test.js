@@ -33,7 +33,7 @@ describe("ac3: the answer is complete without a script", () => {
   });
   it("shows every cited passage whole, each label linking to its own", () => {
     for (const [key, words] of Object.entries(passages)) expect(text, key).toContain(squash(words));
-    const links = [...html.matchAll(/<a class="law-cite" href="#([^"]+)"/g)].map((m) => m[1]);
+    const links = [...html.matchAll(/<a class="law-cite"[^>]* href="#([^"]+)"/g)].map((m) => m[1]);
     expect(links).toHaveLength(citesOf(record).length);
     for (const id of links) expect(html, id).toContain(`id="${id}"`);
     expect(html).toMatch(/<details open/);
@@ -44,6 +44,19 @@ describe("ac3: the answer is complete without a script", () => {
     expect(text).toContain("This answer covers only the Digital Personal Data Protection Act, 2023 and its Rules.");
     expect(text).toContain("When this applies. The two Rules behind this answer, Rule 7 and Rule 14,");
     expect(text).toContain("We have not yet confirmed whether you can use these steps today.");
+  });
+});
+
+describe("ac12: the page's own styles reach it", () => {
+  it("styles every class the answer page uses", () => {
+    const css = fs.readdirSync(path.join(DIST, "assets")).filter((f) => f.endsWith(".css")).map((f) => fs.readFileSync(path.join(DIST, "assets", f), "utf8")).join("");
+    const main = /<main[\s\S]*<\/main>/.exec(html)[0];
+    const used = new Set([...main.matchAll(/class="([^"]+)"/g)].flatMap((m) => m[1].split(" ")));
+    const front = /<main[\s\S]*<\/main>/.exec(readPage("/"))[0];
+    for (const m of front.matchAll(/class="([^"]+)"/g)) for (const c of m[1].split(" ")) used.add(c);
+    const bare = [...used].filter((c) => !new RegExp(`\\.${c}(?![\\w-])`).test(css));
+    // Wrappers that need no rule of their own.
+    expect(bare.filter((c) => !["question", "answer-block"].includes(c))).toEqual([]);
   });
 });
 
