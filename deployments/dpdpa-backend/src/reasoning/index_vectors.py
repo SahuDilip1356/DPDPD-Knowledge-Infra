@@ -120,6 +120,12 @@ def fetch_active_kos(db_client):
         session.close()
 
 
+def embedding_text(ko):
+    """The words an object is embedded by. evals/embeddings.py saves vectors of the same words."""
+    return (f"Title: {ko['title']}. Type: {ko['type']}. "
+            f"Summary: {ko['summary']}. Entities: {', '.join(ko['entities'] or [])}")
+
+
 def main():
     # DATABASE_URL is optional — without it the Supabase client is used, which
     # only needs SUPABASE_URL + SUPABASE_SERVICE_KEY.
@@ -161,15 +167,9 @@ def main():
         # 4. Generate embeddings and upsert
         vectors = []
         for i, ko in enumerate(active_kos, 1):
-            entities_str = ", ".join(ko["entities"]) if ko["entities"] else ""
-            text_to_embed = (
-                f"Title: {ko['title']}. Type: {ko['type']}. "
-                f"Summary: {ko['summary']}. Entities: {entities_str}"
-            )
-
             print(f"  [{i}/{len(active_kos)}] Embedding KO: {ko['title'][:60]}...")
             try:
-                embedding = model_client.embed(text_to_embed)
+                embedding = model_client.embed(embedding_text(ko))
                 vectors.append({
                     "id": ko["urn"],
                     "values": embedding,

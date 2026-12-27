@@ -67,6 +67,8 @@ def setup_test_db():
             {"target_urn": "urn:ki:in:dpdp:act:dpdpa-2023", "edge_type": "Depends On"}
         ]
         
+        ko1["source_credibility"] = ko2["source_credibility"] = "primary"  # only law is retrieved
+        reasoning_engine.refresh_index()
         db_client.publish_ko(ko1, system_time=datetime.utcnow() - timedelta(hours=2))
         db_client.publish_ko(ko2, system_time=datetime.utcnow() - timedelta(hours=1))
     finally:
