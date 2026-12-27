@@ -1,7 +1,9 @@
 import React, { useState, useRef, useEffect } from "react";
+import { Link } from "react-router-dom";
 import { CitationCard, StatusBadge } from "../ui/SharedComponents";
+import { PRIVACY, PRIVACY_PATH } from "../../data/privacyNotice";
 
-export default function AskIntelligence({ apiOnline = false, apiBaseUrl = "http://localhost:8000" }) {
+export default function AskIntelligence({ apiOnline = false, checkingApi = false, apiBaseUrl = "http://localhost:8000" }) {
   const [messages, setMessages] = useState([
     {
       id: "msg-0",
@@ -26,15 +28,16 @@ export default function AskIntelligence({ apiOnline = false, apiBaseUrl = "http:
 
   // A question arriving from the homepage search runs once on mount, so the
   // reader lands on an answer rather than an empty box they must retype into.
+  // It waits for the health check: sent earlier, it would always get a sample.
   const seeded = useRef(false);
   useEffect(() => {
-    if (seeded.current) return;
+    if (seeded.current || checkingApi) return;
     const q = new URLSearchParams(window.location.search).get("q");
     if (!q) return;
     seeded.current = true;
     handleSend(null, q);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [checkingApi]);
 
   /**
    * `overrideText` lets a caller send a question that is not yet in `input` —
@@ -44,7 +47,7 @@ export default function AskIntelligence({ apiOnline = false, apiBaseUrl = "http:
   const handleSend = async (e, overrideText) => {
     e?.preventDefault();
     const userText = (overrideText ?? input).trim();
-    if (!userText || loading) return;
+    if (!userText || loading || checkingApi) return;
 
     setInput("");
     setMessages((prev) => [...prev, { id: `msg-user-${Date.now()}`, sender: "user", text: userText }]);
@@ -77,23 +80,23 @@ export default function AskIntelligence({ apiOnline = false, apiBaseUrl = "http:
           },
         ]);
       } else {
-        // Handle mock reasoning response
+        // Back end off: a prepared sample, marked as one
         setTimeout(() => {
-          const res = resolveMockQuery(userText);
+          const res = offlineReply(userText);
           setMessages((prev) => [...prev, { ...res, id: `msg-system-${Date.now()}` }]);
         }, 800);
       }
-    } catch (err) {
+    } catch {
       setMessages((prev) => [
         ...prev,
         {
           id: `msg-system-${Date.now()}`,
           sender: "system",
-          text: `Error connecting to reasoning engine: ${err.message}. Showing local sandbox response instead.`,
+          text: "Ask couldn't answer just now. Please try again in a few minutes.",
           grounded: false,
           citations: [],
-          qualifications: "Offline Sandbox Fallback.",
-          suggestedNextSteps: ["Check API connection"]
+          qualifications: "This is a fault on our side, not a finding about the law.",
+          suggestedNextSteps: []
         },
       ]);
     } finally {
@@ -164,7 +167,7 @@ export default function AskIntelligence({ apiOnline = false, apiBaseUrl = "http:
                     padding: "16px 20px",
                     border: msg.sender === "user" ? "none" : "1px solid #E2E8F0",
                     boxShadow: msg.sender === "user" ? "0 4px 14px rgba(26, 79, 163, 0.2)" : "0 4px 14px rgba(0,0,0,0.04)",
-                    borderLeft: msg.sender === "system" && !msg.grounded ? "5px solid #DC2626" : msg.sender === "system" ? "5px solid #138808" : "none"
+                    borderLeft: msg.sample ? "5px solid #64748B" : msg.sender === "system" && !msg.grounded ? "5px solid #DC2626" : msg.sender === "system" ? "5px solid #138808" : "none"
                   }}
                 >
                   {/* Header status */}
@@ -174,7 +177,9 @@ export default function AskIntelligence({ apiOnline = false, apiBaseUrl = "http:
                         <span style={{ fontSize: "14px" }}>🤖</span>
                         <span style={{ fontWeight: 800, fontSize: "12px", color: "var(--brand-navy)" }}>DPDPA Grounded Engine</span>
                       </div>
-                      <StatusBadge status={msg.grounded ? "approved" : "conflicted"} size="small" />
+                      {msg.sample
+                        ? <span className="status-badge badge-draft badge-sm">Sample, not a live answer</span>
+                        : <StatusBadge status={msg.grounded ? "approved" : "conflicted"} size="small" />}
                     </div>
                   )}
 
@@ -185,8 +190,8 @@ export default function AskIntelligence({ apiOnline = false, apiBaseUrl = "http:
 
                   {/* Qualifications */}
                   {msg.qualifications && msg.sender === "system" && (
-                    <div style={{ fontSize: "12px", padding: "10px 12px", background: "#F0FDF4", borderRadius: "8px", border: "1px solid #86EFAC", color: "#14532D", fontWeight: 600, display: "flex", alignItems: "center", gap: "6px" }}>
-                      <span>🛡️</span> <em>{msg.qualifications}</em>
+                    <div style={{ fontSize: "12px", padding: "10px 12px", borderRadius: "8px", fontWeight: 600, display: "flex", alignItems: "center", gap: "6px", ...(msg.sample ? { background: "#F8FAFC", border: "1px solid #CBD5E1", color: "#334155" } : { background: "#F0FDF4", border: "1px solid #86EFAC", color: "#14532D" }) }}>
+                      {!msg.sample && <span>🛡️</span>} <em>{msg.qualifications}</em>
                     </div>
                   )}
 
@@ -273,7 +278,7 @@ export default function AskIntelligence({ apiOnline = false, apiBaseUrl = "http:
             />
             <button 
               type="submit" 
-              disabled={loading}
+              disabled={loading || checkingApi}
               style={{
                 padding: "14px 24px",
                 borderRadius: "12px",
@@ -289,6 +294,9 @@ export default function AskIntelligence({ apiOnline = false, apiBaseUrl = "http:
               Ask Engine →
             </button>
           </form>
+          <p style={{ fontSize: "12px", lineHeight: "1.5", color: "#475569", margin: 0, flexShrink: 0 }}>
+            {PRIVACY.askNotice.lead} <Link to={PRIVACY_PATH} style={{ color: "#1A4FA3", textDecoration: "underline" }}>{PRIVACY.askNotice.link}</Link>
+          </p>
         </div>
 
         {/* ── Right panel: Query settings & Grounding Audit ───────────── */}
@@ -341,7 +349,17 @@ export default function AskIntelligence({ apiOnline = false, apiBaseUrl = "http:
   );
 }
 
-// ─── Deterministic Mock Queries ──────────────────────────────────────────────
+// ─── Prepared samples, for when the back end is off ──────────────────────────
+/** What Ask shows with the back end off. Always marked: a sample is never a live answer. */
+export function offlineReply(query) {
+  return {
+    ...resolveMockQuery(query),
+    grounded: false,
+    sample: true,
+    qualifications: "Ask is offline. This text was prepared in advance and may not fit your question."
+  };
+}
+
 function resolveMockQuery(query) {
   const q = query.toLowerCase();
 
@@ -352,7 +370,6 @@ function resolveMockQuery(query) {
     return {
       sender: "system",
       text: "Under Section 5(1) of the Digital Personal Data Protection Act 2023, every request for consent under Section 6 must be accompanied or preceded by a notice telling the Data Principal what personal data is proposed to be processed and for what purpose, how she may exercise her rights, and how she may complain to the Board [urn:ki:in:dpdp:act:dpdpa-2023 (Section 5(1))]. Rule 3 of the DPDP Rules 2025 adds that the notice must be understandable on its own, use clear and plain language, itemise the personal data and the specified purposes, and give the link and means to withdraw consent, exercise rights and complain to the Board [urn:ki:in:dpdp:rule:dpdp-rules-2025 (Rule 3)].",
-      grounded: true,
       citations: [
         {
           urn: "urn:ki:in:dpdp:act:dpdpa-2023",
@@ -385,7 +402,6 @@ function resolveMockQuery(query) {
           ]
         }
       ],
-      qualifications: "Grounded in the gazetted text of the Act and the Rules.",
       suggestedNextSteps: ["notice languages under Section 5(3)", "penalty schedule"]
     };
   }
@@ -394,7 +410,6 @@ function resolveMockQuery(query) {
     return {
       sender: "system",
       text: "The Schedule to the Act (see Section 33(1)) sets a maximum penalty for each kind of breach. Failing to take reasonable security safeguards under Section 8(5) may extend to ₹250 crore; failing to give the Board or affected Data Principals notice of a breach under Section 8(6) may extend to ₹200 crore [urn:ki:in:dpdp:act:dpdpa-2023 (Schedule)]. Penalties are imposed by the Data Protection Board after an inquiry, and every figure is a ceiling, not a fixed fine. On becoming aware of a breach, Rule 7(2) of the DPDP Rules 2025 requires the Data Fiduciary to intimate the Board without delay and to provide detailed information within seventy-two hours, or such longer period as the Board allows [urn:ki:in:dpdp:rule:dpdp-rules-2025 (Rule 7(2))].",
-      grounded: true,
       citations: [
         {
           urn: "urn:ki:in:dpdp:act:dpdpa-2023",
@@ -427,17 +442,14 @@ function resolveMockQuery(query) {
           ]
         }
       ],
-      qualifications: "Grounded in the gazetted text of the Act and the Rules.",
       suggestedNextSteps: ["breach intimation under Rule 7", "Schedule penalty limits"]
     };
   }
 
   return {
     sender: "system",
-    text: "INSUFFICIENT_EVIDENCE: The query cannot be answered using the canonical knowledge core. No Knowledge Objects match the keywords in your request.",
-    grounded: false,
+    text: "Ask is offline, and none of the prepared samples covers this question. Your question was not searched.",
     citations: [],
-    qualifications: "Grounded context check failed due to insufficient evidence mapping.",
     suggestedNextSteps: ["Notice format", "Breach notification procedures"]
   };
 }

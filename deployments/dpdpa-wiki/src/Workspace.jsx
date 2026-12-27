@@ -114,7 +114,7 @@ export default function Workspace() {
         <Route path="knowledge" element={shell(<KnowledgeExplorer />)} />
         <Route path="actions" element={shell(<DecisionsActions user={user} />)} />
         <Route path="factory" element={shell(<FactoryBoard user={user} onSignInClick={() => setAuthModalOpen(true)} />)} />
-        <Route path="ask" element={shell(<AskIntelligence apiOnline={apiOnline} apiBaseUrl={API_BASE_URL} />)} />
+        <Route path="ask" element={shell(<AskIntelligence apiOnline={apiOnline} checkingApi={loadingHealth} apiBaseUrl={API_BASE_URL} />)} />
         <Route path="bible" element={shell(<Bible />)} />
         <Route path="acts" element={shell(<Acts />)} />
         <Route path="rules" element={shell(<Rules />)} />

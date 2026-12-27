@@ -12,7 +12,7 @@ import os
 import secrets
 import time
 from collections import defaultdict, deque
-from threading import Lock
+from threading import Lock, Thread
 from typing import Dict, List, Optional
 from datetime import datetime, timedelta
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
@@ -202,10 +202,52 @@ def log_search_query(
             "cited_urns": cited_urns or [],
             "duration_ms": duration_ms,
         }
-        with open(AUDIT_LOG_PATH, "a") as f:
+        with _search_log_lock, open(AUDIT_LOG_PATH, "a") as f:
             f.write(json.dumps(log_entry) + "\n")
     except Exception as le:
         print(f"[!] Warning: Failed to write search audit log: {le}")
+
+
+# The privacy notice says a question is deleted within 30 days: 29 kept, plus the day
+# that can pass before the next daily prune.
+SEARCH_LOG_KEEP = timedelta(days=29)
+_search_log_lock = Lock()
+
+
+def prune_search_log() -> None:
+    """Drop logged questions past their time, and any line whose age cannot be read."""
+    import json
+    cutoff = datetime.utcnow() - SEARCH_LOG_KEEP
+    with _search_log_lock:
+        if not os.path.exists(AUDIT_LOG_PATH):
+            return
+        kept = []
+        with open(AUDIT_LOG_PATH, "r") as f:
+            for line in f:
+                try:
+                    if datetime.fromisoformat(json.loads(line)["timestamp"].rstrip("Z")) > cutoff:
+                        kept.append(line)
+                except (ValueError, KeyError, TypeError, AttributeError):
+                    continue
+        with open(AUDIT_LOG_PATH, "w") as f:
+            f.writelines(kept)
+
+
+def _prune_daily() -> None:
+    while True:
+        time.sleep(86_400)
+        try:
+            prune_search_log()
+        except Exception as e:
+            print(f"[!] Warning: Failed to prune the search audit log: {type(e).__name__}")
+
+
+@app.on_event("startup")
+def start_search_log_pruning() -> None:
+    prune_search_log()
+    Thread(target=_prune_daily, daemon=True).start()
+
+
 model_client = ModelClient()
 reasoning_engine = GroundedReasoningEngine(db_client=db_client, model_client=model_client)
 

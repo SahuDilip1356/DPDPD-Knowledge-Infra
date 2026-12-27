@@ -1,8 +1,10 @@
 /**
- * The DPDPA Wiki privacy notice: one source for the short notice at the
- * checklist form (Home.jsx) and the full notice at /privacy (Privacy.jsx).
+ * The DPDPA Wiki privacy notice: one source for the short notices at the
+ * checklist form (Home.jsx) and the Ask box (AskIntelligence.jsx), and the full
+ * notice at /privacy (Privacy.jsx).
  *
- * Approved by Dilip on 2026-12-19 (specs/wiki-privacy-notice/evals.md).
+ * 1.0 approved by Dilip on 2026-12-19 (specs/wiki-privacy-notice/evals.md).
+ * 1.1 adds Ask: draft, not yet approved (specs/ask-restart/evals.md).
  * Change a word here and the version must change too: a sign-up records the
  * version its person saw (src/lib/subscribe.js).
  *
@@ -15,8 +17,8 @@
  * it from outside the project.
  */
 
-export const NOTICE_VERSION = "wiki-privacy-1.0";
-export const NOTICE_DATE = "19 December 2026";
+export const NOTICE_VERSION = "wiki-privacy-1.1";
+export const NOTICE_DATE = "27 December 2026";
 export const PRIVACY_PATH = "/privacy";
 export const DPO_EMAIL = "dpo@saralprivacy.com";
 
@@ -37,6 +39,14 @@ export const PRIVACY = {
       "Saral Privacy keeps your address, the page you signed up on and the time in our database in Mumbai, " +
       "and deletes them once the checklist is sent, or after 12 months at the latest. " +
       "To withdraw, see or delete your data, or raise a complaint, email",
+    link: "Privacy notice"
+  },
+
+  // The short notice under the Ask box. Rendered as lead + " " + link to /privacy.
+  askNotice: {
+    lead:
+      "Please leave out names and other personal details. Saral Privacy uses your question to answer it and to see what people ask, " +
+      "and deletes it within 30 days. It goes to OpenAI to write the answer, and may be processed outside India.",
     link: "Privacy notice"
   },
 
@@ -73,17 +83,34 @@ export const PRIVACY = {
       ]
     },
     {
+      id: "ask",
+      heading: "If you use Ask",
+      table: {
+        head: ["What we use", "Why"],
+        rows: [
+          ["Your question, the time you sent it, and which provisions answered it", "To answer you, and to see what people ask"],
+          ["Your IP address", "To limit how many questions one visitor can send"]
+        ]
+      },
+      paras: [
+        "We rely on your consent, which you give by sending a question after reading the notice at the box. You don't need to tell us who you are, so please leave out names and other personal details.",
+        "Railway runs Ask for us and receives your IP address when you open the workspace. OpenAI receives your question and writes the answer from the law we send with it. Both may process this data outside India.",
+        "We delete your question within 30 days. We don't save your IP address with it: the address stays in the server's memory and is cleared when the server restarts.",
+        "We don't know which questions are yours. To see or delete one sooner, email dpo@saralprivacy.com with roughly when you sent it and what it said."
+      ]
+    },
+    {
       id: "recipients",
       heading: "Who else receives it",
       paras: [
-        "Supabase stores the record, in Mumbai, India. No email service has it yet: we haven't started sending. When we do, it will be named here first. We don't sell your data or share it for anyone's marketing."
+        "Supabase stores the checklist record, in Mumbai, India. No email service has it yet: we haven't started sending. When we do, it will be named here first. We don't sell your data or share it for anyone's marketing."
       ]
     },
     {
       id: "retention",
       heading: "How long we keep it",
       paras: [
-        "Until the checklist is sent, and never more than 12 months after you sign up. You can ask us to delete it sooner."
+        "For the checklist: until it is sent, and never more than 12 months after you sign up. For Ask: up to 30 days. You can ask us to delete it sooner."
       ]
     },
     {
@@ -113,7 +140,8 @@ export const PRIVACY = {
 
 /** Every word of the notice as plain text, for the citation gate and the tests. */
 export function noticeText(notice = PRIVACY) {
-  const parts = [notice.heading, notice.version, notice.formNotice.lead, DPO_EMAIL, notice.formNotice.link];
+  const parts = [notice.heading, notice.version, notice.formNotice.lead, DPO_EMAIL, notice.formNotice.link,
+    notice.askNotice.lead, notice.askNotice.link];
   for (const s of notice.sections) {
     parts.push(s.heading, ...(s.paras || []));
     if (s.table) parts.push(...s.table.head, ...s.table.rows.flat());

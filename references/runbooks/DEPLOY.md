@@ -52,26 +52,36 @@ Everything downstream needs the URL this produces. Do it first.
 `<paste ...>` with the real value from the table above:
 
 ```
+APP_ENV=production
 SUPABASE_URL=<paste .env line 1>
 SUPABASE_SERVICE_KEY=<paste .env line 2>
-PINECONE_API_KEY=<paste .env line 10>
-PINECONE_INDEX_NAME=dpdpa-knowledge
 OPENAI_API_KEY=<paste .env line 19>
-OPENROUTER_API_KEY=<paste .env line 26>
-ALLOWED_ORIGINS=https://dpdpa.wiki,https://dpdpa.shiksha
+ADMIN_API_KEY=<new value from: openssl rand -base64 32>
+ALLOWED_ORIGINS=https://dpdpa.wiki,https://www.dpdpa.wiki,https://dpdpa.shiksha
+TRUST_PROXY_HEADERS=1
 ```
 
+- `APP_ENV=production` makes `/health/ready` fail when no AI provider is set, so a broken deploy never goes live.
+- Without `ADMIN_API_KEY`, every admin page answers 503.
+- The privacy notice names OpenAI. Before using another AI provider, or adding `PINECONE_API_KEY`, add that company to `deployments/dpdpa-wiki/src/data/privacyNotice.js`.
+- Ask works without Pinecone, on word search. To add it, also set `PINECONE_INDEX_NAME=dpdpa-knowledge`.
+- Set a monthly spending limit in the OpenAI dashboard. Ask limits each visitor, not the total.
+
 **Do NOT add `PORT`** — Railway injects it and the Dockerfile reads it.
-**Do NOT add `DATABASE_URL`** — blank is correct; the Supabase client is used.
+**Do NOT add `DATABASE_URL`** — blank is correct; the Supabase client is used. The image has no Postgres driver, so a Postgres address here crashes the service at start-up.
+**Do NOT add `GEMINI_API_KEY`** — it takes over from OpenAI, and its vectors don't fit the Pinecone index.
 
 ### 1.4 Generate a public URL
 **Settings → Networking → Generate Domain**
+
+When restarting a stopped back end, use a **new** address. The live site still calls the old one, so reusing it puts Ask live before it is tested.
 
 ### 1.5 Verify
 Open `https://<your-railway-url>/health` in a browser. Expect:
 ```json
 {"status":"HEALTHY","timestamp":"..."}
 ```
+Then open `/health/ready`. Expect `"status":"READY"` and `"mode":"live"`.
 
 ✅ **Send me that URL.** I wire it into both frontends and push. ⬜
 
