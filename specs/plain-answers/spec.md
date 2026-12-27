@@ -1,6 +1,6 @@
 # Spec: plain answers for the public
 
-**Status:** draft
+**Status:** accepted (Dilip, "Approve, build", 2026-12-27)
 **Intent:** ./intent.md
 **Date:** 2026-12-27
 

@@ -1,6 +1,6 @@
 # Plan: plain answers for the public
 
-**Status:** draft
+**Status:** in-progress (approved by Dilip, 2026-12-27)
 **Spec:** ./spec.md
 **Date:** 2026-12-27
 

@@ -1,6 +1,6 @@
 # Evals: plain answers for the public
 
-**Status:** draft, for Dilip's approval before the build
+**Status:** E1 to E12 approved (Dilip, "Approve, build", 2026-12-27). The wording tables are still open
 Each is pass or fail. Commands run from `deployments/dpdpa-wiki`.
 
 | ID | Checks | Pass when | How |

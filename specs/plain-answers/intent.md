@@ -1,6 +1,6 @@
 # Intent: plain answers for the public
 
-**Status:** draft
+**Status:** accepted (Dilip, "Approve, build", 2026-12-27)
 **Owner:** Dilip Sahu
 **Date:** 2026-12-27
 **For:** a person in India with no legal training, at the moment something happened to their data: a bank says it leaked, a shop asks for a phone number, a company will not delete an account
