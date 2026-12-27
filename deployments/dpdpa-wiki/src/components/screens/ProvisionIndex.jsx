@@ -107,7 +107,7 @@ export default function ProvisionIndex({ doc = "act" }) {
           {isAct && <ActMap />}
           {isAct ? <ActIndex /> : <RulesIndex />}
         </div>
-        {isAct && <WhenBand />}
+        {isAct && <WhenBand full />}
       </div>
     </PublicShell>
   );

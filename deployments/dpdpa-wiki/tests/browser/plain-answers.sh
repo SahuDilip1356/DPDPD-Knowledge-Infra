@@ -1,0 +1,101 @@
+#!/usr/bin/env bash
+# Browser checks for specs/plain-answers that Vitest cannot make: clicks, keys,
+# focus, layout and network (E1, E2, E4, E9, E12).
+#   bash tests/browser/plain-answers.sh [base url] [evidence file]
+# Needs agent-browser and a built site being served, e.g. `npx vite preview`.
+set -uo pipefail
+BASE="${1:-http://localhost:4173}"; OUT="${2:-/dev/stdout}"
+DIR="$(mktemp -d)"
+ab() { agent-browser --session "pa-$$-$G" "$@" 2>&1; }
+go() { ab set viewport "$1" "$2" >/dev/null; ab open "$BASE$3" >/dev/null; ab wait 900 >/dev/null; }
+# js <code>: runs an async body in the page; it returns "ok" or says what is wrong.
+js() { ab eval "(async()=>{const w=(n=200)=>new Promise(r=>setTimeout(r,n));const q=s=>document.querySelector(s);const all=s=>[...document.querySelectorAll(s)];const bad=[];const is=(c,m)=>{if(!c)bad.push(m)};$1;return bad.length?'FAIL '+bad.join('; '):'ok'})()" | grep -vE 'AGENT_BROWSER|^\s*$' | tr -d '"'; }
+check() { local r; r="$(js "$2" | tr '\n' ' ' | sed 's/ *$//')"; case "$r" in ok|FAIL*) ;; *) r="FAIL no answer ($r)";; esac; echo "- $r: $1" >> "$DIR/$G"; }
+# group <name> <function>: its own browser, so the groups can run side by side.
+group() { G="$1"; "$2"; ab close >/dev/null; }
+
+key() { ab press "$1" >/dev/null; ab wait 250 >/dev/null; }
+
+front() {
+go 1280 800 /
+check "E1 search box on the first screen, 1280x800" 'is(q("input[type=search]").getBoundingClientRect().bottom<800,"below the fold")'
+go 375 812 /
+check "E1 search box on the first screen, 375x812" 'is(q("input[type=search]").getBoundingClientRect().bottom<812,"below the fold")'
+
+}
+links() {
+for h in sit-children assessment checklist; do
+  go 1280 800 "/#$h"; ab wait 700 >/dev/null
+  check "E2 /#$h lands on /for-organisations at the right part" "is(location.pathname==='/for-organisations'&&location.hash==='#$h','at '+location.href);const e=document.getElementById('$h');is(e&&!e.hidden,'not shown');const t=e.getBoundingClientRect().top;is(t>-80&&t<600,'top at '+Math.round(t))"
+done
+# The front page is already open, so the browser only changes the address: nothing reloads.
+for h in sit-children assessment checklist; do
+  go 1280 800 /
+  js "location.hash='$h'" >/dev/null; ab wait 1200 >/dev/null
+  check "E2 /#$h opened from the front page itself also lands there" "is(location.pathname==='/for-organisations'&&location.hash==='#$h','at '+location.href);const e=document.getElementById('$h');is(e&&!e.hidden,'not shown');const t=e?e.getBoundingClientRect().top:-1e4;is(t>-80&&t<600,'top at '+Math.round(t))"
+done
+go 1280 800 "/#when"
+check "E2 /#when stays on the front page" 'is(location.pathname==="/","moved to "+location.pathname)'
+
+}
+wide() {
+go 375 812 /questions/personal-data-breach; ab set viewport 1280 800 >/dev/null; ab wait 400 >/dev/null
+check "E4 the passages are open on a wide screen, even after a resize" 'is(q("details").open,"folded");is(q("#law-S34").checkVisibility(),"hidden")'
+check "E4 labels look like labels" 'const s=getComputedStyle(q(".law-cite"));is(s.fontSize==="14px","font "+s.fontSize);is(s.backgroundColor==="rgb(233, 238, 247)","background "+s.backgroundColor)'
+go 1280 800 /questions/personal-data-breach
+check "E4 desktop: click shows the passage beside, phrase marked" 'const c=all(".law-cite")[5];c.click();await w();is(c.getAttribute("aria-expanded")==="true","not expanded");is(q(".law-panel-h").textContent===c.textContent,"wrong passage");const m=q("#law-panel mark");is(m&&m.textContent.startsWith("a description of the breach"),"wrong words");const p=q("#law-panel").getBoundingClientRect(),r=m.getBoundingClientRect();is(p.left>c.getBoundingClientRect().right,"not beside");is(r.top>=p.top&&r.top<p.bottom,"mark not in view")'
+key Escape
+check "E4 desktop: Escape closes and returns focus" 'const c=all(".law-cite")[5];is(document.activeElement===c,"focus lost");is(c.getAttribute("aria-expanded")==="false","still open")'
+js 'all(".law-cite")[1].focus()' >/dev/null; key Enter
+check "E4 desktop: Enter opens" 'is(all(".law-cite")[1].getAttribute("aria-expanded")==="true","not expanded")'
+js 'all(".law-cite")[9].focus()' >/dev/null; key Space
+check "E4 desktop: Space opens, page does not jump" 'const c=all(".law-cite")[9];is(c.getAttribute("aria-expanded")==="true","not expanded");const t=c.getBoundingClientRect().top;is(t>=0&&t<innerHeight,"label off screen")'
+check "E4 desktop: Close returns focus" 'q(".law-panel-close").click();await w();is(document.activeElement===all(".law-cite")[9],"focus lost")'
+
+}
+phone() {
+go 375 812 /questions/personal-data-breach
+check "E4 phone: passage opens under its own sentence, then toggles shut" 'is(!q("details").open,"passages not folded");const c=all(".law-cite")[7];c.click();await w();const p=q("#law-panel");is(p&&p.closest("li")===c.closest("li"),"not under the sentence");is(p.getBoundingClientRect().top>c.getBoundingClientRect().top,"not below");c.click();await w();is(!q("#law-panel"),"did not shut")'
+check "E4 phone: Read all opens the whole passage; Back returns" 'const c=all(".law-cite")[7];c.click();await w();q("#law-panel a").click();await w(2500);is(q("details").open,"folded");const t=q("#law-R7-1").getBoundingClientRect().top;is(t>-5&&t<300,"passage at "+Math.round(t));q("#law-R7-1 .passage-links a:last-child").click();await w(300);is(document.activeElement===c,"did not return")'
+go 375 812 "/questions/personal-data-breach#law-S34"
+check "E4 phone: a link straight to a passage shows it" 'is(q("details").open,"folded")'
+
+}
+searching() {
+go 1280 800 /
+check "E9 empty and unmatched searches say what to do" 'const b=q(".home-search button"),r=()=>q(".home-results").innerText;b.click();await w();is(/Type a question/.test(r()),"empty: "+r());const i=q("input[type=search]");const set=v=>{Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(i,v);i.dispatchEvent(new Event("input",{bubbles:true}))};set("zzqx");await w(50);b.click();await w(500);is(/Nothing matches/.test(r()),"unmatched: "+r())'
+check "E9 markup shows as text; nothing typed leaves the page or its address" 'const i=q("input[type=search]"),b=q(".home-search button");const set=v=>{Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(i,v);i.dispatchEvent(new Event("input",{bubbles:true}))};const u=location.href;set("<img src=x onerror=window.pwned=1> secretword breach");await w(50);b.click();await w(500);is(!window.pwned&&!q(".home-results img"),"markup ran");is(q(".home-results").innerText.includes("<img src=x"),"not shown as text");is(location.href===u,"address changed");is(!performance.getEntriesByType("resource").some(e=>/secretword/i.test(e.name)),"typed words requested");is(!JSON.stringify([{...localStorage},{...sessionStorage},document.cookie]).includes("secretword"),"typed words stored")'
+
+}
+LAYOUT='is(document.documentElement.scrollWidth<=innerWidth,"scrolls sideways by "+(document.documentElement.scrollWidth-innerWidth));const small=all("a,button,input,summary").filter(e=>e.checkVisibility()).filter(e=>{const r=e.getBoundingClientRect();if(!r.width||e.closest("[hidden]")||e.matches(".skip-link,.law-cite"))return false;const p=e.parentElement;const inline=e.tagName==="A"&&p&&/^(P|SPAN|LI|DD)$/.test(p.tagName)&&getComputedStyle(e).display==="inline"&&p.innerText.trim()!==e.innerText.trim();return !inline&&r.height<43.5});is(!small.length,"under 44px: "+[...new Set(small.map(e=>(e.innerText||e.type).slice(0,24)))].slice(0,8).join(" | "));is(all("h1").length===1,"h1 count");all("a,button").filter(e=>e.checkVisibility()).forEach(e=>is((e.innerText||e.getAttribute("aria-label")||"").trim(),"unnamed control"))'
+# The page as a reader sees it months after the build, and with a clock set in the past.
+clock() {
+  local js; js="$(mktemp)"
+  echo "const R=Date,skew=new R('$DAY').getTime()-R.now();Date=class extends R{constructor(...a){a.length?super(...a):super(R.now()+skew)}static now(){return R.now()+skew}};" > "$js"
+  ab --init-script "$js" open "$BASE/questions/personal-data-breach" >/dev/null; ab wait 1200 >/dev/null
+  check "E7 on a clock at $DAY the page says: $SAYS, and does not say: $NOT" "const t=q('.answer-state').innerText;is(t.includes('$SAYS')&&!t.includes('$NOT'),t.slice(0,160))"
+}
+layout() {
+  for v in "375 812" "768 1024" "1280 800" "640 400"; do
+    go $v "$P"; check "E12 layout $P at ${v/ /x}$([ "$v" = "640 400" ] && echo ' (1280 at 200% zoom)')" "$LAYOUT"
+  done
+}
+
+GROUPS_RUN="1-front 2-links 3-wide 4-phone 5-search 5a-later 6-home 7-answer 8-orgs"
+group 1-front front & group 2-links links & group 3-wide wide & group 4-phone phone & group 5-search searching &
+DAY=2027-06-01T06:00:00Z SAYS="have been in force since 13 May 2027" NOT="not in force yet" group 5a-later clock &
+# A past clock falls back to the build day, so the page never names 2020. Holds for builds before 13 May 2027.
+if [ "$(date +%Y%m%d)" -lt 20270513 ]; then
+  GROUPS_RUN="$GROUPS_RUN 5b-past"
+  DAY=2020-01-01T06:00:00Z SAYS="they are not in force yet" NOT="2020" group 5b-past clock &
+fi
+wait
+P=/ group 6-home layout & P=/questions/personal-data-breach group 7-answer layout & P=/for-organisations group 8-orgs layout &
+wait
+TMP="$DIR/all"; cat "$DIR"/[0-9]*-* > "$TMP"
+# Every group must have reported: a missing one is a failure, not a pass.
+for g in $GROUPS_RUN; do [ -s "$DIR/$g" ] || echo "- FAIL no results: group $g" >> "$TMP"; done
+
+{ echo "# Browser checks: plain answers"; echo; echo "Base: $BASE · $(date '+%Y-%m-%d %H:%M')"; echo; cat "$TMP"; } > "$OUT"
+[ "$OUT" = /dev/stdout ] || cat "$TMP"
+! grep -q "^- FAIL" "$TMP"

@@ -26,7 +26,7 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const dist = path.join(root, "dist");
 const template = fs.readFileSync(path.join(dist, "index.html"), "utf8");
 
-const { render, publicRoutes, headFor, chunksFor } = await import(
+const { render, publicRoutes, sitemapRoutes, headFor, chunksFor } = await import(
   path.join(root, "dist-ssr", "entry-server.js")
 );
 
@@ -93,6 +93,8 @@ for (const route of routes) {
       .replace(/\n?\s*<link rel="canonical"[^>]*>/, "")
       .replace(/\n?\s*<meta property="og:(type|title|description|url|image)"[^>]*>/g, "")
       .replace(/\n?\s*<meta name="twitter:card"[^>]*>/, "")
+      // A page that sets its own robots tag replaces the template's, never adds to it.
+      .replace(head.includes('<meta name="robots"') ? /\n?\s*<meta name="robots"[^>]*>/ : "\0", "")
       .replace("</head>", `  ${head}\n  </head>`);
   }
 
@@ -110,10 +112,11 @@ for (const route of routes) {
 }
 
 // ── sitemap.xml: every public route, lastmod = build date ──
+const listed = sitemapRoutes();
 const sitemap = [
   '<?xml version="1.0" encoding="UTF-8"?>',
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-  ...routes.map((r) => `  <url><loc>${SITE}${r === "/" ? "/" : r}</loc><lastmod>${today}</lastmod></url>`),
+  ...listed.map((r) => `  <url><loc>${SITE}${r === "/" ? "/" : r}</loc><lastmod>${today}</lastmod></url>`),
   "</urlset>",
   ""
 ].join("\n");
@@ -150,4 +153,4 @@ try {
   fs.writeFileSync(path.join(wsDir, "index.html"), ws);
 }
 
-console.log(`\n  ${written}/${routes.length} routes prerendered · sitemap.xml (${routes.length} urls) · 404.html · workspace/index.html`);
+console.log(`\n  ${written}/${routes.length} routes prerendered · sitemap.xml (${listed.length} urls) · 404.html · workspace/index.html`);

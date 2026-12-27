@@ -11,7 +11,7 @@ import { readPage, builtRoutes, bodyText, title, meta, canonical, DIST, ROOT } f
 import { PRIVACY, NOTICE_VERSION, PRIVACY_PATH, DPO_EMAIL, noticeText } from "../src/data/privacyNotice.js";
 import { subscriberRecord } from "../src/lib/subscribe.js";
 
-const home = readPage("/");
+const home = readPage("/for-organisations");
 const page = readPage(PRIVACY_PATH);
 const built = builtRoutes().length > 0;
 
@@ -91,7 +91,7 @@ describe("E4: a sign-up records the notice version and nothing more", () => {
     });
   });
   it("the form inserts that record and no other", () => {
-    const src = fs.readFileSync(path.join(ROOT, "src/components/screens/Home.jsx"), "utf8");
+    const src = fs.readFileSync(path.join(ROOT, "src/components/home/SubscribeForm.jsx"), "utf8");
     const inserts = [...src.matchAll(/\.insert\(([^)]*\))?\)/g)].map((m) => m[0]);
     expect(inserts).toEqual([".insert(subscriberRecord({ email: value, intent, sourcePath: window.location.pathname, score }))"]);
   });

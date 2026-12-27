@@ -12,8 +12,21 @@ export function formatDate(iso) {
   return `${Number(m[3])} ${MONTHS[Number(m[2]) - 1]} ${Number(m[1])}`;
 }
 
-/** True/false when the record carries a commencement date; null when the date is not known. */
+const INDIA_AHEAD = 5.5 * 60 * 60 * 1000; // UTC+5:30, all year
+
+/**
+ * The calendar day in India at a moment: "2027-05-13". Worked out by hand,
+ * because browsers have disagreed on how a locale writes its dates.
+ */
+export function indiaDay(onDate = new Date()) {
+  return new Date(onDate.getTime() + INDIA_AHEAD).toISOString().slice(0, 10);
+}
+
+/**
+ * True/false when the record carries a commencement date; null when the date is
+ * not known. A provision starts at midnight in India, not midnight UTC.
+ */
 export function isInForce(p, onDate = new Date()) {
   if (!p.in_force_from) return null;
-  return new Date(`${p.in_force_from}T00:00:00Z`).getTime() <= onDate.getTime();
+  return p.in_force_from <= indiaDay(onDate);
 }

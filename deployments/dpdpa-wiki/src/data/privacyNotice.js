@@ -1,7 +1,7 @@
 /**
  * The DPDPA Wiki privacy notice: one source for the short notices at the
- * checklist form (Home.jsx) and the Ask box (AskIntelligence.jsx), and the full
- * notice at /privacy (Privacy.jsx).
+ * checklist form (SubscribeForm.jsx, on /for-organisations) and the Ask box
+ * (AskIntelligence.jsx), and the full notice at /privacy (Privacy.jsx).
  *
  * 1.0 approved by Dilip on 2026-12-19 (specs/wiki-privacy-notice/evals.md).
  * 1.1 adds Ask: draft, not yet approved (specs/ask-restart/evals.md).

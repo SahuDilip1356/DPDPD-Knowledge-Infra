@@ -4,33 +4,36 @@ import { displayLabel, routeFor } from "../../lib/law";
 import { ruleStartDates } from "../../lib/when";
 import { useToday } from "../../lib/useToday";
 
-/* What applies when (spec wiki-v2-question-first, AC11): the Rules' start dates
-   from the law file, and which Rules and Schedules start on each. The Act's
-   sections carry no date here, because none is verified yet. */
+/* What applies when (specs/plain-answers, AC1, AC7): the Rules' start dates
+   from the law file. It says whether each has started and never counts days.
+   The Act's sections carry no date here, because none is verified yet. */
 
-export default function WhenBand({ headingLevel = 2 }) {
+/** What starts on each day, in a few words; a new date shows its Rules alone. */
+const ABOUT = {
+  "2025-11-13": "How the Board is set up and how it works.",
+  "2026-11-13": "Registration and duties of Consent Managers.",
+  "2027-05-13": "The rest, including notices, breaches, children’s data and your rights."
+};
+
+/** `full` also lists every Rule and Schedule under its date, for the Act page. */
+export default function WhenBand({ full = false }) {
   const today = useToday();
-  const H = `h${headingLevel}`;
-  const dates = ruleStartDates(today);
   return (
-    <section className="when" aria-labelledby="when-h">
+    <section className="when" id="when" aria-labelledby="when-h">
       <div className="pub-container">
-        <H id="when-h" className="when-h">What applies when</H>
-        <p className="when-lede">
-          The Rules start in steps. These are the dates set in the Rules themselves; the Act's own
-          start dates are still being checked against the notification.
-        </p>
+        <h2 id="when-h" className="when-h">What applies when</h2>
+        <p className="when-lede">The Rules start in three steps. We are still checking when each section of the Act starts, so sections show no date yet.</p>
         <ol className="when-steps">
-          {dates.map((d) => (
-            <li key={d.iso} className={`when-step ${d.inForce ? "when-in-force" : "when-future"}`}>
-              <p className="when-date">
-                {d.date} · {d.inForce ? "in force" : `${d.days} ${d.days === 1 ? "day" : "days"} to go`}
-              </p>
-              <ul className="when-items">
-                {d.items.map((p) => (
-                  <li key={p.label}><Link to={routeFor(p)}>{displayLabel(p)}</Link> {p.title}</li>
-                ))}
-              </ul>
+          {ruleStartDates(today).map((d) => (
+            <li key={d.iso}>
+              <h3 className="when-date">{d.date}</h3>
+              <p className="when-state">{d.inForce ? "In force" : "Not in force yet"}</p>
+              <p>{d.rules}. {ABOUT[d.iso]}</p>
+              {full && (
+                <ul className="when-items">
+                  {d.items.map((p) => <li key={p.label}><Link to={routeFor(p)}>{displayLabel(p)}</Link> {p.title.replace(`${displayLabel(p)} `, "")}</li>)}
+                </ul>
+              )}
             </li>
           ))}
         </ol>
