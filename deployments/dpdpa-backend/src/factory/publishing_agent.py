@@ -109,6 +109,12 @@ class PublishingAgent:
         Returns:
             Publish receipt dictionary.
         """
+        # The structuring model fills in source_credibility from the document it reads, so a
+        # document could name itself primary law, which is all Ask retrieves. Only
+        # build_knowledge_objects.py, which checks the corpus contract, may set these.
+        if ko_data.get("source_credibility") in ("primary", "primary-derived"):
+            ko_data = {**ko_data, "source_credibility": "secondary"}
+
         # Step 1: Validate
         validation = self.validate_for_publish(ko_data)
         if not validation["valid"]:

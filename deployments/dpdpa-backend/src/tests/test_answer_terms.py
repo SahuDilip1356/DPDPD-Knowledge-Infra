@@ -352,3 +352,13 @@ def test_long_space_run_is_fast():
     t = time.time()
     foreign_terms("6" + " " * 20000 + "x. " + "6" + "\n" * 20000 + "y", "")
     assert time.time() - t < 0.5
+
+
+@pytest.mark.parametrize("mark", ["*", "_", "'", ")", "]", "\u201d", "(", "[", "* ", " *", "\n*"])
+@pytest.mark.parametrize("end", ["\u2026", ".", "...", "?"])
+def test_a_long_run_of_marks_cannot_freeze_the_answer_check(mark, end):
+    """The check runs on the model's answer, which a visitor can steer, and holds the interpreter lock."""
+    import time
+    start = time.perf_counter()
+    foreign_terms("x" + end + mark * 20000 + "x", "")
+    assert time.perf_counter() - start < 1

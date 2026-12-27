@@ -108,8 +108,9 @@ CERT_IN = re.compile(r"(?<![a-z])CERT-?In(?![a-z])|सर्ट-?इन", re.I)
 # the end, or a capital, after any closing quote, bracket or markdown mark (so URLs, emails, "i.e.,", and "8.6" stay inside one sentence;
 # an ellipsis, "..." or "…", ends one only before a capital, a Devanagari letter after a space, or the end;
 # before lowercase text it is a pause).
-SENTENCE_END = re.compile(r"[\n;!?\u0964\u0965]|(?<!\.)\.(?!\.)(?=[\"'\u201d\u2019)\]*_`]*(?:\s|$|[A-Z\[\u0900-\u0965\u0970-\u097f]))"
-    r"|(?:(?<=\.)\.(?!\.)|\u2026)(?=[\"'\u201d\u2019)\]*_`]*(?:\s*[\"'\u201c\u2018(*_`]*(?:$|[A-Z\[])|\s+[\"'\u201c\u2018(*_`]*[\u0900-\u0965\u0970-\u097f]))")
+# At most eight marks are looked past: unbounded, a run of 64,000 held the interpreter for 26 s.
+SENTENCE_END = re.compile(r"[\n;!?\u0964\u0965]|(?<!\.)\.(?!\.)(?=[\"'\u201d\u2019)\]*_`]{0,8}(?:\s|$|[A-Z\[\u0900-\u0965\u0970-\u097f]))"
+    r"|(?:(?<=\.)\.(?!\.)|\u2026)(?=[\"'\u201d\u2019)\]*_`]{0,8}(?:\s*[\"'\u201c\u2018(*_`]{0,8}(?:$|[A-Z\[])|\s+[\"'\u201c\u2018(*_`]{0,8}[\u0900-\u0965\u0970-\u097f]))")
 
 
 def _allowed_spans(text: str) -> List[Tuple[int, int]]:
