@@ -354,6 +354,7 @@ def get_readiness() -> Dict:
         "timestamp": datetime.utcnow().isoformat(),
         "model_configured": model_configured,
         "mode": "live" if model_configured else "offline",
+        "meaning_search": reasoning_engine.searches_by_meaning,
     }
 
 

@@ -18,9 +18,10 @@ The Railway back end has been off since September 2026. Before it returns, four 
 1. The notice wording in `deployments/dpdpa-wiki/src/data/privacyNotice.js`, version 1.1. **Approved 27 December 2026.**
 2. Questions are kept for up to 30 days, then deleted by an hourly job in the back end.
 3. The basis stated for Ask is consent, given by sending a question after reading the note at the box. So a question from the Today screen or a link now fills the box and waits; before, it was sent on arrival.
-4. OpenAI is the only AI provider, and Pinecone stays off. Turning on either another provider or Pinecone means a new notice version first. **Open problem, measured offline on 27 December 2026:** with Pinecone off, Ask runs on word search alone and finds 76.7% of the expected law (60 answer cases), against 91.4% with search by meaning. The repo's own gate is 85%. Decide this before approving.
+4. OpenAI is the only AI provider, and Pinecone stays off. Turning on either another provider or Pinecone means a new notice version first.
 5. The notice says what Railway and OpenAI keep, and that we can't delete OpenAI's copy.
-6. The unused text comparison page (`/api/v1/diff`) is deleted: it had no limit, and one request could hold up the server for seconds.
+6. Ask searches by meaning inside our own server. The law's 75 vectors ship with the code, and each question is turned into a vector by OpenAI, which already receives it. Offline, on the 60 questions with a known answer, this finds 91.4% of the expected law; word search alone finds 76.7%, under the 85% floor. Dilip chose this over Pinecone on 27 December 2026.
+7. The unused text comparison page (`/api/v1/diff`) is deleted: it had no limit, and one request could hold up the server for seconds.
 
 ## Legal claims ledger
 
@@ -46,7 +47,7 @@ The new text cites no section and states no date or penalty.
 | E4 | Logged questions are gone before 30 days, at start-up and while the server stays up; one can be found by day and deleted on request | `src/tests/test_question_log.py` |
 | E5 | The back end starts and passes its tests on Python 3.12 | pytest and uvicorn |
 | E6 | Site build, citation gate and all existing tests stay green | `npm run build && npx vitest run` |
-| E7 | On a new Railway address, `/health/ready` says `READY` and `live` | after deploy |
+| E7 | On a new Railway address, `/health/ready` says `READY`, `live` and `meaning_search: true` | after deploy |
 | E8 | Ten known questions each cite the right section, and an off-topic question is refused | after deploy |
 | E9 | The 11th question in a minute is blocked, even with a faked `X-Forwarded-For` header. **Must pass before the site points at the new address** | after deploy |
 | E10 | Admin pages refuse a missing or wrong key | after deploy |
@@ -54,5 +55,7 @@ The new text cites no section and states no date or penalty.
 | E12 | `subscribers` still holds 0 rows, or everyone on it has been emailed about version 1.1 | read-only count before merge |
 | E13 | An oversized body gets 413, an idle address is forgotten after a day, and a non-ASCII admin key gets 401 | `src/tests/test_hardening.py` |
 | E14 | The OpenAI project for Ask has a hard spending limit switched on | Dilip checks in OpenAI before the switch |
+| E15 | Ask finds at least 85% of the expected law with the search it runs live, and fails that floor if search by meaning is lost | `python evals/runner.py --corpus real --offline --runs 1 --min-expected-in-retrieved 0.85` and `evals/test_real_corpus.py` |
+| E16 | A vector is never used for changed law text or with another model | `src/tests/test_law_vectors.py` |
 
 Revert: `git revert <merge sha>`. The site goes back to notice 1.0, so switch Ask off first.

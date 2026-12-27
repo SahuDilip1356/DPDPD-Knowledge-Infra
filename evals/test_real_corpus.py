@@ -9,6 +9,7 @@ import pytest
 import evals.runner  # noqa: F401  puts the deployed backend first on sys.path
 from evals import embeddings, real_corpus
 from evals.scorers import nonexistent_provisions, provision_mentions
+from src.reasoning import law_vectors
 from src.reasoning.model_client import ModelClient
 
 VALID = ({f"S{n}" for n in range(1, 45)} | {f"R{n}" for n in range(1, 24)} | {"ACT-SCHEDULE"}
@@ -160,15 +161,26 @@ def test_ac4_a_run_below_the_floor_exits_non_zero_and_writes_no_baseline(monkeyp
     assert not (tmp_path / "baseline.json").exists()
 
 
-def test_saved_embeddings_cover_every_provision_and_question():
-    saved = embeddings.load()["vectors"]
-    assert {embeddings.key(t) for t in embeddings.wanted()} == set(saved)
+def test_saved_embeddings_cover_every_question():
+    assert {embeddings.key(q) for q in embeddings.questions()} == set(embeddings.load()["vectors"])
+
+
+def test_the_shipped_vectors_cover_every_provision_as_it_reads_now():
+    shipped = law_vectors.load()
+    law = real_corpus.law_objects()
+    assert [ko["urn"] for ko in law if shipped.vector(ko["urn"], ko["body"]["full_text"]) is None] == []
+    assert len(shipped) == len(law)
+
+
+def test_retrieval_misses_the_floor_without_search_by_meaning(monkeypatch):
+    """The floor is only worth something if losing the lane fails it, as it would live."""
+    monkeypatch.setattr(real_corpus.RecordingEngine, "_query_vectors", lambda self, _q, _index: [])
+    assert real_corpus.run_real_corpus_suite(min_expected=0.85) == 1
 
 
 def test_a_changed_text_stops_the_run_instead_of_scoring_stale_vectors():
-    vectors = embeddings.SavedVectors([])
     with pytest.raises(KeyError, match="no saved embedding"):
-        vectors.search("a question nobody embedded", 10)
+        embeddings.SavedQuestions().vector("a question nobody embedded")
 
 
 def test_packing_keeps_the_direction_of_a_vector():

@@ -16,6 +16,7 @@ from dotenv import load_dotenv
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../..")))
 
 from src.storage.db_client import DatabaseClient
+from src.reasoning.law_vectors import embedding_text
 from src.reasoning.model_client import ModelClient
 
 load_dotenv()
@@ -118,12 +119,6 @@ def fetch_active_kos(db_client):
         ]
     finally:
         session.close()
-
-
-def embedding_text(ko):
-    """The words an object is embedded by. evals/embeddings.py saves vectors of the same words."""
-    return (f"Title: {ko['title']}. Type: {ko['type']}. "
-            f"Summary: {ko['summary']}. Entities: {', '.join(ko['entities'] or [])}")
 
 
 def main():

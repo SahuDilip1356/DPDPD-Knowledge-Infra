@@ -60,7 +60,7 @@ def prompt_for(label, store="sqlite", search="vector"):
     else:
         db = SimpleNamespace(supabase=FakeSupabase([row]))
     engine = GroundedReasoningEngine(db_client=db)
-    engine._query_pinecone_vectors = lambda _q: [row["urn"]] if search == "vector" else []
+    engine._query_vectors = lambda _q, _index: [row["urn"]] if search == "vector" else []
     found = engine.retrieve_context(row["title"])
     assert [ko["urn"] for ko in found] == [row["urn"]]
     return engine.construct_grounded_prompt(row["title"], found)

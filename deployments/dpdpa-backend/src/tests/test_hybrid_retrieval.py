@@ -52,7 +52,7 @@ def engine_for(rows, vectors=()):
     for row in rows:
         db.publish_ko(row)
     engine = GroundedReasoningEngine(db_client=db)
-    engine._query_pinecone_vectors = lambda _q: list(vectors)
+    engine._query_vectors = lambda _q, _index: list(vectors)
     return engine
 
 
@@ -210,7 +210,7 @@ class Store:
 def supabase_engine(rows):
     store = Store([{**r, "legal_time_start": "2025-11-13T00:00:00"} for r in rows])
     engine = GroundedReasoningEngine(db_client=SimpleNamespace(supabase=store))
-    engine._query_pinecone_vectors = lambda _q: []
+    engine._query_vectors = lambda _q, _index: []
     return engine, store
 
 

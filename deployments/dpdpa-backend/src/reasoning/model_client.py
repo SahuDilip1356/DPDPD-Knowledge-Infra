@@ -2,7 +2,7 @@ import os
 import requests
 import json
 import base64
-from typing import Dict
+from typing import Dict, Optional
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -101,6 +101,13 @@ class ModelClient:
     @property
     def is_configured(self) -> bool:
         return bool(self.gpt_oss_enabled or self.gemini_key or self.oai_key)
+
+    @property
+    def embed_model(self) -> Optional[str]:
+        """The model `embed` uses, without a vendor prefix. Vectors from two models never compare."""
+        if self.gemini_key:
+            return "text-embedding-004"
+        return self.oai_embed_model.split("/")[-1] if self.oai_key and self.oai_embed_model else None
 
     def _oai_headers(self) -> dict:
         headers = {

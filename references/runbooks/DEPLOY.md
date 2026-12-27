@@ -65,7 +65,8 @@ TRUST_PROXY_HEADERS=1
 - `APP_ENV=production` makes `/health/ready` fail when no AI key is set. It checks that a key is present, not that it works, so also send a test question (step 1.5).
 - Without `ADMIN_API_KEY`, every admin page answers 503.
 - The privacy notice names OpenAI. Before using another AI provider, or adding `PINECONE_API_KEY`, add that company to `deployments/dpdpa-wiki/src/data/privacyNotice.js` and give the notice a new version.
-- Ask works without Pinecone, on word search. To add it, also set `PINECONE_INDEX_NAME=dpdpa-knowledge`.
+- Ask searches by words and by meaning without Pinecone: the law's vectors ship with the code. **Do NOT set `EMBED_MODEL`**: the vectors only work with OpenAI's `text-embedding-3-small`, the default. With another model, Ask falls back to word search and finds less of the right law (76.7% against 91.4%).
+- After the law text changes, run `python3 -m evals.embeddings --build` and commit both files it updates. Until then, a changed provision is found by its words only, and the log names it. To use Pinecone instead, also set `PINECONE_INDEX_NAME=dpdpa-knowledge`.
 - Without `ALLOWED_ORIGIN_REGEX`, any site hosted on Vercel can send questions from its visitors' browsers. To test from a preview, add its exact address to `ALLOWED_ORIGINS`, then remove it.
 - Ask limits each visitor, not the total. In OpenAI, make a separate project and key for Ask, set its **Monthly spend limit**, and turn on **Enforce a hard limit**. Without that switch you only get an email. At the limit, Ask stops for everyone until the next month or until you raise it.
 - The privacy notice says Railway keeps request logs for up to 30 days. That holds on Hobby (7 days) and Pro (30 days), not on Enterprise (up to 90 days).
@@ -84,7 +85,7 @@ Open `https://<your-railway-url>/health` in a browser. Expect:
 ```json
 {"status":"HEALTHY","timestamp":"..."}
 ```
-Then open `/health/ready`. Expect `"status":"READY"` and `"mode":"live"`.
+Then open `/health/ready`. Expect `"status":"READY"`, `"mode":"live"` and `"meaning_search":true`.
 
 Then send one question. Expect an answer with citations; a 503 means the AI key or the Supabase values are wrong:
 ```bash
