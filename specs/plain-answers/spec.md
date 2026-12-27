@@ -258,7 +258,6 @@ and Sources to the menu when those pages exist, and will extend this spec's AC10
 
 ## Open questions
 
-- Q1: Dilip's line-by-line legal check of the breach wording. Owner: Dilip. By: before
-  release. Blocks AC6 only; the build can start.
+- Q1: resolved 2026-12-27. Dilip approved all the breach wording (evals.md).
 - Q2: Which five people try the preview. Owner: Dilip. By: when the preview is up. Blocks the
   leading measure, no AC.

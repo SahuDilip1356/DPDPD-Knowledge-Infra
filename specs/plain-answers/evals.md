@@ -42,32 +42,32 @@ write the change.
 
 | # | Our words | Rests on | Look for | Dilip |
 |---|---|---|---|---|
-| W1 | If a breach affects you, the organisation responsible for your data must tell you and the Data Protection Board of India, unless an exemption applies. Exemptions cover, for example, some work of courts and the investigation of offences. | S8(6), S17(1)(b), S17(1)(c) | corrected 27 Dec 2026 (Dilip, "Yes, use them"); "organisation responsible" for Data Fiduciary | |
-| W2 | Once it knows of the breach, it must tell you without delay, in clear and plain words. | R7(1) | corrected 27 Dec 2026 (Dilip, "Push with both") | |
-| W3 | To the best of its knowledge, the organisation must tell you: what happened, how far it went and when; what it is likely to mean for you; what it is doing, if anything, to reduce the risk; what you can do to protect yourself; whom to contact with questions. | R7(1)(a) to (e) | nothing dropped | |
-| W4 | It must be sent to you through your account with them, or through a contact you registered with them. | R7(1) | corrected 27 Dec 2026 (Dilip, "Yes, all three") | |
-| W5 | Unless an exemption applies, you have a right to a complaints process, and you must use it before going to the Board. | S13(1), S13(3); the exemption is S17(1), cited at W1 | corrected 27 Dec 2026 (Dilip, "Yes, all three") | |
-| W6 | It must respond within the period it publishes, which can be no more than ninety days. | S13(2), R14(3) | the Rule's own wording is awkward | |
-| W7 | The Board first decides whether there are enough grounds for an inquiry. | S27(1)(b), S28(3) | | |
-| W8 | After an inquiry, it can impose a penalty if it finds the breach of the law significant. It must give the organisation a chance to be heard first. | S33(1) | corrected 27 Dec 2026 (Dilip, "Yes, use them") | |
-| W9 | The Board can warn you or make you pay costs if it finds a complaint false or frivolous. | S28(12) | tone: a warning, not a deterrent | |
-| W10 | Penalties go to the Consolidated Fund of India, which is the government's account. | S34 | | |
-| W11 | We found nothing in the Act or the Rules that sets out a payment to the people affected. Other laws are not covered here. | our reading; no provision says it | whether to keep it | |
-| W12 | Any unauthorised processing of personal data counts. So does accidental disclosure, acquisition, sharing, use, alteration or destruction, or accidental loss of access. In each case it must compromise the data's confidentiality, integrity or availability. | S2(u) | | |
-| W13 | The organisation must describe the breach to the Board without delay, then send fuller details within seventy-two hours of becoming aware of it. The Board can allow longer if the organisation asks in writing. | R7(2) | | |
-| W14 | It is wider than hacking. | our summary of S2(u) | | |
-| W15 | The law calls the organisation responsible a "Data Fiduciary": whoever decides, alone or with others, why and how your data is processed. | S2(i) | | |
-| W16 | You are the "Data Principal": the person the data is about. For a child, this includes the parents or lawful guardian. For a person with a disability, it includes a lawful guardian acting for them. | S2(j) | corrected 27 Dec 2026 (Dilip, "Yes, use them") | |
-| W17 | Is there a 72-hour deadline? Yes, but it is for telling the Board, not for telling you. | R7(2)(b) | corrected 27 Dec 2026 (Dilip, "Yes, all three") | |
-| W18 | Complain to the organisation first. Then complain to the Board. | S13(3), S27(1)(b) | | |
-| W19 | Keep your complaint accurate. | our advice, from S28(12) | whether to keep it | |
-| W20 | Don't expect the penalty to come to you. | our summary of S34 | | |
-| W21 | The law says "she" and "her" for everyone. | S2(y) | | |
-| W22 | This answer covers only the Digital Personal Data Protection Act, 2023 and its Rules. It is not legal advice. | | | |
+| W1 | If a breach affects you, the organisation responsible for your data must tell you and the Data Protection Board of India, unless an exemption applies. Exemptions cover, for example, some work of courts and the investigation of offences. | S8(6), S17(1)(b), S17(1)(c) | corrected 27 Dec 2026 (Dilip, "Yes, use them"); "organisation responsible" for Data Fiduciary | approved 2026-12-27 |
+| W2 | Once it knows of the breach, it must tell you without delay, in clear and plain words. | R7(1) | corrected 27 Dec 2026 (Dilip, "Push with both") | approved 2026-12-27 |
+| W3 | To the best of its knowledge, the organisation must tell you: what happened, how far it went and when; what it is likely to mean for you; what it is doing, if anything, to reduce the risk; what you can do to protect yourself; whom to contact with questions. | R7(1)(a) to (e) | nothing dropped | approved 2026-12-27 |
+| W4 | It must be sent to you through your account with them, or through a contact you registered with them. | R7(1) | corrected 27 Dec 2026 (Dilip, "Yes, all three") | approved 2026-12-27 |
+| W5 | Unless an exemption applies, you have a right to a complaints process, and you must use it before going to the Board. | S13(1), S13(3); the exemption is S17(1), cited at W1 | corrected 27 Dec 2026 (Dilip, "Yes, all three") | approved 2026-12-27 |
+| W6 | It must respond within the period it publishes, which can be no more than ninety days. | S13(2), R14(3) | the Rule's own wording is awkward | approved 2026-12-27 |
+| W7 | The Board first decides whether there are enough grounds for an inquiry. | S27(1)(b), S28(3) | | approved 2026-12-27 |
+| W8 | After an inquiry, it can impose a penalty if it finds the breach of the law significant. It must give the organisation a chance to be heard first. | S33(1) | corrected 27 Dec 2026 (Dilip, "Yes, use them") | approved 2026-12-27 |
+| W9 | The Board can warn you or make you pay costs if it finds a complaint false or frivolous. | S28(12) | tone: a warning, not a deterrent | approved 2026-12-27 |
+| W10 | Penalties go to the Consolidated Fund of India, which is the government's account. | S34 | | approved 2026-12-27 |
+| W11 | We found nothing in the Act or the Rules that sets out a payment to the people affected. Other laws are not covered here. | our reading; no provision says it | whether to keep it | approved 2026-12-27 |
+| W12 | Any unauthorised processing of personal data counts. So does accidental disclosure, acquisition, sharing, use, alteration or destruction, or accidental loss of access. In each case it must compromise the data's confidentiality, integrity or availability. | S2(u) | | approved 2026-12-27 |
+| W13 | The organisation must describe the breach to the Board without delay, then send fuller details within seventy-two hours of becoming aware of it. The Board can allow longer if the organisation asks in writing. | R7(2) | | approved 2026-12-27 |
+| W14 | It is wider than hacking. | our summary of S2(u) | | approved 2026-12-27 |
+| W15 | The law calls the organisation responsible a "Data Fiduciary": whoever decides, alone or with others, why and how your data is processed. | S2(i) | | approved 2026-12-27 |
+| W16 | You are the "Data Principal": the person the data is about. For a child, this includes the parents or lawful guardian. For a person with a disability, it includes a lawful guardian acting for them. | S2(j) | corrected 27 Dec 2026 (Dilip, "Yes, use them") | approved 2026-12-27 |
+| W17 | Is there a 72-hour deadline? Yes, but it is for telling the Board, not for telling you. | R7(2)(b) | corrected 27 Dec 2026 (Dilip, "Yes, all three") | approved 2026-12-27 |
+| W18 | Complain to the organisation first. Then complain to the Board. | S13(3), S27(1)(b) | | approved 2026-12-27 |
+| W19 | Keep your complaint accurate. | our advice, from S28(12) | whether to keep it | approved 2026-12-27 |
+| W20 | Don't expect the penalty to come to you. | our summary of S34 | | approved 2026-12-27 |
+| W21 | The law says "she" and "her" for everyone. | S2(y) | | approved 2026-12-27 |
+| W22 | This answer covers only the Digital Personal Data Protection Act, 2023 and its Rules. It is not legal advice. | | | approved 2026-12-27 |
 
-| W23 | (13 Nov 2025: Rules 1, 2 and 17 to 21) How the Board is set up and how it works. | front page, "What applies when" | Rules 1 and 2 are the title and the definitions | |
-| W24 | (13 Nov 2026: Rule 4) Registration and duties of Consent Managers. | same | | |
-| W25 | (13 May 2027: the other Rules) The rest, including notices, breaches, children’s data and your rights. | same | | |
+| W23 | (13 Nov 2025: Rules 1, 2 and 17 to 21) How the Board is set up and how it works. | front page, "What applies when" | Rules 1 and 2 are the title and the definitions | approved 2026-12-27 |
+| W24 | (13 Nov 2026: Rule 4) Registration and duties of Consent Managers. | same | | approved 2026-12-27 |
+| W25 | (13 May 2027: the other Rules) The rest, including notices, breaches, children’s data and your rights. | same | | approved 2026-12-27 |
 
 ### Changes proposed by the code review, 27 December 2026 (both accepted by Dilip, "Push with both")
 
@@ -96,23 +96,25 @@ Still open: W9 and W19 may put a reader off complaining (first-time reader).
 
 W1 to W22 and the status lines are in the answer's fingerprint. So is the lead-in "When this applies." W23 to W25 are on the front page and are not.
 
+Dilip approved W1 to W25 and S1 to S10 on 2026-12-27 ("I approve all wording"), after reading the whole answer. The fingerprint is in the answer record.
+
 ## Status lines the page fills in by date
 
 `{day}` is the reader's day, or the day the page was made when scripting is off.
 
 | # | Shown when | Words | Dilip |
 |---|---|---|---|
-| S1 | before 13 May 2027 | When this applies. The two Rules behind this answer, Rule 7 and Rule 14, apply from 13 May 2027. On {day} they are not in force yet. | |
-| S2 | from 13 May 2027 | When this applies. The two Rules behind this answer, Rule 7 and Rule 14, have been in force since 13 May 2027. | |
-| S3 | a cited section of the Act has no date | We have not yet confirmed when the sections of the Act start. | |
-| S4 | some cited sections have a date | Section {n} applies from {date}. (Two or more: "Section {n} and Section {n} apply from {date}." Already started: "has applied since", "have applied since".) We have not yet confirmed when the other sections start. | |
-| S4a | every cited section has a date | The first sentence of S4, alone | |
-| S5 | beside "What you can do", while any of its sections has no date | We have not yet confirmed whether you can use these steps today. The ninety-day limit applies from 13 May 2027. (From that day: "has applied since".) | |
-| S6 | all dates known, some still ahead | You cannot use all of these steps yet. {each provision still ahead} applies from {date}. | |
-| S7 | everything in force | (no note) | |
-| S8 | beside a passage of law whose start date is ahead | Applies from {date}. | |
-| S9 | beside a passage of law already in force | In force since {date}. | |
-| S10 | beside a passage of law with no confirmed date | Start date still being checked. | |
+| S1 | before 13 May 2027 | When this applies. The two Rules behind this answer, Rule 7 and Rule 14, apply from 13 May 2027. On {day} they are not in force yet. | approved 2026-12-27 |
+| S2 | from 13 May 2027 | When this applies. The two Rules behind this answer, Rule 7 and Rule 14, have been in force since 13 May 2027. | approved 2026-12-27 |
+| S3 | a cited section of the Act has no date | We have not yet confirmed when the sections of the Act start. | approved 2026-12-27 |
+| S4 | some cited sections have a date | Section {n} applies from {date}. (Two or more: "Section {n} and Section {n} apply from {date}." Already started: "has applied since", "have applied since".) We have not yet confirmed when the other sections start. | approved 2026-12-27 |
+| S4a | every cited section has a date | The first sentence of S4, alone | approved 2026-12-27 |
+| S5 | beside "What you can do", while any of its sections has no date | We have not yet confirmed whether you can use these steps today. The ninety-day limit applies from 13 May 2027. (From that day: "has applied since".) | approved 2026-12-27 |
+| S6 | all dates known, some still ahead | You cannot use all of these steps yet. {each provision still ahead} applies from {date}. | approved 2026-12-27 |
+| S7 | everything in force | (no note) | approved 2026-12-27 |
+| S8 | beside a passage of law whose start date is ahead | Applies from {date}. | approved 2026-12-27 |
+| S9 | beside a passage of law already in force | In force since {date}. | approved 2026-12-27 |
+| S10 | beside a passage of law with no confirmed date | Start date still being checked. | approved 2026-12-27 |
 
 S8 to S10 were already on the page. The second review found they were missing from this table and from the fingerprint, so both now cover them. Their words have not changed.
 
