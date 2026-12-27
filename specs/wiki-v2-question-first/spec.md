@@ -1,6 +1,7 @@
 # Spec: dpdpa.wiki v2, question first
 
 **Status:** accepted (Dilip, "Approve both", 2026-12-22)
+**Replaced in part:** once `specs/plain-answers` ships, AC1, AC2 and AC4 describe `/for-organisations`, AC11 loses its count of days, and AC12 covers both pages.
 **Intent:** ./intent.md
 **Date:** 2026-12-22
 

@@ -5,18 +5,18 @@ Each is pass or fail. Commands run from `deployments/dpdpa-wiki`.
 
 | ID | Checks | Pass when | How |
 |---|---|---|---|
-| E1 | AC1 | With no script: one h1, six questions, one "Answered in plain words", five naming their section. In a browser at 1280×800 and 375×812 the search box is on the first screen | `tests/home.test.js` on the built page; screenshots |
-| E2 | AC2 | Every situation line, journey, course item, common question and the form's notice on today's front page is on `/for-organisations`, word for word; the three old link forms open the right part | `tests/organisations.test.js` against a saved copy of today's page; browser check |
+| E1 | AC1 | With no script: one h1, six questions, one "Answered in plain words", five naming their section, and the four parts below them; the sample equals the approved answer's words. In a browser at 1280×800 and 375×812 the search box is on the first screen | `tests/home.test.js` on the built page; screenshots |
+| E2 | AC2 | Every situation line, journey, course item, common question and the form's notice on today's front page is on `/for-organisations`, word for word; the three old link forms open the right part | `tests/organisations.test.js` against `tests/baselines/front-page.json`; `tests/browser/plain-answers.sh e2` |
 | E3 | AC3 | With no script: five sections, every cited passage in full, "not legal advice", and that other laws are not covered | `tests/question.test.js` |
-| E4 | AC4 | Click, tap, Enter and Space each show the right passage with the phrase marked; Escape and Close return focus; checked at 1280 and 375 | `tests/question.test.js`; browser check |
-| E5 | AC5 | Planted records with an unknown provision, unknown unit and one changed letter each stop the build with the named reason; no passage contains "CHAPTER" | `tests/answers.test.js` |
-| E6 | AC6 | A release build fails on an unapproved record and on one changed word; a preview shows "Draft wording" and is not listed. Dilip has marked every row of the wording table below | `tests/answers.test.js`; this file |
-| E7 | AC7 | On 12 May 2027 "not in force"; on 13 May 2027 "in force"; with a made-up date for the Act's sections, that date shows and "not confirmed" is gone; "days to go" appears on no page | `tests/answers.test.js`; search of the built site |
+| E4 | AC4 | Click, tap, Enter and Space each show the right passage with the phrase marked; Escape and Close return focus; checked at 1280 and 375 | `tests/browser/plain-answers.sh e4`, evidence in `.sd/qa/` |
+| E5 | AC5 | Planted records with an unknown provision, unit and clause, and with one changed letter, each stop the build with the named reason; so does an out-of-date passages file; no passage contains "CHAPTER" | `tests/answer-passages.test.js` |
+| E6 | AC6 | With `VERCEL_ENV` unset or `production`, an unapproved record, one changed word and one changed status template each fail; with `preview` the page builds, shows "Draft wording" and has exactly one robots tag, `noindex`. The pull request job fails on a draft. Dilip has marked every row of both wording tables | `tests/approval.test.js`, `tests/question.test.js`; this file |
+| E7 | AC7 | At 23:59 India time on 12 May 2027 "not in force"; at 00:01 on 13 May "in force"; made-up Act dates, some and all, give S4 and S6; the built page names its build day; no built page has a number followed by "day" or "days" in the dates band or a status line | `tests/dates.test.js`, `tests/answers.test.js`; search of the built site |
 | E8 | AC8 | First result is as listed below for all ten searches | `tests/search.test.js` |
-| E9 | AC9 | Empty and unmatched searches say what to do; 5,000 characters answer within 100 ms; `<img src=x onerror=alert(1)>` shows as text; no request is sent and the address does not change | `tests/search.test.js`; browser network log |
+| E9 | AC9 | Empty and unmatched searches say what to do; 5,000 characters answer within 100 ms; `<img src=x onerror=alert(1)>` shows as text; no request carries the typed words and the address does not change; the search list is its own file, 30 KB or less compressed | `tests/search.test.js`, `tests/bundle-budget.test.js`; `tests/browser/plain-answers.sh e9` |
 | E10 | AC10 | The menu has exactly the six items; every internal link in the built site opens a built page | `tests/navigation.test.js` |
-| E11 | AC11 | Every address in today's sitemap is still there, plus the two new ones; titles are unique; the common questions' data is on `/for-organisations` only | `tests/smoke.test.js` |
-| E12 | AC12 | At 375, 768, 1280 and 200% zoom: no sideways scroll, 44 px controls, contrast 4.5:1 or more, all controls named in VoiceOver; LCP 2.5 s or less, CLS 0.05 or less, INP 200 ms or less | design gate, browser check, VoiceOver |
+| E11 | AC11 | Every address in `tests/baselines/sitemap.txt` is still there, plus the two new ones; titles are unique; the common questions' data is on `/for-organisations` only | `tests/smoke.test.js` |
+| E12 | AC12 | At 375, 768, 1280 and 200% zoom: no sideways scroll, 44 px controls, contrast 4.5:1 or more, all controls named in VoiceOver; LCP 2.5 s or less, CLS 0.05 or less, blocking time 200 ms or less | design gate, browser check, VoiceOver |
 
 ## Searches for E8
 
@@ -53,3 +53,28 @@ write the change.
 | W11 | We found nothing in the Act or the Rules that sets out a payment to the people affected. Other laws are not covered here. | our reading; no provision says it | whether to keep it | |
 | W12 | Any unauthorised processing of personal data counts. So does accidental disclosure, acquisition, sharing, use, alteration or destruction, or accidental loss of access. In each case it must compromise the data's confidentiality, integrity or availability. | S2(u) | | |
 | W13 | The organisation must describe the breach to the Board without delay, then send fuller details within seventy-two hours of becoming aware of it. The Board can allow longer if the organisation asks in writing. | R7(2) | | |
+| W14 | It is wider than hacking. | our summary of S2(u) | | |
+| W15 | The law calls the organisation responsible a "Data Fiduciary": whoever decides, alone or with others, why and how your data is processed. | S2(i) | | |
+| W16 | You are the "Data Principal": the person the data is about. | S2(j) | for a child, the law includes the parents | |
+| W17 | Is there a 72-hour deadline? Yes, but it is for the Board, not for you. | R7(2)(b) | it is a deadline for telling the Board | |
+| W18 | Complain to the organisation first. Then complain to the Board. | S13(3), S27(1)(b) | | |
+| W19 | Keep your complaint accurate. | our advice, from S28(12) | whether to keep it | |
+| W20 | Don't expect the penalty to come to you. | our summary of S34 | | |
+| W21 | The law says "she" and "her" for everyone. | S2(y) | | |
+| W22 | This answer covers only the Digital Personal Data Protection Act, 2023 and its Rules. It is not legal advice. | | | |
+
+## Status lines the page fills in by date
+
+`{day}` is the reader's day, or the day the page was made when scripting is off.
+
+| # | Shown when | Words | Dilip |
+|---|---|---|---|
+| S1 | before 13 May 2027 | When this applies. The two Rules behind this answer, Rule 7 and Rule 14, apply from 13 May 2027. On {day} they are not in force yet. | |
+| S2 | from 13 May 2027 | When this applies. The two Rules behind this answer, Rule 7 and Rule 14, have been in force since 13 May 2027. | |
+| S3 | a cited section of the Act has no date | We have not yet confirmed when the sections of the Act start. | |
+| S4 | some cited sections have a date | Section {n} applies from {date}. We have not yet confirmed when the other sections start. | |
+| S5 | beside "What you can do", while any of its sections has no date | We have not yet confirmed whether you can use these steps today. The ninety-day limit applies from 13 May 2027. (From that day: "has applied since".) | |
+| S6 | all dates known, some still ahead | You cannot use all of these steps yet. {each provision still ahead} applies from {date}. | |
+| S7 | everything in force | (no note) | |
+
+S1 differs from the mockup in one way: it names the day, so the page stays true if nobody rebuilds it.

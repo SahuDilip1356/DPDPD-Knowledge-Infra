@@ -65,22 +65,26 @@ slug            text, used in the address
 question        text
 sections[]      { heading, blocks[] }
 blocks[]        { kind: paragraph | list | when, text | items[], cites[] }
-cites[]         { provision, unit, clause (optional), words }
+cites[]         { provision, unit (none when the provision has no sub-sections),
+                  clause (optional), words }
 approved        { by, on, fingerprint } or empty
 ```
 
-`words` is an exact run of the named unit's text. `when` blocks hold no dates: the page works
-them out. `fingerprint` is computed from every reader-visible word and citation in the record.
+`words` is an exact run of the named passage. `when` blocks hold no dates: the page works them
+out from fixed status templates. `fingerprint` covers every reader-visible word and citation in
+the record, and the status templates.
 
 **Build failures**, each naming the question and the citation: `unknown provision`,
-`unknown unit`, `words not in the law`, `not approved`, `changed since approval`.
+`unknown unit`, `unknown clause`, `words not in the law`, `passages out of date`,
+`not approved`, `changed since approval`.
 
 ## System context
 
 - **The law record** (existing, committed): the gazette text and each Rule's start date. The
   Act's sections have no date because none is confirmed.
 - **The answer records** (new, committed): wording and citations, approved by Dilip.
-- **The build** reads both, stops on any failure above, and writes finished pages.
+- **The build** reads both, stops on any failure above, and writes finished pages. It publishes
+  a draft only when it has been told in so many words that this is a preview.
 - **The reader's browser** shows those pages, marks the cited words and runs the search.
 
 | Data | Kept where | Leaves the reader's device |
@@ -113,6 +117,9 @@ the law record and the approval.
 | K3 | Someone's private question leaks through a web address or a log | privacy | search runs on the page and never changes the address | mitigated | AC9 |
 | K4 | Search engines drop the front page's common questions when they move | reach | they keep their structured data on the new page | accepted | AC11 |
 | K5 | The breach answer reads as advice for a live incident | legal | "not legal advice" and "other laws are not covered" on the page | mitigated | AC3 |
+| K7 | A page not rebuilt for months misstates what is in force | legal | the page states the day its status was worked out for | mitigated | AC7 |
+| K8 | A device clock set ahead shows a Rule as in force early | failure | none; the start date itself is always shown | accepted | AC7 |
+| K9 | Unapproved wording is merged and blocks every later release | failure | the pull request check fails first | mitigated | AC6 |
 | K6 | Law text in the record ends with a stray chapter heading | failure | the passage shown stops before it | mitigated | AC5 |
 
 ## Boundaries
@@ -131,8 +138,10 @@ the law record and the approval.
 - given: a screen of 1280 by 800, or a phone 375 wide
 - when: the front page opens
 - then: the headline, one sentence and the search box are on the first screen; six questions
-  follow, one marked "Answered in plain words" and five naming the section they open; all of
-  it is in the page before any script runs
+  follow, one marked "Answered in plain words" and five naming the section they open; then a
+  sample of the breach answer beside the law's words, "What applies when", "Read the law
+  itself" and "If you run an organisation"; all of it is in the page before any script runs.
+  The sample is taken from the approved answer, so it cannot differ from it
 
 ### AC2: The business content moves whole, and old links still land
 - traces: G5
@@ -141,7 +150,9 @@ the law record and the approval.
   or `/#checklist`
 - then: the page has the five situations with their lines, the journeys, core material,
   course, assessment, trust points, common questions and checklist form with its privacy
-  notice, worded as today; the old links open the matching part of it
+  notice, worded as today; with scripting on, the three old link forms, and no other, open
+  the matching part of it. With scripting off a reader stays on the front page, which links
+  to `/for-organisations`
 
 ### AC3: The breach answer is complete without a script
 - traces: G2, G4
@@ -162,8 +173,8 @@ the law record and the approval.
 
 ### AC5: Quoted words match the gazette text
 - traces: G3
-- given: an answer record that cites an unknown provision, an unknown unit, or words that are
-  not in that unit
+- given: an answer record that cites an unknown provision, unit or clause, or words that are
+  not in that passage, or a law record changed since the passages were taken
 - when: the site is built
 - then: the build stops and names the question, the citation and the reason; no shown passage
   carries a chapter heading from the next part of the law
@@ -172,19 +183,21 @@ the law record and the approval.
 - traces: G4
 - given: an answer record with no approval, or one changed by a single word or citation since
   its approval
-- when: the site is built for release
-- then: the build stops with `not approved` or `changed since approval`; a preview build shows
-  the page with a visible "Draft wording" line and tells search engines not to list it
+- when: the site is built, and nothing says the build is a preview
+- then: the build stops with `not approved` or `changed since approval`, and the pull request
+  check fails the same way before anything is merged; a build marked as a preview shows the
+  page with a visible "Draft wording" line and one instruction to search engines not to list it
 
 ### AC7: Status follows the dates in the law record
 - traces: G4
-- given: the breach answer on 12 May 2027, on 13 May 2027, and with a test date set for the
-  Act's sections
-- when: the page is read on each
-- then: before the date it says Rules 7 and 14 are not in force and apply from 13 May 2027; on
-  and after it says they are in force; while a cited section of the Act has no date it says
+- given: the breach answer one minute before and one minute after midnight in India at the
+  start of 13 May 2027, and with test dates set for some and for all of the Act's sections
+- when: the page is read on each, with and without a script
+- then: before the date it says Rules 7 and 14 apply from 13 May 2027 and are not in force yet;
+  after it says they are in force; without a script it states the day the page was made, so it
+  stays true if the site is not rebuilt; the page never works from a day before it was made; while a cited section of the Act has no date it says
   the start is not confirmed; with a date it states it; the note beside "What you can do"
-  follows the same rules; no page shows a count of days
+  follows the same rules; no page counts down to a date in any wording
 
 ### AC8: Search finds everyday questions
 - traces: G1
@@ -205,7 +218,8 @@ the law record and the approval.
 - traces: G1, G5
 - given: any public page
 - when: its menu and footer are read
-- then: the menu is Questions, The Act, The Rules, Glossary, Course, For organisations;
+- then: the menu is Questions (the front page), The Act, The Rules, Glossary, Course, For
+  organisations;
   certification and the assessment are in the footer; every internal link resolves
 
 ### AC11: Search engines see the new pages
@@ -226,7 +240,7 @@ the law record and the approval.
 
 ## Non-functional
 
-- Largest paint within 2.5 seconds, layout shift at most 0.05 and response to input within
+- Largest paint within 2.5 seconds, layout shift at most 0.05 and total blocking time at most
   200 milliseconds on a mid-range phone profile.
 - The search list is at most 30 KB compressed and loads only when search is first used.
 - No new dependency, cookie or third-party request.
@@ -235,6 +249,12 @@ the law record and the approval.
 
 Answers to the other five questions, model-written answers, updates, cases, outside
 commentary, Hindi pages, search logging, confirming the Act's start dates.
+
+## Replaces
+
+In `specs/wiki-v2-question-first`: AC1, AC2 and AC4 now describe `/for-organisations`; AC11 loses
+its count of days; AC12 now covers both pages. In `specs/dpdpa-wiki-platform`, AC10 adds Updates
+and Sources to the menu when those pages exist, and will extend this spec's AC10 then.
 
 ## Open questions
 
