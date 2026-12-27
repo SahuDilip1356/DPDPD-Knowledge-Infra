@@ -42,14 +42,14 @@ write the change.
 
 | # | Our words | Rests on | Look for | Dilip |
 |---|---|---|---|---|
-| W1 | If a breach affects you, the organisation responsible for your data must tell you. It must also tell the Data Protection Board of India. | S8(6) | "organisation responsible" for Data Fiduciary | |
+| W1 | If a breach affects you, the organisation responsible for your data must tell you and the Data Protection Board of India, unless an exemption applies. Exemptions cover, for example, some work of courts and the investigation of offences. | S8(6), S17(1)(b), S17(1)(c) | corrected 27 Dec 2026 (Dilip, "Yes, use them"); "organisation responsible" for Data Fiduciary | |
 | W2 | Once it knows of the breach, it must tell you without delay, in clear and plain words. | R7(1) | corrected 27 Dec 2026 (Dilip, "Push with both") | |
 | W3 | To the best of its knowledge, the organisation must tell you: what happened, how far it went and when; what it is likely to mean for you; what it is doing, if anything, to reduce the risk; what you can do to protect yourself; whom to contact with questions. | R7(1)(a) to (e) | nothing dropped | |
 | W4 | It must reach you through your account with them, or through a contact you registered with them. | R7(1) | corrected 27 Dec 2026 (Dilip, "Push with both") | |
 | W5 | You have a right to a complaints process, and you must use it before going to the Board. | S13(1), S13(3) | "exhaust" | |
 | W6 | It must respond within the period it publishes, which can be no more than ninety days. | S13(2), R14(3) | the Rule's own wording is awkward | |
 | W7 | The Board first decides whether there are enough grounds for an inquiry. | S27(1)(b), S28(3) | | |
-| W8 | After an inquiry, it can impose a penalty if it finds the breach of the law significant. It must hear the organisation first. | S33(1) | both conditions kept | |
+| W8 | After an inquiry, it can impose a penalty if it finds the breach of the law significant. It must give the organisation a chance to be heard first. | S33(1) | corrected 27 Dec 2026 (Dilip, "Yes, use them") | |
 | W9 | The Board can warn you or make you pay costs if it finds a complaint false or frivolous. | S28(12) | tone: a warning, not a deterrent | |
 | W10 | Penalties go to the Consolidated Fund of India, which is the government's account. | S34 | | |
 | W11 | We found nothing in the Act or the Rules that sets out a payment to the people affected. Other laws are not covered here. | our reading; no provision says it | whether to keep it | |
@@ -57,7 +57,7 @@ write the change.
 | W13 | The organisation must describe the breach to the Board without delay, then send fuller details within seventy-two hours of becoming aware of it. The Board can allow longer if the organisation asks in writing. | R7(2) | | |
 | W14 | It is wider than hacking. | our summary of S2(u) | | |
 | W15 | The law calls the organisation responsible a "Data Fiduciary": whoever decides, alone or with others, why and how your data is processed. | S2(i) | | |
-| W16 | You are the "Data Principal": the person the data is about. | S2(j) | for a child, the law includes the parents | |
+| W16 | You are the "Data Principal": the person the data is about. For a child, this includes the parents or lawful guardian. For a person with a disability, it includes a lawful guardian acting for them. | S2(j) | corrected 27 Dec 2026 (Dilip, "Yes, use them") | |
 | W17 | Is there a 72-hour deadline? Yes, but it is for the Board, not for you. | R7(2)(b) | it is a deadline for telling the Board | |
 | W18 | Complain to the organisation first. Then complain to the Board. | S13(3), S27(1)(b) | | |
 | W19 | Keep your complaint accurate. | our advice, from S28(12) | whether to keep it | |
@@ -76,7 +76,15 @@ write the change.
 | W2 | It must do this without delay, in clear and plain words. | Once it knows of the breach, it must tell you without delay, in clear and plain words. | "This" also covers telling the Board, and Rule 7(1) sets "clear and plain" for the person only. It also starts when the organisation becomes aware |
 | W4 | It should reach you through your account with them, or through a contact you registered with them. | It must reach you through your account with them, or through a contact you registered with them. | The Rule says "shall" |
 
-Also raised, with no wording proposed: W16 leaves out parents and guardians; W17 can be read as
+### Changes proposed by the Codex review, 27 December 2026 (all accepted by Dilip, "Yes, use them")
+
+| Line | Before | Why |
+|---|---|---|
+| W1 | If a breach affects you, the organisation responsible for your data must tell you. It must also tell the Data Protection Board of India. | Section 17(1) switches this duty off in some cases |
+| W8 | It must hear the organisation first. | Section 33(1) requires the opportunity, whether or not it is used |
+| W16 | You are the "Data Principal": the person the data is about. | Section 2(j) includes parents and guardians |
+
+Also raised, with no wording proposed: W17 can be read as
 the Board's own deadline; W9 and W19 may put a reader off complaining (first-time reader).
 
 W1 to W22 and the status lines are in the answer's fingerprint. So is the lead-in "When this applies." W23 to W25 are on the front page and are not.

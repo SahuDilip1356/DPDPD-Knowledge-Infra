@@ -27,8 +27,8 @@ describe("ac1: the front page starts with a question", () => {
     for (const n of [12, 6, 11, 9, 13]) expect(bodyText(`<body>${list}</body>`)).toContain(`Opens Section ${n} in the law’s words`);
   });
   it("shows a sample taken from the approved answer, with the law beside it", () => {
-    expect(record.sections[0].blocks[0].text).toContain("If a breach affects you, the organisation responsible for your data must tell you.");
-    expect(text).toContain("Every answer shows its source If a breach affects you, the organisation responsible for your data must tell you.");
+    expect(record.sections[0].blocks[0].text).toContain("If a breach affects you, the organisation responsible for your data must tell you and the Data Protection Board of India, unless an exemption applies.");
+    expect(text).toContain("Every answer shows its source If a breach affects you, the organisation responsible for your data must tell you and the Data Protection Board of India, unless an exemption applies.");
     expect(text).toContain(passages["S8(6)"]);
   });
   it("marks the sample as a draft until the answer is approved", () => {

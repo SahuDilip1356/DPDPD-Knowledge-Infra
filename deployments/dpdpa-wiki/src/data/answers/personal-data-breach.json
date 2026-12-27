@@ -9,8 +9,12 @@
     {
      "kind": "paragraph",
      "lead": true,
-     "text": "If a breach affects you, the organisation responsible for your data must tell you. It must also tell the Data Protection Board of India.",
-     "cites": [{ "provision": "S8", "unit": "6", "words": "the Data Fiduciary shall give the Board and each affected Data Principal, intimation of such breach" }]
+     "text": "If a breach affects you, the organisation responsible for your data must tell you and the Data Protection Board of India, unless an exemption applies. Exemptions cover, for example, some work of courts and the investigation of offences.",
+     "cites": [
+      { "provision": "S8", "unit": "6", "words": "the Data Fiduciary shall give the Board and each affected Data Principal, intimation of such breach" },
+      { "provision": "S17", "unit": "1", "clause": "b", "words": "by any court or tribunal" },
+      { "provision": "S17", "unit": "1", "clause": "c", "words": "prevention, detection, investigation or prosecution of any offence" }
+     ]
     },
     {
      "kind": "paragraph",
@@ -80,7 +84,7 @@
     },
     {
      "kind": "paragraph",
-     "text": "After an inquiry, it can impose a penalty if it finds the breach of the law significant. It must hear the organisation first.",
+     "text": "After an inquiry, it can impose a penalty if it finds the breach of the law significant. It must give the organisation a chance to be heard first.",
      "cites": [{ "provision": "S33", "unit": "1", "words": "If the Board determines on conclusion of an inquiry that breach of the provisions of this Act or the rules made thereunder by a person is significant, it may, after giving the person an opportunity of being heard, impose such monetary penalty" }]
     },
     {
@@ -117,8 +121,8 @@
     },
     {
      "kind": "paragraph",
-     "text": "You are the “Data Principal”: the person the data is about.",
-     "cites": [{ "provision": "S2", "clause": "j", "words": "the individual to whom the personal data relates" }]
+     "text": "You are the “Data Principal”: the person the data is about. For a child, this includes the parents or lawful guardian. For a person with a disability, it includes a lawful guardian acting for them.",
+     "cites": [{ "provision": "S2", "clause": "j", "words": "the individual to whom the personal data relates and where such individual is— (i) a child, includes the parents or lawful guardian of such a child; (ii) a person with disability, includes her lawful guardian, acting on her behalf" }]
     }
    ]
   },
