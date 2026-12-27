@@ -25,10 +25,16 @@ const startLine = (p, today) => {
 /* Most people who type "shop" or "business" have a complaint about one, so the
    organisations page shows only when every word typed is a business word, whole:
    "small shop", not "shop took my photo". `alongside` words ("app", "company")
-   are allowed but do not count on their own. */
+   are allowed but do not count on their own. A word in another script counts as
+   a word that is not on the list, and so does "who": it asks about someone else.
+   One-letter pieces ("i'm", "shop's", "2 shops") are skipped. */
 const onlyOwnWords = (e, alongside) => ({
   ...e,
-  fits: (said) => said.every((w) => e.inWords.includes(w) || alongside.includes(w)) && said.some((w) => e.inWords.includes(w))
+  fits: (typed) => {
+    if (/[^\P{L}a-z]/iu.test(typed)) return false;
+    const said = split(typed).filter((w) => w.length > 1 && (w === "who" || !STOP.has(w)));
+    return said.every((w) => e.inWords.includes(w) || alongside.includes(w)) && said.some((w) => e.inWords.includes(w));
+  }
 });
 
 let list = null;
@@ -64,15 +70,16 @@ const hit = (list, k) => list.some((w) => w === k || (k.length > 3 && w.startsWi
 
 /** Up to six results, best first: [{ title, kind, note, to }]. */
 export function find(typed, today = new Date()) {
-  const said = [...new Set(split(String(typed).slice(0, 5000)))].filter((w) => !STOP.has(w));
+  const text = String(typed).slice(0, 5000);
+  const said = [...new Set(split(text))].filter((w) => !STOP.has(w));
   const telling = said.filter((w) => !COMMON.has(w));
   const keys = (telling.length ? telling : said).slice(0, MOST_WORDS);
   if (!keys.length) return [];
-  const label = named(String(typed).slice(0, 200));
+  const label = named(text.slice(0, 200));
   const whole = keys.join(" ");
   return entries()
     .map((e, i) => {
-      if (e.fits && !e.fits(said)) return { e, score: 0, i };
+      if (e.fits && !e.fits(text)) return { e, score: 0, i };
       let score = 0;
       for (const k of keys) score += hit(e.inTitle, k) ? 3 : hit(e.inWords, k) ? 4 : 0;
       if (score && i === 0) score += 1; // a plain answer comes first on a tie

@@ -7,9 +7,9 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { fingerprint, approvalOf, draftsAllowed } from "../scripts/check-answer-approval.mjs";
 import { createElement } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
+import { renderToStaticMarkup, renderToString } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
-import LawPanel from "../src/components/law/LawPanel.jsx";
+import LawPanel, { citeLabel, passageLabel, passageText } from "../src/components/law/LawPanel.jsx";
 import { STATUS, passageStatus, statusLines } from "../src/lib/answers.js";
 import { citesOf, passageKey } from "../src/lib/answer-passages.js";
 import { getProvision, displayLabel } from "../src/lib/law.js";
@@ -95,6 +95,32 @@ describe("ac6: a build is a release unless it says otherwise", () => {
     const sample = lines(readPage("/"), "home-sample-src");
     expect(sample).toHaveLength(1);
     expect(days.map((d) => `Section 8(6) of the Act. ${passageStatus(S8, d)}`)).toContain(sample[0]);
+  });
+  it("shows nothing on the answer, its panel or the sample that is not approved, law, or a fixed label", () => {
+    const FIXED = new Set(["Draft wording.", "Not yet approved, and not published.", "All questions", "The law, word for word", "Show or hide the passages",
+      "Open", "on the wiki", "Back to the answer", "Every answer shows its source", "of the Act.", "Choose any blue label to see the words of law behind that sentence.",
+      "Read all of", "Close", "…", ".", STATUS.answerLead]);
+    const days = [new Date("2025-01-01T00:00:00Z"), new Date("2100-01-01T00:00:00Z")];
+    const undated = (l) => l.replace(/On \d+ \w+ \d{4} they/, "On {day} they");
+    const cites = citesOf(record);
+    const words = record.sections.flatMap((s) => [s.heading, ...s.blocks.flatMap((b) => [b, ...(b.items || [])]).flatMap((b) => [b.text, b.strong])])
+      .concat(record.question, record.law_note, cites.map(passageText)).filter(Boolean);
+    const exact = new Set([...FIXED, ...cites.flatMap((c) => {
+      const p = getProvision(c.provision);
+      return [citeLabel(c), passageLabel(c), displayLabel(p), p.title, ...days.map((d) => passageStatus(p, d))];
+    }), ...record.sections.flatMap((section) => section.blocks.filter((b) => b.kind === "when").flatMap((b) => days.map((today) =>
+      undated(statusLines({ kind: b.status, record, section, today, lookup: getProvision, name: displayLabel }).join(" ")))))]);
+    const strays = (html) => html.split(/<[^>]+>/)
+      .map((t) => t.replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").trim())
+      .filter((t) => t && !exact.has(undated(t)) && !words.some((w) => w.includes(t)));
+
+    const article = /<article class="question[\s\S]*<\/article>/.exec(readPage("/questions/personal-data-breach"))[0];
+    expect(strays(article)).toEqual([]);
+    expect(strays(/<div class="home-sample">[\s\S]*?<\/div>/.exec(readPage("/"))[0])).toEqual([]);
+    for (const cite of cites) for (const narrow of [true, false]) for (const chosen of [true, false]) for (const today of days) {
+      expect(strays(renderToString(createElement(MemoryRouter, null, createElement(LawPanel, { cite, today, narrow, chosen }))))).toEqual([]);
+    }
+    expect(strays("<p>You can rely on this now.</p>")).toHaveLength(1);
   });
   it("cannot be pointed at another record from the environment", () => {
     const src = fs.readFileSync(path.join(root, "scripts/check-answer-approval.mjs"), "utf8");

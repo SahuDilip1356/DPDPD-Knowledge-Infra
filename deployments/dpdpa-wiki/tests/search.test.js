@@ -44,13 +44,17 @@ describe("ac8: everyday searches reach the right place", () => {
     "what can a shop do with my data", "can a business have my personal data", "my employer", "what can an app do", "website",
     "small finance app sent my photos to contacts", "startup sold my number", "shopkeeper asked for aadhaar", "dukaan wale ne number liya",
     "is my company allowed to track me", "who runs this website", "business is calling me again and again", "developer leaked my data",
-    "I was assessed by a bank", "founded", "shopping site has my card", "law", "act", "company"
+    "I was assessed by a bank", "founded", "shopping site has my card", "law", "act", "company", "found", "check",
+    // Hindi and English mixed: the Hindi words count too.
+    "shop ने मेरा नंबर ले लिया", "business वाले बार बार फ़ोन करते हैं", "startup ने मेरा नंबर बेच दिया", "owner ने मेरा आधार माँगा", "मेरा shop", "দোকান shop",
+    "who is the owner of this app", "who is the developer of this website", "who can run this app"
   ])("public: %s", (t) => expect(find(t, today).map((r) => r.to)).not.toContain("/for-organisations"));
 
   it.each([
     "small shop", "dukaan", "shops", "startup founder", "i am a founder", "what must my business do", "i run a small company",
     "website owner", "app developer", "dpdpa for small business", "what does the law say for my shop", "compliance checklist",
-    "assessment", "what must organisations do", "business owner"
+    "assessment", "what must organisations do", "business owner",
+    "i'm a founder", "I’m a shop owner", "my shop's website", "SMALL SHOP!", "2 shops"
   ])("business: %s", (t) => expect(top(t)?.to).toBe("/for-organisations"));
 
   it("says what each result is, with its date line, and shows at most six", () => {

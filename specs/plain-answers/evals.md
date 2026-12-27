@@ -33,7 +33,7 @@ Each is pass or fail. Commands run from `deployments/dpdpa-wiki`.
 | child data | Section 9 |
 | is this law applicable now | What applies when |
 
-The organisations page shows only when every word typed is a business word ("small shop", "website owner"). "Shop took my photo" does not show it. Dilip chose this rule on 27 Dec 2026 ("Yes, switch it"). `tests/search.test.js` holds the public and business searches that prove it.
+The organisations page shows only when every word typed is a business word ("small shop", "website owner"). "Shop took my photo" does not show it. Hindi words count too, so "shop ने मेरा नंबर ले लिया" does not show it either. Dilip chose this rule on 27 Dec 2026 ("Yes, switch it"). `tests/search.test.js` holds the public and business searches that prove it.
 
 ## Breach wording for Dilip's legal check (E6)
 
