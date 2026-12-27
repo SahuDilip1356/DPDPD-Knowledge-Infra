@@ -8,6 +8,7 @@ import { formatDate, indiaDay, isInForce } from "./dates.js";
 import { citesOf } from "./answer-passages.js";
 
 export const STATUS = {
+  answerLead: "When this applies.",
   rulesAhead: "The two Rules behind this answer, {rules}, apply from {date}. On {day} they are not in force yet.",
   rulesInForce: "The two Rules behind this answer, {rules}, have been in force since {date}.",
   actUnknown: "We have not yet confirmed when the sections of the Act start.",

@@ -33,7 +33,10 @@ export function draftsAllowed(env = process.env) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const files = process.env.CHECK_ANSWER_FILE ? [process.env.CHECK_ANSWER_FILE] : answerFiles();
+  // --file is for the tests. It is an argument, not a variable, so nothing set in
+  // a build's environment can point the gate at another record.
+  const file = process.argv.indexOf("--file");
+  const files = file > 0 ? [process.argv[file + 1]] : answerFiles();
   const records = files.map(readAnswer);
   const at = process.argv.indexOf("--fingerprint");
   if (at > 0) {

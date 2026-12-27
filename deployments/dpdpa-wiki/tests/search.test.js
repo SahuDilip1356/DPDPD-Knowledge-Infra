@@ -20,7 +20,19 @@ describe("ac8: everyday searches reach the right place", () => {
     ["is this law applicable now", "/#when"],
     ["rule 7", "/rules/rule-7"],
     ["sec. 33", "/act/section-33"],
-    ["consent manager", "/glossary/consent-manager"]
+    ["consent manager", "/glossary/consent-manager"],
+    // The front page's own questions, typed as they are written.
+    ["What happens if my personal data is breached?", "/questions/personal-data-breach"],
+    ["Can I ask a company to delete my data?", "/act/section-12"],
+    ["Can I take back my consent?", "/act/section-6"],
+    ["What can I ask a company about my data?", "/act/section-11"],
+    ["What protects a child’s data?", "/act/section-9"],
+    ["Where do I complain?", "/act/section-13"],
+    // What the first-time reader typed.
+    ["bank ne data leak kiya paisa milega kya", "/questions/personal-data-breach"],
+    ["mera data delete karo", "/act/section-12"],
+    ["small shop", "/for-organisations"],
+    ["dukaan", "/for-organisations"]
   ])("%s", (typed, to) => expect(top(typed)?.to).toBe(to));
 
   it("says what each result is, with its date line, and shows at most six", () => {

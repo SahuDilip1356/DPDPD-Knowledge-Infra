@@ -3,10 +3,11 @@ import { flushSync } from "react-dom";
 import { Link, useParams } from "react-router-dom";
 import PublicShell from "../marketing/PublicShell";
 import NotFound from "./NotFound";
+import DraftNote from "../law/DraftNote";
 import LawPanel, { citeLabel, passageLabel, passageId, passageText, PassageMeta } from "../law/LawPanel";
 import { getAnswer, isDraft } from "../../data/answers";
 import { citesOf, passageKey } from "../../lib/answer-passages";
-import { statusLines } from "../../lib/answers";
+import { STATUS, statusLines } from "../../lib/answers";
 import { getProvision, displayLabel, routeFor } from "../../lib/law";
 import { questionTitle } from "../../lib/questions";
 import { useNarrow } from "../../lib/useNarrow";
@@ -119,7 +120,7 @@ function Answer({ record }) {
     <PublicShell>
       <article className={`question${narrow === null ? "" : " is-ready"}`}>
         <header className="pub-container question-head">
-          {isDraft(record.slug) && <p className="question-draft"><strong>Draft wording.</strong> Not yet approved, and not published.</p>}
+          {isDraft(record.slug) && <DraftNote />}
           <p className="question-crumb"><Link to="/">All questions</Link></p>
           <h1>{record.question}</h1>
         </header>
@@ -133,7 +134,7 @@ function Answer({ record }) {
                   if (b.kind === "when") {
                     const lines = statusLines({ kind: b.status, record, section: s, today, lookup: getProvision, name: displayLabel });
                     if (!lines.length) return null;
-                    return <p key={i} className="answer-state">{b.status === "answer" && <><strong>When this applies.</strong> </>}{lines.join(" ")}</p>;
+                    return <p key={i} className="answer-state">{b.status === "answer" && <><strong>{STATUS.answerLead}</strong> </>}{lines.join(" ")}</p>;
                   }
                   if (b.kind === "list") {
                     return (

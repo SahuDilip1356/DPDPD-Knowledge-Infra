@@ -67,7 +67,17 @@ write the change.
 | W24 | (13 Nov 2026: Rule 4) Registration and duties of Consent Managers. | same | | |
 | W25 | (13 May 2027: the other Rules) The rest, including notices, breaches, children’s data and your rights. | same | | |
 
-W1 to W22 and the status lines are in the answer's fingerprint. W23 to W25 are on the front page and are not.
+### Changes proposed by the code review, 27 December 2026 (Dilip decides)
+
+| Line | Now | Proposed | Why |
+|---|---|---|---|
+| W2 | It must do this without delay, in clear and plain words. | Once it knows of the breach, it must tell you without delay, in clear and plain words. | "This" also covers telling the Board, and Rule 7(1) sets "clear and plain" for the person only. It also starts when the organisation becomes aware |
+| W4 | It should reach you through your account with them, or through a contact you registered with them. | It must reach you through your account with them, or through a contact you registered with them. | The Rule says "shall" |
+
+Also raised, with no wording proposed: W16 leaves out parents and guardians; W17 can be read as
+the Board's own deadline; W9 and W19 may put a reader off complaining (first-time reader).
+
+W1 to W22 and the status lines are in the answer's fingerprint. So is the lead-in "When this applies." W23 to W25 are on the front page and are not.
 
 ## Status lines the page fills in by date
 

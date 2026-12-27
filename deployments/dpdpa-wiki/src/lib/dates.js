@@ -12,11 +12,14 @@ export function formatDate(iso) {
   return `${Number(m[3])} ${MONTHS[Number(m[2]) - 1]} ${Number(m[1])}`;
 }
 
-const INDIA = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" });
+const INDIA_AHEAD = 5.5 * 60 * 60 * 1000; // UTC+5:30, all year
 
-/** The calendar day in India at a moment: "2027-05-13". */
+/**
+ * The calendar day in India at a moment: "2027-05-13". Worked out by hand,
+ * because browsers have disagreed on how a locale writes its dates.
+ */
 export function indiaDay(onDate = new Date()) {
-  return INDIA.format(onDate);
+  return new Date(onDate.getTime() + INDIA_AHEAD).toISOString().slice(0, 10);
 }
 
 /**

@@ -4,7 +4,8 @@ import PublicShell from "../marketing/PublicShell";
 import Search from "../home/Search";
 import WhenBand from "../law/WhenBand";
 import { citeLabel, passageText, Marked } from "../law/LawPanel";
-import { ANSWERS, answerRoute, getAnswer } from "../../data/answers";
+import DraftNote from "../law/DraftNote";
+import { ANSWERS, answerRoute, getAnswer, isDraft } from "../../data/answers";
 import { QUESTIONS } from "../../data/homeContent";
 import { getProvision, displayLabel, routeFor, commencement, listGlossary } from "../../lib/law";
 import { HOME_TITLE } from "../../lib/questions";
@@ -26,6 +27,7 @@ function Sample() {
   const p = getProvision(cite.provision);
   return (
     <div className="home-sample">
+      {isDraft(ANSWERS[0].slug) && <DraftNote />}
       <h2>Every answer shows its source</h2>
       <p className="home-sample-say">{first.text.split(/(?<=\.) /)[0]}</p>
       <blockquote><Marked text={passageText(cite)} words={cite.words} /></blockquote>

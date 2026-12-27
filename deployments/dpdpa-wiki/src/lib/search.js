@@ -35,6 +35,7 @@ function entries() {
       }, words[a.slug]);
     }),
     entry({ title: "What applies when", kind: "Start dates of the Rules", to: "/#when", note: () => "On this page" }, words.when),
+    entry({ title: "For organisations", kind: "Page", to: "/for-organisations", note: () => "Situations, the course and common questions" }, words.organisations),
     ...listProvisions().map((p) => entry({
       title: /schedule/i.test(p.title) ? p.title : `${displayLabel(p)}: ${p.title}`,
       kind: documentOf(p).short, to: routeFor(p), note: (today) => startLine(p, today), label: p.label

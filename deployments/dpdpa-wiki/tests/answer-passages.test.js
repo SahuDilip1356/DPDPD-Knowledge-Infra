@@ -73,6 +73,18 @@ describe("ac5: the build stops on a bad quote", () => {
     bad.sections[1].blocks[1].items[0].cites[0].clause = "b";
     expect(gate({ CHECK_ANSWER_FILE: plant("personal-data-breach.json", bad) }).stderr).toMatch(/R7\(1\)\(b\).*words not in the law/);
   });
+  it("refuses a fragment, a cut word, and a phrase the passage repeats", () => {
+    for (const words of ["a", "", "hall give the Board and", "give the Boar"]) expect(badCite({ words }), words).toMatch(/words not in the law/);
+    const bad = structuredClone(record);
+    bad.sections[2].blocks[3].cites[0].clause = "c";
+    bad.sections[2].blocks[3].cites[0].words = "on a complaint made by a Data Principal in respect of a";
+    expect(gate({ CHECK_ANSWER_FILE: plant("personal-data-breach.json", bad) }).stderr).toMatch(/S27\(1\)\(c\).*appear twice/);
+  });
+  it("refuses a blank reason for no citation", () => {
+    const bad = structuredClone(record);
+    Object.assign(bad.sections[0].blocks[0], { cites: [], uncited: " " });
+    expect(gate({ CHECK_ANSWER_FILE: plant("personal-data-breach.json", bad) }).stderr).toMatch(/no citation/);
+  });
   it("refuses a paragraph that carries no law and does not say so", () => {
     const bad = structuredClone(record);
     bad.sections[0].blocks[0].cites = [];

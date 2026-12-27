@@ -22,7 +22,7 @@ const run = (rec, env) => {
   fs.writeFileSync(file, JSON.stringify(rec));
   const clean = { ...process.env };
   delete clean.VERCEL_ENV; delete clean.ALLOW_DRAFT_ANSWERS;
-  const r = spawnSync("node", ["scripts/check-answer-approval.mjs"], { cwd: root, env: { ...clean, CHECK_ANSWER_FILE: file, ...env }, encoding: "utf8" });
+  const r = spawnSync("node", ["scripts/check-answer-approval.mjs", "--file", file], { cwd: root, env: { ...clean, ...env }, encoding: "utf8" });
   return { ok: r.status === 0, err: r.stderr };
 };
 
@@ -50,6 +50,15 @@ describe("ac6: a build is a release unless it says otherwise", () => {
     const other = fingerprint(record, { ...STATUS, stepsUnknown: "You can use these steps today." });
     expect(other).not.toBe(fingerprint(record));
     expect(approvalOf({ ...record, approved: { ...approved.approved, fingerprint: other } })).toBe("changed since approval");
+  });
+  it("covers every status word on the page, the lead-in included", () => {
+    expect(fingerprint(record, { ...STATUS, answerLead: "This applies today." })).not.toBe(fingerprint(record));
+    const page = fs.readFileSync(path.join(root, "src/components/screens/Question.jsx"), "utf8");
+    expect(page).not.toMatch(/applies|in force|confirmed/i);
+  });
+  it("cannot be pointed at another record from the environment", () => {
+    const src = fs.readFileSync(path.join(root, "scripts/check-answer-approval.mjs"), "utf8");
+    expect([...src.matchAll(/env\.([A-Z_]+)/g)].map((m) => m[1]).filter((v) => !["VERCEL_ENV", "ALLOW_DRAFT_ANSWERS"].includes(v))).toEqual([]);
   });
   it("does not accept an approval with no name or date", () => {
     expect(approvalOf({ ...record, approved: { fingerprint: fingerprint(record) } })).toBe("not approved");

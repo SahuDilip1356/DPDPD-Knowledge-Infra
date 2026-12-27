@@ -62,6 +62,13 @@ check "E9 markup shows as text; nothing typed leaves the page or its address" 'c
 
 }
 LAYOUT='is(document.documentElement.scrollWidth<=innerWidth,"scrolls sideways by "+(document.documentElement.scrollWidth-innerWidth));const small=all("a,button,input,summary").filter(e=>e.checkVisibility()).filter(e=>{const r=e.getBoundingClientRect();if(!r.width||e.closest("[hidden]")||e.matches(".skip-link,.law-cite"))return false;const p=e.parentElement;const inline=e.tagName==="A"&&p&&/^(P|SPAN|LI|DD)$/.test(p.tagName)&&getComputedStyle(e).display==="inline"&&p.innerText.trim()!==e.innerText.trim();return !inline&&r.height<43.5});is(!small.length,"under 44px: "+[...new Set(small.map(e=>(e.innerText||e.type).slice(0,24)))].slice(0,8).join(" | "));is(all("h1").length===1,"h1 count");all("a,button").filter(e=>e.checkVisibility()).forEach(e=>is((e.innerText||e.getAttribute("aria-label")||"").trim(),"unnamed control"))'
+# The page as a reader sees it months after the build, and with a clock set in the past.
+clock() {
+  local js; js="$DIR/clock-$G.js"
+  echo "const R=Date,skew=new R('$DAY').getTime()-R.now();Date=class extends R{constructor(...a){a.length?super(...a):super(R.now()+skew)}static now(){return R.now()+skew}};" > "$js"
+  ab --init-script "$js" open "$BASE/questions/personal-data-breach" >/dev/null; ab wait 1200 >/dev/null
+  check "E7 on a clock at $DAY the page says: $SAYS" "is(q('.answer-state').innerText.includes('$SAYS'),q('.answer-state').innerText.slice(0,160))"
+}
 layout() {
   for v in "375 812" "768 1024" "1280 800" "640 400"; do
     go $v "$P"; check "E12 layout $P at ${v/ /x}$([ "$v" = "640 400" ] && echo ' (1280 at 200% zoom)')" "$LAYOUT"
@@ -69,6 +76,9 @@ layout() {
 }
 
 group 1-front front & group 2-links links & group 3-wide wide & group 4-phone phone & group 5-search searching &
+DAY=2027-06-01T06:00:00Z SAYS="have been in force since 13 May 2027" group 5a-later clock &
+# A past clock falls back to the build day, so this one holds for builds before 13 May 2027.
+[ "$(date +%Y%m%d)" -ge 20270513 ] || DAY=2020-01-01T06:00:00Z SAYS="they are not in force yet" group 5b-past clock &
 wait
 P=/ group 6-home layout & P=/questions/personal-data-breach group 7-answer layout & P=/for-organisations group 8-orgs layout &
 wait

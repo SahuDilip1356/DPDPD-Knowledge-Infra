@@ -5,6 +5,7 @@ import { readPage, bodyText, title } from "./helpers/dist.js";
 import record from "../src/data/answers/personal-data-breach.json";
 import passages from "../src/data/answers/passages.json";
 import { ruleStartDates } from "../src/lib/when.js";
+import { isDraft } from "../src/data/answers/index.js";
 import { oldLinkTarget } from "../src/lib/old-links.js";
 
 const html = readPage("/");
@@ -29,6 +30,9 @@ describe("ac1: the front page starts with a question", () => {
     expect(record.sections[0].blocks[0].text).toContain("If a breach affects you, the organisation responsible for your data must tell you.");
     expect(text).toContain("Every answer shows its source If a breach affects you, the organisation responsible for your data must tell you.");
     expect(text).toContain(passages["S8(6)"]);
+  });
+  it("marks the sample as a draft until the answer is approved", () => {
+    expect(text.includes("Draft wording.")).toBe(isDraft(record.slug));
   });
   it("has the dates, the law itself and the way in for organisations", () => {
     for (const h of ["What applies when", "Read the law itself", "If you run an organisation"]) expect(text).toContain(h);

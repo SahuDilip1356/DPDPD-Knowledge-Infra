@@ -141,6 +141,10 @@
 }
 .pub-menu-icon { display: inline-flex; flex-direction: column; gap: 4px; width: 18px; }
 .pub-menu-icon span { display: block; height: 2px; background: currentColor; border-radius: 1px; }
+/* Open: the three lines become a cross, beside the word "Close". */
+[aria-expanded="true"] > .pub-menu-icon span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+[aria-expanded="true"] > .pub-menu-icon span:nth-child(2) { opacity: 0; }
+[aria-expanded="true"] > .pub-menu-icon span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
 
 /* ── Hero: a situation in, the law out (spec wiki-v2-question-first) ── */
 .hero {
@@ -172,7 +176,8 @@
   max-width: 52ch;
   margin: 0 0 18px;
 }
-.hero-alt { font-size: 15px; margin: 0; color: var(--quiet); }
+.hero-alt { display: flex; flex-wrap: wrap; gap: 0 24px; font-size: 15px; margin: 0; color: var(--quiet); }
+.hero-alt span { display: none; } /* the dot is for the text alone; the gap parts the links */
 .hero-alt a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); text-underline-offset: 3px; }
 
 /* The comet canvas, still used by workspace heroes that load this sheet. */

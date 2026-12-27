@@ -64,6 +64,15 @@ export function citesOf(record) {
   ]);
 }
 
+/** Whether `words` is a run of at least three whole words in `text`. */
+function hasPhrase(text, words) {
+  if (typeof words !== "string" || words.trim() !== words || words.split(" ").length < 3) return false;
+  const at = text.indexOf(words);
+  if (at < 0) return false;
+  const letter = /[\p{L}\p{N}]/u;
+  return !letter.test(text[at - 1] || " ") && !letter.test(text[at + words.length] || " ");
+}
+
 /** What is wrong with a record's citations: ["S8(6): unknown unit", …]. */
 export function citeProblems(record, byLabel, glossary) {
   const out = [];
@@ -72,12 +81,14 @@ export function citeProblems(record, byLabel, glossary) {
     if (error) { out.push(`${citeKey(c)}: ${error}`); continue; }
     const within = c.unit && c.clause ? clauseText(text, c.clause) : text;
     if (within === null) out.push(`${citeKey(c)}: unknown clause`);
-    else if (!c.words || !text.includes(c.words) || !(within.includes(c.words))) out.push(`${citeKey(c)}: words not in the law: “${c.words}”`);
+    else if (!hasPhrase(within, c.words)) out.push(`${citeKey(c)}: words not in the law: “${c.words}”`);
+    // The page marks the first match, so the phrase must be the only one.
+    else if (text.indexOf(c.words) !== text.lastIndexOf(c.words)) out.push(`${citeKey(c)}: words appear twice in the passage: “${c.words}”`);
   }
   for (const s of record.sections) for (const b of s.blocks) {
     if (b.kind === "when") continue;
     for (const part of b.kind === "list" ? b.items : [b]) {
-      if (!part.cites?.length && !part.uncited) out.push(`“${String(part.text).slice(0, 40)}…”: no citation`);
+      if (!part.cites?.length && !(typeof part.uncited === "string" && part.uncited.trim())) out.push(`“${String(part.text).slice(0, 40)}…”: no citation`);
     }
   }
   return out;
