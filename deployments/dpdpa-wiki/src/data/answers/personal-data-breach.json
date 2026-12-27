@@ -46,7 +46,7 @@
     },
     {
      "kind": "paragraph",
-     "text": "It must reach you through your account with them, or through a contact you registered with them.",
+     "text": "It must be sent to you through your account with them, or through a contact you registered with them.",
      "cites": [{ "provision": "R7", "unit": "1", "words": "through her user account or any mode of communication registered by her with the Data Fiduciary" }]
     }
    ]
@@ -59,7 +59,7 @@
     {
      "kind": "paragraph",
      "strong": "Complain to the organisation first.",
-     "text": "You have a right to a complaints process, and you must use it before going to the Board.",
+     "text": "Unless an exemption applies, you have a right to a complaints process, and you must use it before going to the Board.",
      "cites": [
       { "provision": "S13", "unit": "1", "words": "the right to have readily available means of grievance redressal" },
       { "provision": "S13", "unit": "3", "words": "shall exhaust the opportunity of redressing her grievance under this section before approaching the Board" }
@@ -132,7 +132,7 @@
    "blocks": [
     {
      "kind": "paragraph",
-     "text": "Yes, but it is for the Board, not for you. The organisation must describe the breach to the Board without delay.",
+     "text": "Yes, but it is for telling the Board, not for telling you. The organisation must describe the breach to the Board without delay.",
      "cites": [{ "provision": "R7", "unit": "2", "clause": "a", "words": "without delay, a description of the breach, including its nature, extent, timing and location of occurrence and the likely impact" }]
     },
     {
