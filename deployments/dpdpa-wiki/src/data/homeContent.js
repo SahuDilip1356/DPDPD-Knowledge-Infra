@@ -1,5 +1,5 @@
 /**
- * Content for the public dpdpa.wiki homepage.
+ * Content for the front page and /for-organisations.
  *
  * Kept separate from layout so copy can be edited without touching JSX, and
  * so the FAQ can be emitted twice — once as visible markup, once as
@@ -9,13 +9,23 @@
  * against the Act, not rounded for effect.
  */
 
+/** The front page's questions: one is answered in plain words, the rest open the law. */
+export const QUESTIONS = [
+  { answer: "personal-data-breach" },
+  { text: "Can I ask a company to delete my data?", opens: "S12" },
+  { text: "Can I take back my consent?", opens: "S6" },
+  { text: "What can I ask a company about my data?", opens: "S11" },
+  { text: "What protects a child’s data?", opens: "S9" },
+  { text: "Where do I complain?", opens: "S13" }
+];
+
+/* Everything below is the /for-organisations page. */
 export const HERO = {
   title: "Tell us what happened. We'll show you the law that answers it.",
   subtitle:
     "Pick a situation. The Act and the Rules answer in the gazette's own words, with the section beside every line and, for the Rules, the date each applies from.",
   primaryCta: { label: "Or start the six-module course", href: "/learn/what-is-dpdpa" },
-  secondaryCta: { label: "Read the Act, chapter by chapter", href: "/act" },
-  searchPlaceholder: "Search the DPDP Act, rules, and guidance"
+  secondaryCta: { label: "Read the Act, chapter by chapter", href: "/act" }
 };
 
 /** Entry points by role. Each names the first thing that person actually needs. */

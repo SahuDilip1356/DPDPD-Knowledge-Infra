@@ -33,7 +33,7 @@ describe("ac3: the answer is complete without a script", () => {
   });
   it("shows every cited passage whole, each label linking to its own", () => {
     for (const [key, words] of Object.entries(passages)) expect(text, key).toContain(squash(words));
-    const links = [...html.matchAll(/<a class="cite" href="#([^"]+)"/g)].map((m) => m[1]);
+    const links = [...html.matchAll(/<a class="law-cite" href="#([^"]+)"/g)].map((m) => m[1]);
     expect(links).toHaveLength(citesOf(record).length);
     for (const id of links) expect(html, id).toContain(`id="${id}"`);
     expect(html).toMatch(/<details open/);

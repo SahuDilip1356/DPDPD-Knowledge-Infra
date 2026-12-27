@@ -1,0 +1,82 @@
+/* The front page's search (specs/plain-answers, AC8, AC9).
+
+   A fixed list, matched on the reader's own device: the questions, every
+   provision and every defined term, with the everyday words people use for
+   them (src/data/search-words.json). Nothing typed leaves the page. This file
+   is a chunk of its own, loaded when the search box is first used.
+
+   Typed text is only ever split into plain words and compared; no pattern is
+   built from it. */
+import words from "../data/search-words.json";
+import { ANSWERS, answerRoute } from "../data/answers";
+import { listProvisions, listGlossary, getProvision, displayLabel, routeFor, documentOf, formatDate, isInForce } from "./law";
+import { citesOf } from "./answer-passages";
+
+const STOP = new Set("my a an the is was were i to of do does can what how if in on for about it me and or has have been by with when who where are that this from will be".split(" "));
+const COMMON = new Set("data personal section rule act law sec s".split(" "));
+const MOST_WORDS = 24;
+
+const split = (s) => s.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+const startLine = (p, today) => {
+  const on = isInForce(p, today);
+  return on === null ? "Start date still being checked" : `${on ? "In force since" : "Applies from"} ${formatDate(p.in_force_from)}`;
+};
+
+let list = null;
+function entries() {
+  if (list) return list;
+  const entry = (e, extra = "") => ({ ...e, inTitle: split(e.title), inWords: split(extra) });
+  list = [
+    ...ANSWERS.map((a) => {
+      const rule = citesOf(a).map((c) => getProvision(c.provision)).find((p) => p.kind === "rule");
+      return entry({
+        title: a.question, kind: "Plain answer", to: answerRoute(a.slug),
+        note: (today) => `${displayLabel(rule)} ${isInForce(rule, today) ? "in force since" : "applies from"} ${formatDate(rule.in_force_from)}`
+      }, words[a.slug]);
+    }),
+    entry({ title: "What applies when", kind: "Start dates of the Rules", to: "/#when", note: () => "On this page" }, words.when),
+    ...listProvisions().map((p) => entry({
+      title: /schedule/i.test(p.title) ? p.title : `${displayLabel(p)}: ${p.title}`,
+      kind: documentOf(p).short, to: routeFor(p), note: (today) => startLine(p, today), label: p.label
+    }, words[p.label])),
+    ...listGlossary().map((g) => entry({ title: g.term, kind: "Definition", to: `/glossary/${g.slug}`, note: () => g.clause }))
+  ];
+  return list;
+}
+
+/** "section 6", "sec. 33", "rule 7" → the provision named, or null. */
+function named(typed) {
+  const m = /\b(section|sec|s|rule|r)\b\.?\s*(\d{1,2})\b/i.exec(typed);
+  return m ? `${/^r/i.test(m[1]) ? "R" : "S"}${Number(m[2])}` : null;
+}
+
+const hit = (list, k) => list.some((w) => w === k || (k.length > 3 && w.startsWith(k)));
+
+/** Up to six results, best first: [{ title, kind, note, to }]. */
+export function find(typed, today = new Date()) {
+  const said = [...new Set(split(String(typed).slice(0, 5000)))].filter((w) => !STOP.has(w));
+  const telling = said.filter((w) => !COMMON.has(w));
+  const keys = (telling.length ? telling : said).slice(0, MOST_WORDS);
+  if (!keys.length) return [];
+  const label = named(String(typed).slice(0, 200));
+  const whole = keys.join(" ");
+  return entries()
+    .map((e, i) => {
+      let score = 0;
+      for (const k of keys) score += hit(e.inTitle, k) ? 3 : hit(e.inWords, k) ? 4 : 0;
+      if (score && i === 0) score += 1; // a plain answer comes first on a tie
+      if (label && e.label === label) score += 100;
+      if (keys.length > 1 && e.inTitle.join(" ") === whole) score += 10; // the term itself
+      return { e, score, i };
+    })
+    .filter((x) => x.score > 0)
+    .sort((a, b) => b.score - a.score || a.i - b.i)
+    .slice(0, 6)
+    .map(({ e }) => ({ title: e.title, kind: e.kind, note: e.note(today), to: e.to }));
+}
+
+/** What the reader typed, short enough to say back. */
+export function clip(typed) {
+  const s = String(typed).replace(/\s+/g, " ").trim();
+  return s.length > 80 ? `${s.slice(0, 80)}…` : s;
+}

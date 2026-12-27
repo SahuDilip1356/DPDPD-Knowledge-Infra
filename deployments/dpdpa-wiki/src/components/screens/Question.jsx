@@ -91,7 +91,7 @@ function Answer({ record }) {
     const cut = part.text.lastIndexOf(" ") + 1;
     const label = ([c, i]) => (
       <a
-        key={i} className="cite" href={`#${passageId(c)}`} ref={(el) => { labels.current[i] = el; }}
+        key={i} className="law-cite" href={`#${passageId(c)}`} ref={(el) => { labels.current[i] = el; }}
         onClick={(e) => choose(e, i)}
         {...(narrow === null ? {} : {
           role: "button", "aria-expanded": open === i, "aria-controls": "law-panel",

@@ -3,8 +3,6 @@
    The answer reads down the left; the words of law sit beside it, or
    under the sentence at 900px and below (the width useNarrow.js uses).
    ═══════════════════════════════════════════════════════════════════ */
-.pub { --link: #1A4FA3; --hl: #FFE7C7; }
-
 .question-head { padding-block: 26px 8px; }
 .question-draft { background: var(--hl); color: var(--ink); padding: 10px 16px; margin: 0 0 12px; font-size: 15px; }
 .question-crumb { margin: 0; font-size: 15px; }

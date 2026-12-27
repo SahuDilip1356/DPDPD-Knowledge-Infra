@@ -5,7 +5,10 @@ import { SCENARIOS_PATH, headForScenarios } from "./scenarios";
 import { toolRoutes, headForTool } from "./tools";
 import { PRIVACY, PRIVACY_PATH } from "../data/privacyNotice";
 import { ANSWERS, answerRoute, getAnswer, isDraft } from "../data/answers";
-import { questionTitle, questionDescription } from "./questions";
+import {
+  questionTitle, questionDescription, HOME_TITLE, HOME_DESCRIPTION,
+  ORGANISATIONS_PATH, ORGANISATIONS_TITLE, ORGANISATIONS_DESCRIPTION
+} from "./questions";
 import {
   DOCS, CHAPTERS, listProvisions, getByRoute, provisionRoutes, documentOf, displayLabel,
   isInForce, pageTitle, heading, excerpt, routeFor,
@@ -41,12 +44,21 @@ export function headFor(path) {
 
   if (clean === "/") {
     return tags({
-      title: "DPDPA Wiki — Learn India's DPDP Act, from the basics to your business | SaralPrivacy Knowledge Infra",
-      description:
-        "A free six-module course and the full text of India's DPDP Act, 2023 and DPDP Rules, 2025, in the gazette's words. Every statement cites its section or rule. By SaralPrivacy Knowledge Infra.",
+      title: HOME_TITLE,
+      description: HOME_DESCRIPTION,
       canonical: `${SITE}/`,
       ogType: "website",
-      // The FAQ answers are the homepage's most search-visible content, so the
+      jsonld: { "@context": "https://schema.org", "@type": "WebSite", name: SITE_NAME, url: `${SITE}/`, inLanguage: "en-IN" }
+    });
+  }
+
+  if (clean === ORGANISATIONS_PATH) {
+    return tags({
+      title: ORGANISATIONS_TITLE,
+      description: ORGANISATIONS_DESCRIPTION,
+      canonical: `${SITE}${ORGANISATIONS_PATH}`,
+      ogType: "website",
+      // The common questions are this page's most search-visible content, so the
       // structured data has to be in the document rather than added by script.
       jsonld: {
         "@context": "https://schema.org",
@@ -291,6 +303,7 @@ export function publicRoutes() {
   return [
     "/",
     ...ANSWERS.map((a) => answerRoute(a.slug)),
+    ORGANISATIONS_PATH,
     ...moduleRoutes(),
     SCENARIOS_PATH,
     ...toolRoutes(),

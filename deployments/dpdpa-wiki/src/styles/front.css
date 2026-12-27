@@ -1,0 +1,65 @@
+/* ═══════════════════════════════════════════════════════════════════
+   THE FRONT PAGE — / (specs/plain-answers)
+   A question in, the law out. Scoped with home-; shared tokens are in
+   home.css and question.css.
+   ═══════════════════════════════════════════════════════════════════ */
+.home-hero { padding-block: clamp(36px, 5vw, 64px) clamp(40px, 5vw, 60px); }
+.home-hero-inner {
+  display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  grid-template-areas: "ask list" "sample list"; grid-template-rows: auto 1fr;
+  gap: 36px clamp(32px, 5vw, 72px); align-items: start;
+}
+.home-ask { grid-area: ask; }
+.home-list { grid-area: list; }
+.home-sample { grid-area: sample; }
+.home-hero h1, .home-hero h2, .home-more h2 { font-family: var(--font-serif); font-weight: 500; color: var(--ink); letter-spacing: -0.015em; margin: 0; text-wrap: balance; }
+.home-hero h1 { font-size: clamp(2.2rem, 4.6vw, 3.5rem); line-height: 1.06; letter-spacing: -0.025em; max-width: 15ch; }
+.home-hero h2 { font-size: 1.45rem; }
+.home-sub { font-size: 1.125rem; margin: 18px 0 26px; max-width: 44ch; }
+
+.home-search { display: flex; gap: 8px; }
+.home-search input {
+  flex: 1; min-width: 0; height: 54px; padding: 0 16px;
+  border: 1.5px solid var(--ink); border-radius: 4px; background: #fff;
+  font: 400 17px var(--font-sans); color: var(--ink);
+}
+.home-search input::placeholder { color: #5B6373; opacity: 1; }
+.home-search button { height: 54px; padding: 0 24px; border: 0; border-radius: 4px; background: var(--ink); color: #fff; font: 600 16px var(--font-sans); cursor: pointer; }
+.home-search button:hover { background: var(--link); }
+.home-search :focus-visible, .home-hero a:focus-visible, .home-more a:focus-visible { outline: 3px solid var(--link); outline-offset: 3px; border-radius: 2px; }
+.home-results p { font-size: 15px; margin: 14px 0 0; overflow-wrap: anywhere; }
+.home-results p a { color: var(--link); }
+.home-results ul { list-style: none; margin: 8px 0 0; padding: 0; }
+.home-results li a { display: block; padding: 11px 0; color: var(--ink); font-weight: 500; text-decoration: none; }
+.home-results li a:hover .home-result-title { text-decoration: underline; }
+.home-results li + li a { border-top: 1px solid var(--rule); }
+.home-result-title { display: block; }
+.home-result-note { display: block; font-weight: 400; font-size: 14px; color: #5B6373; }
+
+.home-questions { list-style: none; margin: 6px 0 0; padding: 0; }
+.home-questions a { display: block; padding: 13px 0; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--rule); }
+.home-q { display: block; font: 500 1.13rem/1.35 var(--font-serif); }
+.home-q-note { display: block; font-size: 14px; color: #5B6373; margin-top: 2px; }
+.home-questions a:hover .home-q { text-decoration: underline; text-decoration-thickness: 1px; }
+.home-questions a.is-answered { background: var(--ink); color: #fff; padding: 20px 22px; margin: 8px 0 6px; border: 0; }
+.is-answered .home-q { font-size: 1.5rem; line-height: 1.2; }
+.is-answered .home-q-note { color: #D5DBE8; }
+
+.home-sample { background: var(--ivory-warm); padding: 22px 26px 24px; }
+.home-sample-say { margin: 8px 0 14px; color: var(--ink); font-weight: 500; }
+.home-sample blockquote { margin: 0; font: 400 1.12rem/1.6 var(--font-serif); color: var(--ink); }
+.home-sample mark { background: var(--hl); color: var(--ink); padding: 0.06em 0; }
+.home-sample-src { font-size: 14px; color: #5B6373; margin: 8px 0 0; }
+
+.home-more { padding-block: clamp(44px, 6vw, 72px); }
+.home-more-inner { display: grid; grid-template-columns: 1.3fr 1fr; gap: clamp(32px, 6vw, 88px); }
+.home-more h2 { font-size: clamp(1.7rem, 3vw, 2.2rem); line-height: 1.15; }
+.home-more ul { list-style: none; margin: 14px 0 0; padding: 0; }
+.home-more li a { display: flex; align-items: center; min-height: 48px; font-weight: 500; color: var(--ink); text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; }
+.home-more li a:hover { text-decoration-color: currentColor; }
+
+@media (max-width: 900px) {
+  .home-hero-inner { grid-template-columns: minmax(0, 1fr); grid-template-areas: "ask" "list" "sample"; grid-template-rows: none; }
+  .home-more-inner { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 420px) { .home-search button { padding: 0 16px; } }
