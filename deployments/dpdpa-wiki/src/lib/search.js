@@ -12,7 +12,7 @@ import { ANSWERS, answerRoute } from "../data/answers";
 import { listProvisions, listGlossary, getProvision, displayLabel, routeFor, documentOf, formatDate, isInForce } from "./law";
 import { citesOf } from "./answer-passages";
 
-const STOP = new Set("my a an the is was were i to of do does can what how if in on for about it me and or has have been by with when who where are that this from will be".split(" "));
+const STOP = new Set("my am must a an the is was were i to of do does can what how if in on for about it me and or has have been by with when who where are that this from will be".split(" "));
 const COMMON = new Set("data personal section rule act law sec s".split(" "));
 const MOST_WORDS = 24;
 
@@ -21,6 +21,15 @@ const startLine = (p, today) => {
   const on = isInForce(p, today);
   return on === null ? "Start date still being checked" : `${on ? "In force since" : "Applies from"} ${formatDate(p.in_force_from)}`;
 };
+
+/* Most people who type "shop" or "business" have a complaint about one, so the
+   organisations page shows only when every word typed is a business word, whole:
+   "small shop", not "shop took my photo". `alongside` words ("app", "company")
+   are allowed but do not count on their own. */
+const onlyOwnWords = (e, alongside) => ({
+  ...e,
+  fits: (said) => said.every((w) => e.inWords.includes(w) || alongside.includes(w)) && said.some((w) => e.inWords.includes(w))
+});
 
 let list = null;
 function entries() {
@@ -35,7 +44,7 @@ function entries() {
       }, words[a.slug]);
     }),
     entry({ title: "What applies when", kind: "Start dates of the Rules", to: "/#when", note: () => "On this page" }, words.when),
-    entry({ title: "For organisations", kind: "Page", to: "/for-organisations", note: () => "Situations, the course and common questions" }, words.organisations),
+    onlyOwnWords(entry({ title: "For organisations", kind: "Page", to: "/for-organisations", note: () => "Situations, the course and common questions" }, words.organisations), split(words["organisations-with"])),
     ...listProvisions().map((p) => entry({
       title: /schedule/i.test(p.title) ? p.title : `${displayLabel(p)}: ${p.title}`,
       kind: documentOf(p).short, to: routeFor(p), note: (today) => startLine(p, today), label: p.label
@@ -63,6 +72,7 @@ export function find(typed, today = new Date()) {
   const whole = keys.join(" ");
   return entries()
     .map((e, i) => {
+      if (e.fits && !e.fits(said)) return { e, score: 0, i };
       let score = 0;
       for (const k of keys) score += hit(e.inTitle, k) ? 3 : hit(e.inWords, k) ? 4 : 0;
       if (score && i === 0) score += 1; // a plain answer comes first on a tie

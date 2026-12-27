@@ -37,11 +37,21 @@ describe("ac8: everyday searches reach the right place", () => {
     ["dukaan", "/for-organisations"]
   ])("%s", (typed, to) => expect(top(typed)?.to).toBe(to));
 
-  it("keeps an employee's or app user's question off the organisations page", () => {
-    for (const t of ["can my employer read my messages", "website took my data", "app is using my data without consent"]) {
-      expect(find(t, today).map((r) => r.to), t).not.toContain("/for-organisations");
-    }
-  });
+  // The organisations page is for a search made up wholly of business words.
+  it.each([
+    "how do I check my data", "my data was found online", "can a business share my data", "check what data a company has on me",
+    "shop took my photo", "can my employer read my messages", "website took my data", "app is using my data without consent",
+    "what can a shop do with my data", "can a business have my personal data", "my employer", "what can an app do", "website",
+    "small finance app sent my photos to contacts", "startup sold my number", "shopkeeper asked for aadhaar", "dukaan wale ne number liya",
+    "is my company allowed to track me", "who runs this website", "business is calling me again and again", "developer leaked my data",
+    "I was assessed by a bank", "founded", "shopping site has my card", "law", "act", "company"
+  ])("public: %s", (t) => expect(find(t, today).map((r) => r.to)).not.toContain("/for-organisations"));
+
+  it.each([
+    "small shop", "dukaan", "shops", "startup founder", "i am a founder", "what must my business do", "i run a small company",
+    "website owner", "app developer", "dpdpa for small business", "what does the law say for my shop", "compliance checklist",
+    "assessment", "what must organisations do", "business owner"
+  ])("business: %s", (t) => expect(top(t)?.to).toBe("/for-organisations"));
 
   it("says what each result is, with its date line, and shows at most six", () => {
     expect(top("my data was leaked")).toMatchObject({ kind: "Plain answer", note: "Rule 7 applies from 13 May 2027" });

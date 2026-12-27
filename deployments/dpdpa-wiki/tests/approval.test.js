@@ -6,7 +6,14 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { fingerprint, approvalOf, draftsAllowed } from "../scripts/check-answer-approval.mjs";
-import { STATUS } from "../src/lib/answers.js";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { MemoryRouter } from "react-router-dom";
+import LawPanel from "../src/components/law/LawPanel.jsx";
+import { STATUS, passageStatus, statusLines } from "../src/lib/answers.js";
+import { citesOf, passageKey } from "../src/lib/answer-passages.js";
+import { getProvision, displayLabel } from "../src/lib/law.js";
+import { readPage } from "./helpers/dist.js";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const record = JSON.parse(fs.readFileSync(path.join(root, "src/data/answers/personal-data-breach.json"), "utf8"));
@@ -61,6 +68,33 @@ describe("ac6: a build is a release unless it says otherwise", () => {
       const part = f.endsWith("Home.jsx") ? /function Sample\(\)[\s\S]*?\n\}/.exec(code)[0] : code;
       expect(part, f).not.toMatch(/applies|in force|confirmed|start date|commencement/i);
     }
+  });
+  it("shows no status words on the built pages but the approved ones", () => {
+    const days = [new Date("2025-01-01T00:00:00Z"), new Date("2100-01-01T00:00:00Z")]; // everything ahead, everything started
+    const lines = (html, cls) => [...html.matchAll(new RegExp(`<p class="${cls}"[^>]*>([\\s\\S]*?)</p>`, "g"))]
+      .map((m) => m[1].replace(/<[^>]+>/g, "").replace(/&#x27;|&#39;/g, "'").replace(/&amp;/g, "&").trim());
+    const cites = citesOf(record);
+    const metas = new Set(cites.flatMap((c) => days.map((d) => `${getProvision(c.provision).title}. ${passageStatus(getProvision(c.provision), d)}`)));
+    const page = readPage("/questions/personal-data-breach");
+    const passages = lines(page, "passage-meta");
+    expect(passages).toHaveLength(new Set(cites.map(passageKey)).size);
+    // The panel beside the answer is drawn in the browser, so render it here.
+    const panel = cites.flatMap((cite) => days.flatMap((today) => lines(renderToStaticMarkup(
+      createElement(MemoryRouter, null, createElement(LawPanel, { cite, today, narrow: false }))), "law-panel-meta")));
+    expect(panel).toHaveLength(cites.length * days.length);
+    for (const l of [...passages, ...panel]) expect([...metas]).toContain(l);
+
+    const undated = (l) => l.replace(/On \d+ \w+ \d{4} they/, "On {day} they");
+    const states = new Set(record.sections.flatMap((section) => section.blocks.filter((b) => b.kind === "when").flatMap((b) => days.map((today) =>
+      undated(`${b.status === "answer" ? `${STATUS.answerLead} ` : ""}${statusLines({ kind: b.status, record, section, today, lookup: getProvision, name: displayLabel }).join(" ")}`)))));
+    const shown = lines(page, "answer-state");
+    expect(shown.length).toBeGreaterThan(0);
+    for (const l of shown) expect([...states]).toContain(undated(l));
+
+    const S8 = getProvision("S8");
+    const sample = lines(readPage("/"), "home-sample-src");
+    expect(sample).toHaveLength(1);
+    expect(days.map((d) => `Section 8(6) of the Act. ${passageStatus(S8, d)}`)).toContain(sample[0]);
   });
   it("cannot be pointed at another record from the environment", () => {
     const src = fs.readFileSync(path.join(root, "scripts/check-answer-approval.mjs"), "utf8");
