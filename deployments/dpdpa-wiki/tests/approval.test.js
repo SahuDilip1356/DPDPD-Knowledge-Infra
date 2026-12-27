@@ -1,0 +1,68 @@
+/* Only approved wording is published (specs/plain-answers, AC6, E6). */
+import { describe, it, expect } from "vitest";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { fingerprint, approvalOf, draftsAllowed } from "../scripts/check-answer-approval.mjs";
+import { STATUS } from "../src/lib/answers.js";
+
+const root = fileURLToPath(new URL("../", import.meta.url));
+const record = JSON.parse(fs.readFileSync(path.join(root, "src/data/answers/personal-data-breach.json"), "utf8"));
+const draft = { ...record, approved: null };
+const approved = { ...record, approved: { by: "Dilip Sahu", on: "2026-12-27", fingerprint: fingerprint(record) } };
+const changed = structuredClone(approved);
+changed.sections[0].blocks[0].text = changed.sections[0].blocks[0].text.replace("must tell", "should tell");
+const recited = structuredClone(approved);
+recited.sections[0].blocks[0].cites[0].unit = "5";
+
+const run = (rec, env) => {
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "appr-")), "personal-data-breach.json");
+  fs.writeFileSync(file, JSON.stringify(rec));
+  const clean = { ...process.env };
+  delete clean.VERCEL_ENV; delete clean.ALLOW_DRAFT_ANSWERS;
+  const r = spawnSync("node", ["scripts/check-answer-approval.mjs"], { cwd: root, env: { ...clean, CHECK_ANSWER_FILE: file, ...env }, encoding: "utf8" });
+  return { ok: r.status === 0, err: r.stderr };
+};
+
+describe("ac6: a build is a release unless it says otherwise", () => {
+  it("stops an unapproved answer when nothing is set, and on production", () => {
+    for (const env of [{}, { VERCEL_ENV: "production" }, { VERCEL_ENV: "development" }, { VERCEL_ENV: "production", ALLOW_DRAFT_ANSWERS: "1" }]) {
+      const r = run(draft, env);
+      expect(r.ok, JSON.stringify(env)).toBe(false);
+      expect(r.err).toMatch(/answer personal-data-breach: not approved/);
+    }
+  });
+  it("stops one changed word and one changed citation", () => {
+    expect(run(changed, {}).err).toMatch(/personal-data-breach: changed since approval/);
+    expect(run(recited, {}).err).toMatch(/personal-data-breach: changed since approval/);
+  });
+  it("lets a preview build a draft", () => {
+    expect(run(draft, { VERCEL_ENV: "preview" }).ok).toBe(true);
+    expect(run(draft, { ALLOW_DRAFT_ANSWERS: "1" }).ok).toBe(true);
+    expect(draftsAllowed({ ALLOW_DRAFT_ANSWERS: "0" })).toBe(false);
+  });
+  it("passes approved wording everywhere", () => {
+    for (const env of [{}, { VERCEL_ENV: "production" }]) expect(run(approved, env).ok).toBe(true);
+  });
+  it("counts a changed status template as a change", () => {
+    const other = fingerprint(record, { ...STATUS, stepsUnknown: "You can use these steps today." });
+    expect(other).not.toBe(fingerprint(record));
+    expect(approvalOf({ ...record, approved: { ...approved.approved, fingerprint: other } })).toBe("changed since approval");
+  });
+  it("does not accept an approval with no name or date", () => {
+    expect(approvalOf({ ...record, approved: { fingerprint: fingerprint(record) } })).toBe("not approved");
+  });
+});
+
+describe("ac6: the check is wired in", () => {
+  it("runs before the client build, and on its own in the pull request", () => {
+    const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
+    expect(pkg.scripts.build).toMatch(/^npm run check:citations && npm run check:approval && /);
+    const wf = fs.readFileSync(path.join(root, "../../.github/workflows/release-gate.yml"), "utf8");
+    const job = /\n  answers-approved:\n([\s\S]*?)(?=\n  [a-z-]+:\n|$)/.exec(wf)?.[1] || "";
+    expect(job).toContain("check-answer-approval.mjs");
+    expect(job).not.toContain("ALLOW_DRAFT_ANSWERS");
+  });
+});
