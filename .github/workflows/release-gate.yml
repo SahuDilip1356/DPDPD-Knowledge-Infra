@@ -26,12 +26,28 @@ jobs:
           cache: npm
           cache-dependency-path: deployments/dpdpa-wiki/package-lock.json
       - run: npm ci
+      # Drafts build here so the tests can read them; answers-approved is the gate.
       - name: Build (citation guard, client, SSR, prerender)
         run: npm run build
+        env:
+          ALLOW_DRAFT_ANSWERS: "1"
       - name: Tests over the built HTML and data
         run: npx vitest run
       - name: Lint
         run: npx oxlint src
+
+  answers-approved:
+    name: Answer wording approved
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: deployments/dpdpa-wiki
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: node scripts/check-answer-approval.mjs
 
   backend:
     name: Backend — tests

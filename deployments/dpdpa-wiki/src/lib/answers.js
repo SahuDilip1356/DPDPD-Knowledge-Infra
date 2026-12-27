@@ -1,0 +1,86 @@
+/* What a plain answer says about dates (specs/plain-answers, AC7).
+
+   The wording is fixed here and approved with the answer: STATUS is part of
+   the answer's fingerprint, so a change to a template needs a new approval.
+   Only the dates and provision names are filled in, from the law file.
+   Pure: the caller passes the law lookup, so the build checks can load it. */
+import { formatDate, indiaDay, isInForce } from "./dates.js";
+import { citesOf } from "./answer-passages.js";
+
+export const STATUS = {
+  answerLead: "When this applies.",
+  rulesAhead: "The two Rules behind this answer, {rules}, apply from {date}. On {day} they are not in force yet.",
+  rulesInForce: "The two Rules behind this answer, {rules}, have been in force since {date}.",
+  actUnknown: "We have not yet confirmed when the sections of the Act start.",
+  oneAhead: "{names} applies from {date}.",
+  manyAhead: "{names} apply from {date}.",
+  oneInForce: "{names} has applied since {date}.",
+  manyInForce: "{names} have applied since {date}.",
+  restUnknown: "We have not yet confirmed when the other sections start.",
+  stepsUnknown: "We have not yet confirmed whether you can use these steps today.",
+  limitAhead: "The ninety-day limit applies from {date}.",
+  limitInForce: "The ninety-day limit has applied since {date}.",
+  stepsAhead: "You cannot use all of these steps yet.",
+  passageAhead: "Applies from {date}.",
+  passageInForce: "In force since {date}.",
+  passageUnknown: "Start date still being checked."
+};
+
+const fill = (template, values) => template.replace(/\{(\w+)\}/g, (_, k) => {
+  if (!values[k]) throw new Error(`status template needs {${k}}`);
+  return values[k];
+});
+const list = (names) => (names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`);
+const number = (label) => Number(label.replace(/\D/g, ""));
+
+/** The provisions a set of citations rests on: each once, in the law's own order. */
+function provisionsOf(cites, lookup) {
+  return [...new Set(cites.map((c) => c.provision))].sort((a, b) => number(a) - number(b)).map(lookup);
+}
+
+/** One sentence per start date: "Section 8 and Section 13 apply from …". */
+function byDate(provisions, today, name) {
+  const groups = new Map();
+  for (const p of provisions) groups.set(p.in_force_from, [...(groups.get(p.in_force_from) || []), p]);
+  return [...groups].sort(([a], [b]) => a.localeCompare(b)).map(([iso, ps]) => {
+    const key = `${ps.length > 1 ? "many" : "one"}${isInForce(ps[0], today) ? "InForce" : "Ahead"}`;
+    return fill(STATUS[key], { names: list(ps.map((p) => name(p))), date: formatDate(iso) });
+  });
+}
+
+/** The date line beside a passage of law: "Applies from 13 May 2027." */
+export function passageStatus(p, today) {
+  if (!p.in_force_from) return STATUS.passageUnknown;
+  return fill(isInForce(p, today) ? STATUS.passageInForce : STATUS.passageAhead, { date: formatDate(p.in_force_from) });
+}
+
+/**
+ * The sentences of a "when" block on a given day.
+ * kind "answer": when the whole answer applies. kind "steps": whether the
+ * steps in `section` can be used; empty once every one of them is in force.
+ */
+export function statusLines({ kind, record, section, today, lookup, name }) {
+  const provisions = provisionsOf(kind === "steps" ? citesOf({ sections: [section] }) : citesOf(record), lookup);
+  const rules = provisions.filter((p) => p.kind === "rule");
+  const sections = provisions.filter((p) => p.kind !== "rule");
+  const dated = sections.filter((p) => p.in_force_from);
+  const unknown = dated.length < sections.length;
+  if (rules.some((p) => !p.in_force_from)) throw new Error("status template: a Rule has no start date");
+
+  if (kind === "steps") {
+    if (unknown) {
+      if (rules.length !== 1) throw new Error("status template: the ninety-day limit rests on one Rule");
+      const date = formatDate(rules[0].in_force_from);
+      return [STATUS.stepsUnknown, fill(isInForce(rules[0], today) ? STATUS.limitInForce : STATUS.limitAhead, { date })];
+    }
+    const ahead = provisions.filter((p) => !isInForce(p, today));
+    return ahead.length ? [STATUS.stepsAhead, ...byDate(ahead, today, name)] : [];
+  }
+
+  if (rules.length !== 2 || rules[0].in_force_from !== rules[1].in_force_from) {
+    throw new Error("status template: written for two Rules that start on one day");
+  }
+  const values = { rules: list(rules.map((p) => name(p))), date: formatDate(rules[0].in_force_from), day: formatDate(indiaDay(today)) };
+  const act = !dated.length ? [STATUS.actUnknown] : [...byDate(dated, today, name), ...(unknown ? [STATUS.restUnknown] : [])];
+  return [fill(isInForce(rules[0], today) ? STATUS.rulesInForce : STATUS.rulesAhead, values), ...act];
+}

@@ -3,7 +3,7 @@ import { renderToString } from "react-dom/server";
 import { StaticRouter } from "react-router";
 import App, { preloadScreens, routeChunks } from "./App";
 
-export { publicRoutes, headFor } from "./lib/seo";
+export { publicRoutes, sitemapRoutes, headFor } from "./lib/seo";
 
 // Every screen is a lazy chunk in the browser; here they are all loaded once,
 // up front, so render() stays synchronous. Law and course records are

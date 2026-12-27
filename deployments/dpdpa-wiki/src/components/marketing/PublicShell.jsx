@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import { DpdpaWikiLogo } from "../ui/SaralPrivacyLogo";
 import "../../styles/home.css";
 
@@ -13,15 +13,17 @@ const SARAL_ASSESSMENT = "https://saralprivacy.com/assessment";
  * Knowledge, Ask, Factory, Admin) is a working surface for the founder and is
  * reached by its own URL, never from public chrome — see spec AC9.
  *
- * Learn and Tools join this list when the course modules and decision aids
- * ship (plan T14, T16); a link to a page that does not exist yet is worse
- * than no link.
+ * Certification and the readiness assessment are other sites, so they sit in
+ * the footer (specs/plain-answers, AC10). A link to a page that does not exist
+ * yet is worse than no link.
  */
 export const PUBLIC_NAV = [
-  { to: "/learn", label: "Learn" },
+  { to: "/", label: "Questions" },
   { to: "/act", label: "The Act" },
   { to: "/rules", label: "The Rules" },
-  { to: "/glossary", label: "Glossary" }
+  { to: "/glossary", label: "Glossary" },
+  { to: "/learn", label: "Course" },
+  { to: "/for-organisations", label: "For organisations" }
 ];
 
 export default function PublicShell({ children }) {
@@ -52,10 +54,8 @@ export default function PublicShell({ children }) {
 
           <nav id="pub-nav" className={`pub-nav${open ? " is-open" : ""}`} aria-label="Primary">
             {PUBLIC_NAV.map((item) => (
-              <Link key={item.to} to={item.to} onClick={() => setOpen(false)}>{item.label}</Link>
+              <NavLink key={item.to} to={item.to} end={item.to === "/"} onClick={() => setOpen(false)}>{item.label}</NavLink>
             ))}
-            <a href={SHIKSHA_URL}>Certification&nbsp;↗</a>
-            <a href={SARAL_ASSESSMENT} className="pub-nav-cta">Check your readiness&nbsp;↗</a>
           </nav>
         </div>
       </header>

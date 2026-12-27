@@ -1,6 +1,6 @@
 /**
  * The DPDPA Wiki privacy notice: one source for the short notice at the
- * checklist form (Home.jsx) and the full notice at /privacy (Privacy.jsx).
+ * checklist form (SubscribeForm.jsx, on /for-organisations) and the full notice at /privacy (Privacy.jsx).
  *
  * Approved by Dilip on 2026-12-19 (specs/wiki-privacy-notice/evals.md).
  * Change a word here and the version must change too: a sign-up records the

@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import { readPage, builtRoutes, meta, canonical, DIST, ROOT } from "./helpers/dist.js";
+import { isDraft } from "../src/data/answers/index.js";
 
 const WORKSPACE = ["/today", "/knowledge", "/actions", "/factory", "/ask", "/admin", "/bible", "/changes", "/infographic", "/workspace"];
 const linkRe = /(?:href|to)="([^"]*)"/g;
@@ -23,6 +24,35 @@ describe("public navigation (T10, AC9)", () => {
         }
       }
     }
+  });
+
+  it("ac10: the menu has exactly these six items, on every page", () => {
+    for (const route of routes) {
+      const menu = /<nav id="pub-nav"[\s\S]*?<\/nav>/.exec(readPage(route))[0];
+      expect([...menu.matchAll(/<a[^>]*href="([^"]*)"[^>]*>([^<]*)<\/a>/g)].map((m) => [m[1], m[2]]), route).toEqual([
+        ["/", "Questions"], ["/act", "The Act"], ["/rules", "The Rules"], ["/glossary", "Glossary"], ["/learn", "Course"], ["/for-organisations", "For organisations"]
+      ]);
+    }
+  });
+
+  it("ac10: certification and the assessment are in the footer", () => {
+    const footer = /<footer[\s\S]*?<\/footer>/.exec(readPage("/"))[0];
+    expect(footer).toContain("https://dpdpa.shiksha");
+    expect(footer).toContain("https://saralprivacy.com/assessment");
+  });
+
+  it("ac10: every internal link opens a built page, and its anchor exists there", () => {
+    const built = new Set(routes);
+    const bad = new Set();
+    for (const route of routes) {
+      for (const [, href] of readPage(route).matchAll(/<a[^>]*href="((?:\/|#)[^"]*)"/g)) {
+        const [p, hash] = href.split("#");
+        const to = (p.split("?")[0].replace(/\/+$/, "") || (href[0] === "#" ? route : "/"));
+        if (!built.has(to)) bad.add(`${route} → ${href}`);
+        else if (hash && !readPage(to).includes(`id="${hash}"`)) bad.add(`${route} → ${href} (no such anchor)`);
+      }
+    }
+    expect([...bad]).toEqual([]);
   });
 
   it("the primary navigation lists the law, the rules and the glossary", () => {
@@ -61,6 +91,15 @@ describe("site files (T11, AC14, AC15)", () => {
     expect((xml.match(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g) || []).length).toBe(locs.length);
     const opens = (xml.match(/<url>/g) || []).length, closes = (xml.match(/<\/url>/g) || []).length;
     expect(opens).toBe(closes);
+  });
+
+  it("ac11: no address listed before is missing, and only the new pages are added", () => {
+    const xml = fs.readFileSync(path.join(DIST, "sitemap.xml"), "utf8");
+    const now = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+    const before = fs.readFileSync(path.join(ROOT, "tests/baselines/sitemap.txt"), "utf8").trim().split("\n");
+    expect(before.filter((l) => !now.includes(l))).toEqual([]);
+    const added = ["https://dpdpa.wiki/for-organisations", ...(isDraft("personal-data-breach") ? [] : ["https://dpdpa.wiki/questions/personal-data-breach"])];
+    expect(now.filter((l) => !before.includes(l)).sort()).toEqual(added);
   });
 
   it("robots.txt allows the site, blocks the workspace and names the sitemap", () => {
