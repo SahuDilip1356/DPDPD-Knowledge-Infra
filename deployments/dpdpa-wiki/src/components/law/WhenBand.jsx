@@ -1,4 +1,6 @@
 import React from "react";
+import { Link } from "react-router-dom";
+import { displayLabel, routeFor } from "../../lib/law";
 import { ruleStartDates } from "../../lib/when";
 import { useToday } from "../../lib/useToday";
 
@@ -13,7 +15,8 @@ const ABOUT = {
   "2027-05-13": "The rest, including notices, breaches, children’s data and your rights."
 };
 
-export default function WhenBand() {
+/** `full` also lists every Rule and Schedule under its date, for the Act page. */
+export default function WhenBand({ full = false }) {
   const today = useToday();
   return (
     <section className="when" id="when" aria-labelledby="when-h">
@@ -26,6 +29,11 @@ export default function WhenBand() {
               <h3 className="when-date">{d.date}</h3>
               <p className="when-state">{d.inForce ? "In force" : "Not in force yet"}</p>
               <p>{d.rules}. {ABOUT[d.iso]}</p>
+              {full && (
+                <ul className="when-items">
+                  {d.items.map((p) => <li key={p.label}><Link to={routeFor(p)}>{displayLabel(p)}</Link> {p.title.replace(`${displayLabel(p)} `, "")}</li>)}
+                </ul>
+              )}
             </li>
           ))}
         </ol>

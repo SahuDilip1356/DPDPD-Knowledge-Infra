@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import PublicShell from "../marketing/PublicShell";
 import Search from "../home/Search";
 import WhenBand from "../law/WhenBand";
@@ -58,10 +58,11 @@ function Question({ q }) {
 export default function Home() {
   usePageTitle(HOME_TITLE);
   const navigate = useNavigate();
+  const { hash } = useLocation(); // also changes when an old link is opened from this page
   useEffect(() => {
-    const to = oldLinkTarget(window.location.hash);
+    const to = oldLinkTarget(hash);
     if (to) navigate(to, { replace: true });
-  }, [navigate]);
+  }, [hash, navigate]);
 
   return (
     <PublicShell>

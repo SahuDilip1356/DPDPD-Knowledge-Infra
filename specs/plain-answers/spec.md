@@ -253,7 +253,7 @@ commentary, Hindi pages, search logging, confirming the Act's start dates.
 ## Replaces
 
 In `specs/wiki-v2-question-first`: AC1, AC2 and AC4 now describe `/for-organisations`; AC11 loses
-its count of days; AC12 now covers both pages. In `specs/dpdpa-wiki-platform`, AC10 adds Updates
+its count of days, and lists the Rules and Schedules one by one on `/act` only; AC12 now covers both pages. In `specs/dpdpa-wiki-platform`, AC10 adds Updates
 and Sources to the menu when those pages exist, and will extend this spec's AC10 then.
 
 ## Open questions

@@ -28,6 +28,12 @@ for h in sit-children assessment checklist; do
   go 1280 800 "/#$h"; ab wait 700 >/dev/null
   check "E2 /#$h lands on /for-organisations at the right part" "is(location.pathname==='/for-organisations'&&location.hash==='#$h','at '+location.href);const e=document.getElementById('$h');is(e&&!e.hidden,'not shown');const t=e.getBoundingClientRect().top;is(t>-80&&t<600,'top at '+Math.round(t))"
 done
+# The front page is already open, so the browser only changes the address: nothing reloads.
+for h in sit-children assessment checklist; do
+  go 1280 800 /
+  js "location.hash='$h'" >/dev/null; ab wait 1200 >/dev/null
+  check "E2 /#$h opened from the front page itself also lands there" "is(location.pathname==='/for-organisations'&&location.hash==='#$h','at '+location.href);const e=document.getElementById('$h');is(e&&!e.hidden,'not shown');const t=e?e.getBoundingClientRect().top:-1e4;is(t>-80&&t<600,'top at '+Math.round(t))"
+done
 go 1280 800 "/#when"
 check "E2 /#when stays on the front page" 'is(location.pathname==="/","moved to "+location.pathname)'
 

@@ -5,7 +5,7 @@ import { readPage, bodyText, jsonLd, title, meta } from "./helpers/dist.js";
 import baseline from "./baselines/front-page.json";
 import situationsDoc from "../src/data/law/situations.json";
 import { PRIVACY } from "../src/data/privacyNotice.js";
-import { getProvision, displayLabel, routeFor, commencement, listProvisions } from "../src/lib/law.js";
+import { getProvision, displayLabel, routeFor, commencement, listProvisions, formatDate } from "../src/lib/law.js";
 import { unitText } from "../src/lib/units.js";
 
 const WORKSPACE = ["/today", "/knowledge", "/actions", "/factory", "/ask", "/admin", "/bible", "/workspace"];
@@ -98,6 +98,18 @@ describe("ac2: nothing from the old front page is lost", () => {
     const kept = baseline.blocks.filter((b) => !inBand(b));
     expect(kept.length).toBeGreaterThan(70);
     expect(kept.filter((b) => !bare(text).includes(bare(b)))).toEqual([]);
+  });
+  it("keeps every Rule and Schedule under its start date, on the Act page", () => {
+    const html = /<section class="when"[\s\S]*?<\/section>/.exec(readPage("/act"))[0];
+    const steps = [...html.matchAll(/<h3 class="when-date">([^<]*)<\/h3>([\s\S]*?)<\/ul>/g)].map((m) => ({ date: m[1], html: m[2] }));
+    const dated = listProvisions().filter((p) => /^rule/.test(p.kind) && p.in_force_from);
+    expect(dated.filter((p) => p.kind === "rules-schedule")).toHaveLength(7);
+    for (const p of dated) {
+      const step = steps.find((s) => s.date === formatDate(p.in_force_from));
+      expect(step?.html, p.label).toContain(`href="${routeFor(p)}"`);
+      expect(step.html, p.label).toContain(`>${displayLabel(p)}</a>`);
+      expect(step.html.replace(/<[^>]+>/g, ""), p.label).not.toContain(`${displayLabel(p)} ${displayLabel(p)}`);
+    }
   });
   it("carries the form's privacy notice", () => {
     expect(text).toContain(PRIVACY.formNotice.lead);
