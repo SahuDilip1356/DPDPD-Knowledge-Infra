@@ -116,6 +116,16 @@ describe("JS budget (spec: ≤ 200 KB gzipped per page)", () => {
     const entry = [...pageScripts(readPage("/"))].map((f) => fs.readFileSync(path.join(DIST, f), "utf8")).join("\n");
     // The longest run without a quote mark, which a bundler may escape.
     const piece = (t) => t.split(/["'`\\]/).sort((a, b) => b.length - a.length)[0].slice(0, 90);
+    // Search loads its own files on first use; they may name an answer, never quote it.
+    const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, "dist-ssr", "client-manifest.json"), "utf8"));
+    const files = (key, into = new Set()) => {
+      if (!into.has(key)) { into.add(key); (manifest[key].imports || []).forEach((k) => files(k, into)); }
+      return into;
+    };
+    const later = [...files("src/lib/search.js")].map((k) => fs.readFileSync(path.join(DIST, manifest[k].file), "utf8")).join("\n");
+    for (const a of ANSWERS) for (const t of a.sections.flatMap((s) => s.blocks).map((b) => b.text).filter(Boolean).slice(a === ANSWERS[0] ? 1 : 0)) {
+      expect(later.includes(piece(t)), `search: ${t}`).toBe(false);
+    }
     for (const a of ANSWERS) {
       expect(entry, a.slug).toContain(a.question);
       const texts = a.sections.flatMap((s) => s.blocks).flatMap((b) => [b, ...(b.items || [])]).map((b) => b.text).filter(Boolean);

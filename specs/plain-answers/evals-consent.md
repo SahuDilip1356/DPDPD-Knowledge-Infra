@@ -45,7 +45,8 @@ Approved by Dilip on 28 December 2026 ("Approve, build"), before the build. The 
 ## Known costs
 
 - "Get my data back" opens the new answer, because it holds the word "back".
-- "Can a company take my data" opens Section 35 in the trial, where the live site opens Section 6. "Cancel order" opens the deletion answer. I will try to improve both, but they do not block the release.
+- "Cancel order" opens the deletion answer.
+- "Can a company take my data" opened Section 35 in the trial. As built, it opens Section 11.
 
 ## After the build
 

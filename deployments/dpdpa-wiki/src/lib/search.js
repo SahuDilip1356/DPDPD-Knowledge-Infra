@@ -12,7 +12,7 @@ import { cards } from "virtual:answers";
 import { answerRoute } from "../data/answers/links";
 import { listProvisions, listGlossary, getProvision, displayLabel, routeFor, documentOf, formatDate, isInForce } from "./law";
 
-const STOP = new Set("my am must a an the is was were i to of do does can what how if in on for about it me and or has have been by with when who where are that this from will be".split(" "));
+const STOP = new Set("my am must a an the is was were i to of do does can what how if in on for about it me and or has have been by with when who where are that this from will be take".split(" "));
 const COMMON = new Set("data personal section rule act law sec s".split(" "));
 // Said in every kind of question: they decide only when no other word finds anything.
 const WEAK = new Set("account phone number company ask".split(" "));
@@ -93,7 +93,8 @@ function rank(text, words, today) {
       // A plain answer needs one of its own words: its title also holds words such as "ask" and "company".
       if (i < cards.length && !keys.some((k) => hit(e.inWords, k))) return { e, score: 0, i };
       let score = 0;
-      for (const k of keys) score += hit(e.inTitle, k) ? 3 : hit(e.inWords, k) ? 4 : 0;
+      // An answer's own word counts in full, in its title or not.
+      for (const k of keys) score += i < cards.length && hit(e.inWords, k) ? 4 : hit(e.inTitle, k) ? 3 : hit(e.inWords, k) ? 4 : 0;
       if (score && i < cards.length) score += 1; // a plain answer comes first on a tie
       if (label && e.label === label) score += 100;
       const name = e.inTitle.join(" ");

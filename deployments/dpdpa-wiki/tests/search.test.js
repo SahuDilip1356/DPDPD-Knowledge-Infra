@@ -75,6 +75,15 @@ describe("ac8: everyday searches reach the right place", () => {
     ["small shop", "/for-organisations"],
     ["dukaan", "/for-organisations"],
     // Taking back consent (evals-consent.md, E6).
+    ["company did not stop breach", "/questions/personal-data-breach"],
+    ["cancel my account after a breach", "/questions/personal-data-breach"],
+    ["delete my data and stop calling me", "/questions/delete-my-data"],
+    ["delete my account and unsubscribe me", "/questions/delete-my-data"],
+    ["complaint withdrawal", "/act/section-13"],
+    ["I have withdrawn my consent", "/questions/take-back-consent"],
+    ["consent revoked", "/questions/take-back-consent"],
+    ["can a company take my data", "/act/section-11"],
+    ["closing my complaint", "/act/section-13"],
     ["withdraw my consent", "/questions/take-back-consent"],
     ["take back consent", "/questions/take-back-consent"],
     ["revoke consent", "/questions/take-back-consent"],
@@ -105,6 +114,19 @@ describe("ac8: everyday searches reach the right place", () => {
     expect(others.length).toBeGreaterThan(3);
     for (const t of [...others, others.join(" ")]) expect(find(t, today).map((x) => x.to), t).not.toContain(`/questions/${slug}`);
     expect(top(question).to).toBe(`/questions/${slug}`);
+  });
+
+  // Words such as "stop" and "cancel" go with many subjects: the subject decides.
+  it.each([
+    ["breach", "/questions/personal-data-breach"], ["breached", "/questions/personal-data-breach"], ["leak", "/questions/personal-data-breach"],
+    ["leaked", "/questions/personal-data-breach"], ["hacked", "/questions/personal-data-breach"], ["stolen", "/questions/personal-data-breach"],
+    ["delete", "/questions/delete-my-data"], ["erase", "/questions/delete-my-data"], ["deletion", "/questions/delete-my-data"],
+    ["complaint", "/act/section-13"], ["grievance", "/act/section-13"], ["shikayat", "/act/section-13"],
+    ["consent", "/questions/take-back-consent"]
+  ])("the subject decides: %s", (subject, to) => {
+    for (const verb of ["stop", "cancel", "remove", "withdraw", "revoke", "withdrawal", "wapas", "take back"]) {
+      for (const t of [`${verb} ${subject}`, `${verb} my ${subject} please`, `${subject} ${verb}`]) expect(top(t)?.to, t).toBe(to);
+    }
   });
 
   // Whatever thing is named, the intent decides: 14 things in 14 kinds of question.
