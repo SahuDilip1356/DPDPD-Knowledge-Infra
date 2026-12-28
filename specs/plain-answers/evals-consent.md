@@ -42,10 +42,14 @@ Approved by Dilip on 28 December 2026 ("Approve, build"), before the build. The 
 | take a complaint to the board | Section 13 |
 | small shop | the page for organisations |
 
+## Fixed order for search
+
+Dilip chose this on 28 December 2026, after the same kind of search fault survived two fixes. A breach comes first, then a complaint, deleting, and consent. Words such as "cancel" and "stop" decide only when none of those is typed. A named section or Rule, or a full title, still comes before all of them.
+
 ## Known costs
 
 - "Get my data back" opens the new answer, because it holds the word "back".
-- "Cancel order" opens the deletion answer.
+- "Cancel order" and "cancel penalty" open the deletion answer.
 - "Can a company take my data" opened Section 35 in the trial. As built, it opens Section 11.
 
 ## After the build

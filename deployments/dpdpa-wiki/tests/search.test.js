@@ -3,6 +3,8 @@ import { describe, it, expect } from "vitest";
 import fs from "node:fs";
 import { find, clip } from "../src/lib/search.js";
 import words from "../src/data/search-words.json";
+import { listProvisions, listGlossary, routeFor } from "../src/lib/law.js";
+import topics from "../src/data/search-topics.json";
 import { ANSWERS } from "../src/data/answers/index.js";
 
 const today = new Date("2026-12-27T06:00:00Z");
@@ -75,6 +77,14 @@ describe("ac8: everyday searches reach the right place", () => {
     ["small shop", "/for-organisations"],
     ["dukaan", "/for-organisations"],
     // Taking back consent (evals-consent.md, E6).
+    ["right to withdraw", "/questions/take-back-consent"],
+    ["do i have the right to withdraw", "/questions/take-back-consent"],
+    ["do i have the right to stop using my data", "/questions/take-back-consent"],
+    ["right to stop emails", "/questions/take-back-consent"],
+    ["right to cancel my account", "/questions/delete-my-data"],
+    ["right to stop after a breach", "/questions/personal-data-breach"],
+    ["unsubscribe me and note my complaint", "/act/section-13"],
+    ["personal data breach", "/questions/personal-data-breach"],
     ["close my account and stop emails", "/questions/delete-my-data"],
     ["get my closed account back", "/questions/delete-my-data"],
     ["closed my account but they did not stop emails", "/questions/delete-my-data"],
@@ -120,6 +130,39 @@ describe("ac8: everyday searches reach the right place", () => {
     expect(others.length).toBeGreaterThan(3);
     for (const t of [...others, others.join(" ")]) expect(find(t, today).map((x) => x.to), t).not.toContain(`/questions/${slug}`);
     expect(top(question).to).toBe(`/questions/${slug}`);
+  });
+
+  // Dilip's choice, 28 December 2026: subjects are asked in a fixed order and the first that fits wins.
+  describe("the fixed order", () => {
+    const say = (t) => t.any.split(" ").flatMap((w) => (t.with ? t.with.split(" ").map((x) => `${w} ${x}`) : [w]));
+    it("puts each subject's page first for each of its words, whatever else is typed with it", () => {
+      for (const t of topics) for (const w of say(t)) for (const s of ["", " my account", " my right to", " the company", " my child photo", " penalty notice"]) expect(top(w + s)?.to, w + s).toBe(t.to);
+    });
+    it("lets the earlier subject win for every pair of words, in either order", () => {
+      topics.forEach((a, i) => topics.slice(i + 1).forEach((b) => {
+        for (const x of say(a)) for (const y of say(b)) {
+          // "consent" with an action word is a subject of its own, asked before the action words.
+          const first = topics.find((t) => say(t).some((w) => w.split(" ").every((p) => `${x} ${y}`.split(" ").includes(p))));
+          for (const t of [`${x} ${y}`, `${y} my ${x}`]) expect(top(t)?.to, t).toBe(first.to);
+        }
+      }));
+    });
+    it("uses only words the answer owns, and pages that exist", () => {
+      for (const t of topics) {
+        const slug = t.to.startsWith("/questions/") && t.to.split("/").pop();
+        if (slug) for (const w of (t.with || t.any).split(" ")) expect(words[slug].split(" "), `${slug}: ${w}`).toContain(w);
+      }
+      expect(new Set(topics.map((t) => t.to))).toEqual(new Set([...ANSWERS.map((a) => `/questions/${a.slug}`), "/act/section-13"]));
+    });
+  });
+
+  it("opens a page whose full title is typed, whatever subject its words suggest", () => {
+    // "Definitions" and other one-word titles stay open to better matches.
+    for (const p of listProvisions().filter((x) => x.title.includes(" "))) {
+      const same = listProvisions().filter((x) => x.title === p.title).map(routeFor);
+      expect(same, p.title).toContain(top(p.title)?.to);
+    }
+    for (const q of ["Power to remove difficulties", "intimation of personal data breach."]) expect(top(q).to, q).toMatch(/section-43|rule-7/);
   });
 
   // Words such as "stop" and "cancel" go with many subjects: the subject decides.

@@ -252,7 +252,9 @@ the law record and the approval.
 - given: the approved answer "Can I take back my consent?" (evals-consent.md)
 - when: a reader opens it, finds it by search, or picks it on the front page
 - then: checks E1 to E12 in evals-consent.md hold; the other two answers keep their words and
-  approvals; the front page loads each answer's title only, plus its one sample sentence
+  approvals; the front page loads each answer's title only, plus its one sample sentence; search
+  asks subjects in a fixed order (search-topics.json) and the first that fits wins, never by adding
+  up points between them (Dilip, 28 December 2026)
 
 ## Non-functional
 

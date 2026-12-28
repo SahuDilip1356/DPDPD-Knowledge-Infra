@@ -1,0 +1,9 @@
+[
+ {"to": "/questions/personal-data-breach", "any": "breach breached leak leaked hacked hack stolen exposed"},
+ {"to": "/act/section-13", "any": "complain complaint complaints grievance grievances shikayat"},
+ {"to": "/questions/delete-my-data", "any": "delete deletion deleting erase erased erasing hatao mitao"},
+ {"to": "/questions/take-back-consent", "any": "consent permission", "with": "stop stopping back cancel remove removing withdraw withdrawing withdrawal withdrawn revoke revoking revoked wapas unsubscribe"},
+ {"to": "/questions/delete-my-data", "any": "close closed closing deactivate band cancel remove removing"},
+ {"to": "/questions/take-back-consent", "any": "withdraw withdrawing withdrawal withdrawn revoke revoking revoked unsubscribe wapas"},
+ {"to": "/questions/take-back-consent", "any": "stop stopping back"}
+]
