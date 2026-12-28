@@ -256,6 +256,14 @@ the law record and the approval.
   asks subjects in a fixed order (search-topics.json) and the first that fits wins, never by adding
   up points between them (Dilip, 28 December 2026)
 
+### AC15: A fourth question is answered, and it gives way in search
+- traces: G1, G2, G3
+- given: the approved answer "Can I see the data a company has about me?" (evals-see.md)
+- when: a reader opens it, finds it by search, or picks it on the front page
+- then: checks E1 to E12 in evals-see.md hold; the deletion and consent answers change by one
+  approved sentence; in search the new answer comes after every other subject, and shows only when
+  nothing but its own words was typed (Dilip, 28 December 2026)
+
 ## Non-functional
 
 - Largest paint within 2.5 seconds, layout shift at most 0.05 and total blocking time at most
@@ -265,7 +273,7 @@ the law record and the approval.
 
 ## Out of scope
 
-Answers to the other three questions, model-written answers, updates, cases, outside
+Answers to the other two questions, model-written answers, updates, cases, outside
 commentary, Hindi pages, search logging, confirming the Act's start dates.
 
 ## Replaces

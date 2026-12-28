@@ -1,0 +1,461 @@
+{
+ "slug": "see-my-data",
+ "question": "Can I see the data a company has about me?",
+ "sections": [
+  {
+   "id": "short",
+   "heading": "The short answer",
+   "blocks": [
+    {
+     "kind": "paragraph",
+     "lead": true,
+     "text": "Yes, if you gave the company consent, or chose to give it your data for a purpose and did not object to its use. You can ask for a summary of your data, what it does with that data, and who it has shared it with, unless an exemption applies.",
+     "cites": [
+      {
+       "provision": "S11",
+       "unit": "1",
+       "words": "the Data Fiduciary to whom she has previously given consent, including consent as referred to in clause ( a) of section 7"
+      },
+      {
+       "provision": "S7",
+       "words": "for which the Data Principal has voluntarily provided her personal data to the Data Fiduciary, and in respect of which she has not indicated to the Data Fiduciary that she does not consent"
+      },
+      {
+       "provision": "S11",
+       "unit": "1",
+       "clause": "a",
+       "words": "a summary of personal data which is being processed by such Data Fiduciary and the processing activities undertaken by that Data Fiduciary"
+      },
+      {
+       "provision": "S11",
+       "unit": "1",
+       "clause": "b",
+       "words": "the identities of all other Data Fiduciaries and Data Processors with whom the personal data has been shared by such Data Fiduciary, along with a description of the personal data so shared"
+      },
+      {
+       "provision": "S17",
+       "unit": "1",
+       "words": "and those of Chapter III and section 16 shall not apply"
+      }
+     ]
+    },
+    {
+     "kind": "paragraph",
+     "lead": true,
+     "text": "The Act gives you a summary. It does not promise a copy of everything the company holds.",
+     "cites": [
+      {
+       "provision": "S11",
+       "unit": "1",
+       "clause": "a",
+       "words": "a summary of personal data which is being processed by such Data Fiduciary and the processing activities undertaken by that Data Fiduciary"
+      }
+     ]
+    },
+    {
+     "kind": "paragraph",
+     "lead": true,
+     "text": "The Act and the Rules set no number of days for answering this request. The ninety-day limit is for answering complaints.",
+     "cites": [
+      {
+       "provision": "R14",
+       "unit": "3",
+       "words": "within a reasonable period not exceeding ninety days under its grievance redressal system"
+      }
+     ]
+    },
+    {
+     "kind": "when",
+     "status": "answer"
+    }
+   ]
+  },
+  {
+   "id": "what",
+   "heading": "What you can ask for",
+   "blocks": [
+    {
+     "kind": "paragraph",
+     "strong": "A summary of your data.",
+     "text": "It covers the personal data the organisation is processing, and what it does with that data.",
+     "cites": [
+      {
+       "provision": "S11",
+       "unit": "1",
+       "clause": "a",
+       "words": "a summary of personal data which is being processed by such Data Fiduciary and the processing activities undertaken by that Data Fiduciary"
+      }
+     ]
+    },
+    {
+     "kind": "paragraph",
+     "strong": "Who else has it.",
+     "text": "The organisation must name the others it shared your data with, and describe what it shared. That includes companies that process the data on its behalf. The exceptions are below.",
+     "cites": [
+      {
+       "provision": "S11",
+       "unit": "1",
+       "clause": "b",
+       "words": "the identities of all other Data Fiduciaries and Data Processors with whom the personal data has been shared by such Data Fiduciary, along with a description of the personal data so shared"
+      }
+     ]
+    },
+    {
+     "kind": "paragraph",
+     "strong": "Nothing more so far.",
+     "text": "The Act lets the Rules add to this list. We found nothing added in the Rules.",
+     "cites": [
+      {
+       "provision": "S11",
+       "unit": "1",
+       "clause": "c",
+       "words": "any other information related to the personal data of such Data Principal and its processing, as may be prescribed"
+      }
+     ]
+    },
+    {
+     "kind": "paragraph",
+     "strong": "If you want a full copy,",
+     "text": "you can still ask for one, but we found nothing in the Act or the Rules that makes the organisation give it. Another law may. This Act works alongside other laws.",
+     "cites": [
+      {
+       "provision": "S38",
+       "unit": "1",
+       "words": "in addition to and not in derogation of any other law"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "how",
+   "heading": "How to ask",
+   "blocks": [
+    {
+     "kind": "paragraph",
+     "strong": "Look on its website or app.",
+     "text": "It must show how to make a request, and any details it needs to identify you. Ask in that way, and give those details.",
+     "cites": [
+      {
+       "provision": "R14",
+       "unit": "1",
+       "clause": "a",
+       "words": "the details of the means using which a Data Principal may make a request"
+      },
+      {
+       "provision": "R14",
+       "unit": "1",
+       "clause": "b",
+       "words": "which may be required to identify her under its terms of service"
+      },
+      {
+       "provision": "R14",
+       "unit": "2",
+       "words": "using the means and furnishing the particulars required by such Data Fiduciary"
+      }
+     ]
+    },
+    {
+     "kind": "paragraph",
+     "strong": "If you cannot find how to ask,",
+     "text": "use the contact you were given when you agreed. Unless an exemption applies, a request for consent must give one. The organisation may still ask you to use the method it has published.",
+     "cites": [
+      {
+       "provision": "S6",
+       "unit": "3",
+       "words": "providing the contact details of a Data Protection Officer, where applicable, or of any other person authorised"
+      },
+      {
+       "provision": "S17",
+       "unit": "1",
+       "words": "The provisions of Chapter II, except sub-sections (1) and (5) of section 8"
+      },
+      {
+       "provision": "R14",
+       "unit": "2",
+       "words": "using the means and furnishing the particulars required by such Data Fiduciary"
+      }
+     ]
+    },
+    {
+     "kind": "paragraph",
+     "strong": "You can ask even after taking back your consent.",
+     "text": "The right covers an organisation you gave consent to before, for data it is still processing. Storing data counts as processing it.",
+     "cites": [
+      {
+       "provision": "S11",
+       "unit": "1",
+       "words": "the Data Fiduciary to whom she has previously given consent, including consent as referred to in clause ( a) of section 7"
+      },
+      {
+       "provision": "S11",
+       "unit": "1",
+       "clause": "a",
+       "words": "a summary of personal data which is being processed by such Data Fiduciary and the processing activities undertaken by that Data Fiduciary"
+      },
+      {
+       "provision": "S2",
+       "clause": "x",
+       "words": "structuring, storage, adaptation"
+      }
+     ]
+    },
+    {
+     "kind": "paragraph",
+     "text": "We found nothing in the Act or the Rules that says you must give a reason, or that says whether an organisation can charge a fee.",
+     "uncited": "our reading: no provision asks for a reason or mentions a fee"
+    },
+    {
+     "kind": "paragraph",
+     "text": "A parent or lawful guardian can do this for a child under 18. If a person with a disability has a lawful guardian, the guardian can also do it for them.",
+     "cites": [
+      {
+       "provision": "S2",
+       "clause": "f",
+       "words": "an individual who has not completed the age of eighteen years"
+      },
+      {
+       "provision": "S2",
+       "clause": "j",
+       "words": "a child, includes the parents or lawful guardian of such a child; (ii) a person with disability, includes her lawful guardian, acting on her behalf"
+      }
+     ]
+    },
+    {
+     "kind": "paragraph",
+     "strong": "If something in the summary is wrong,",
+     "text": "you can ask the organisation to correct it, complete it or update it, unless an exemption applies. You can also ask it to delete your data, with some limits.",
+     "cites": [
+      {
+       "provision": "S12",
+       "unit": "1",
+       "words": "the right to correction, completion, updating and erasure of her personal data"
+      },
+      {
+       "provision": "S17",
+       "unit": "1",
+       "words": "and those of Chapter III and section 16 shall not apply"
+      },
+      {
+       "provision": "S12",
+       "unit": "3",
+       "words": "unless retention of the same is necessary for the specified purpose or for compliance with any law"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "limits",
+   "heading": "When you may not get an answer, or a full one",
+   "blocks": [
+    {
+     "kind": "paragraph",
+     "strong": "When it only ever used your data on another ground.",
+     "text": "This right is against organisations you gave consent to, or chose to give your data to. The Act does not give it against others. Examples of other grounds are some uses for employment or in a medical emergency, and work the State does under a law.",
+     "cites": [
+      {
+       "provision": "S11",
+       "unit": "1",
+       "words": "the Data Fiduciary to whom she has previously given consent, including consent as referred to in clause ( a) of section 7"
+      },
+      {
+       "provision": "S7",
+       "words": "for which the Data Principal has voluntarily provided her personal data to the Data Fiduciary, and in respect of which she has not indicated to the Data Fiduciary that she does not consent"
+      },
+      {
+       "provision": "S7",
+       "words": "for responding to a medical emergency"
+      },
+      {
+       "provision": "S7",
+       "words": "for the purposes of employment"
+      },
+      {
+       "provision": "S7",
+       "words": "for the performance by the State or any of its instrumentalities of any function under any law"
+      }
+     ]
+    },
+    {
+     "kind": "paragraph",
+     "strong": "You can still ask it questions.",
+     "text": "Unless an exemption applies, every organisation must publish a contact who can answer your questions about how it processes your data.",
+     "cites": [
+      {
+       "provision": "S8",
+       "unit": "9",
+       "words": "a person who is able to answer on behalf of the Data Fiduciary, the questions, if any, raised by the Data Principal about the processing of her personal data"
+      },
+      {
+       "provision": "S17",
+       "unit": "1",
+       "words": "The provisions of Chapter II, except sub-sections (1) and (5) of section 8"
+      }
+     ]
+    },
+    {
+     "kind": "paragraph",
+     "strong": "When it shared your data for a criminal or cyber investigation.",
+     "text": "The organisation does not have to name the body it shared with, or describe what it shared, if the law allows that body to get your data. The body must have asked in writing, to prevent, detect or investigate an offence or a cyber incident, or to prosecute or punish an offence.",
+     "cites": [
+      {
+       "provision": "S11",
+       "unit": "2",
+       "words": "shall apply in respect of the sharing of any personal data by the said Data Fiduciary with any other Data Fiduciary authorised by law to obtain such personal data, where such sharing is pursuant to a request made in writing by such other Data Fiduciary for the purpose of prevention or detection or investigation of offences or cyber incidents, or for prosecution or punishment of offences"
+      }
+     ]
+    },
+    {
+     "kind": "paragraph",
+     "strong": "When the Government tells it not to say.",
+     "text": "The Government can require an organisation not to tell you that it gave the Government information. It can do this where telling you is likely to harm the sovereignty and integrity of India or the security of the State.",
+     "cites": [
+      {
+       "provision": "R23",
+       "unit": "2",
+       "words": "the Central Government may require the Data Fiduciary or intermediary to not disclose such furnishing to affected Data Principal"
+      }
+     ]
+    },
+    {
+     "kind": "paragraph",
+     "strong": "When the Government has excused it.",
+     "text": "The Government can free some organisations from this duty, including startups. We have not checked whether it has done so for any.",
+     "cites": [
+      {
+       "provision": "S17",
+       "unit": "3",
+       "words": "notify certain Data Fiduciaries or class of Data Fiduciaries, including startups, as Data Fiduciaries to whom the provisions of section 5, sub-sections ( 3) and ( 7) of section 8 and sections 10 and 11 shall not apply"
+      },
+      {
+       "provision": "S17",
+       "unit": "5",
+       "words": "declare that any provision of this Act shall not apply to such Data Fiduciary or classes of Data Fiduciaries for such period as may be specified"
+      }
+     ]
+    },
+    {
+     "kind": "paragraph",
+     "strong": "When another exemption applies.",
+     "text": "Examples are data needed to enforce a legal right or claim, data processed to investigate an offence, and checks on the finances of someone who has defaulted on a loan. The Act also does not apply to data processed by State bodies that the Government names in the interests of national security, public order or similar grounds.",
+     "cites": [
+      {
+       "provision": "S17",
+       "unit": "1",
+       "clause": "a",
+       "words": "is necessary for enforcing any legal right or claim"
+      },
+      {
+       "provision": "S17",
+       "unit": "1",
+       "clause": "c",
+       "words": "prevention, detection, investigation or prosecution of any offence"
+      },
+      {
+       "provision": "S17",
+       "unit": "1",
+       "clause": "f",
+       "words": "any person who has defaulted in payment due on account of a loan"
+      },
+      {
+       "provision": "S17",
+       "unit": "2",
+       "clause": "a",
+       "words": "by such instrumentality of the State as the Central Government may notify, in the interests of sovereignty and integrity of India, security of the State, friendly relations with foreign States, maintenance of public order"
+      }
+     ]
+    },
+    {
+     "kind": "paragraph",
+     "strong": "When your data is only on paper.",
+     "text": "This law covers data collected in digital form, or collected in another form, such as on paper, and digitised later.",
+     "cites": [
+      {
+       "provision": "S3",
+       "words": "in digital form; or (ii) in non-digital form and digitised subsequently"
+      }
+     ]
+    },
+    {
+     "kind": "paragraph",
+     "strong": "When you made it public, or the law requires it to be public.",
+     "text": "This law does not cover personal data that you made public yourself, such as on social media, or that someone else must make public by law. Other data the organisation holds about you is not left out for this reason.",
+     "cites": [
+      {
+       "provision": "S3",
+       "words": "personal data that is made or caused to be made publicly available by— (A) the Data Principal to whom such personal data relates; or (B) any other person who is under an obligation under any law"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "refuse",
+   "heading": "If it refuses or does not reply",
+   "blocks": [
+    {
+     "kind": "when",
+     "status": "steps"
+    },
+    {
+     "kind": "paragraph",
+     "strong": "Complain to the organisation first.",
+     "text": "Unless an exemption applies, you have a right to a complaints process, and you must use it before going to the Board.",
+     "cites": [
+      {
+       "provision": "S13",
+       "unit": "1",
+       "words": "the right to have readily available means of grievance redressal"
+      },
+      {
+       "provision": "S13",
+       "unit": "3",
+       "words": "shall exhaust the opportunity of redressing her grievance under this section before approaching the Board"
+      }
+     ]
+    },
+    {
+     "kind": "paragraph",
+     "text": "It must respond within the period it publishes, which can be no more than ninety days.",
+     "cites": [
+      {
+       "provision": "S13",
+       "unit": "2",
+       "words": "shall respond to any grievances"
+      },
+      {
+       "provision": "R14",
+       "unit": "3",
+       "words": "within a reasonable period not exceeding ninety days"
+      }
+     ]
+    },
+    {
+     "kind": "paragraph",
+     "strong": "Then complain to the Data Protection Board of India.",
+     "text": "It first decides whether there are enough grounds for an inquiry.",
+     "cites": [
+      {
+       "provision": "S27",
+       "unit": "1",
+       "clause": "b",
+       "words": "a breach in observance by a Data Fiduciary of its obligations in relation to her personal data or the exercise of her rights"
+      },
+      {
+       "provision": "S28",
+       "unit": "3",
+       "words": "whether there are sufficient grounds to proceed with an inquiry"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "law_note": "These are the passages this answer rests on, from the Gazette of India. The law says “she” and “her” for everyone. This answer covers only the Digital Personal Data Protection Act, 2023 and its Rules. It is not legal advice.",
+ "approved": {
+  "by": "Dilip Sahu",
+  "on": "2026-12-28",
+  "fingerprint": "4b6e973433767c375f7b905ec415938eb14a9c6f4043622232fe2b376c9d537c"
+ }
+}

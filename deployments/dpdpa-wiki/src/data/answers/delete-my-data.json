@@ -281,7 +281,7 @@
     {
      "kind": "paragraph",
      "strong": "When you made it public.",
-     "text": "This law does not cover personal data that you have made public yourself, such as on social media. Only what you made public is left out, not everything the platform holds about you.",
+     "text": "This law does not cover personal data that you have made public yourself, such as on social media. Other data the platform holds about you is not left out for this reason.",
      "cites": [
       {
        "provision": "S3",
@@ -356,7 +356,7 @@
  "law_note": "These are the passages this answer rests on, from the Gazette of India. The law says “she” and “her” for everyone. This answer covers only the Digital Personal Data Protection Act, 2023 and its Rules. It is not legal advice.",
  "approved": {
   "by": "Dilip Sahu",
-  "on": "2026-12-27",
-  "fingerprint": "365580b40fb73b5290af9797ab6bd6576ca9559caab134e462d410c02eae4436"
+  "on": "2026-12-28",
+  "fingerprint": "0c2759a35db2f80441290d3421c2991fad94f6407b4ecc9145e819c163eb7e5b"
  }
 }

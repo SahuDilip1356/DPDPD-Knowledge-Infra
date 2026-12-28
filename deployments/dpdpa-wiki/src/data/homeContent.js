@@ -14,7 +14,7 @@ export const QUESTIONS = [
   { answer: "personal-data-breach" },
   { answer: "delete-my-data" },
   { answer: "take-back-consent" },
-  { text: "What can I ask a company about my data?", opens: "S11" },
+  { answer: "see-my-data" },
   { text: "What protects a child’s data?", opens: "S9" },
   { text: "Where do I complain?", opens: "S13" }
 ];
