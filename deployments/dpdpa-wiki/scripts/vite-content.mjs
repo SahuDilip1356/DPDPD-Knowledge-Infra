@@ -12,6 +12,10 @@
  *   virtual:scenarios        the six napkin scenarios (/learn/scenarios), one
  *                            record in the module format, built the same way
  *
+ *   virtual:answers          each plain answer's title and first Rule, in the
+ *                            order of the front page's questions, and the one
+ *                            sentence the front page shows as a sample
+ *
  * Server builds and tests get complete records from virtual:law and
  * virtual:course, so the prerender and the tests read everything
  * synchronously. The browser gets the light lists up front and one chunk per
@@ -27,7 +31,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { indiaDay } from "../src/lib/dates.js";
-import { answerFiles, readAnswer } from "./build-answer-passages.mjs";
+import { answerFiles, readAnswer, ANSWERS_DIR, PASSAGES_FILE } from "./build-answer-passages.mjs";
+import { QUESTIONS } from "../src/data/homeContent.js";
+import { citesOf, passageKey } from "../src/lib/answer-passages.js";
 import { approvalOf } from "./check-answer-approval.mjs";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
@@ -49,7 +55,7 @@ export const BUILD_DAY = indiaDay();
 /** Answers whose wording is not approved: the page marks them (specs/plain-answers, AC6). */
 export const DRAFT_ANSWERS = answerFiles().map(readAnswer).filter(approvalOf).map((a) => a.slug);
 
-const IDS = /^virtual:(law|course|scenarios)(?:\/(.+))?$/;
+const IDS = /^virtual:(law|course|scenarios|answers)(?:\/(.+))?$/;
 const js = (value) => JSON.stringify(value);
 
 export default function content() {
@@ -103,6 +109,17 @@ export default function content() {
         const light = provisions.map((p) => Object.fromEntries(Object.entries(p).filter(([f]) => !BODY_FIELDS.includes(f))));
         const loaders = provisions.map((p) => `  ${js(p.label)}: () => import(${js(`virtual:law/${p.label}`)})`);
         return `export const meta = ${js(meta)};\nexport const provisions = ${js(light)};\nexport const bodies = {\n${loaders.join(",\n")}\n};\n`;
+      }
+
+      if (kind === "answers") {
+        // Read straight from the approved records, so a title or the sample cannot differ from them.
+        const records = QUESTIONS.filter((q) => q.answer).map((q) => readAnswer(path.join(ANSWERS_DIR, `${q.answer}.json`)));
+        for (const r of records) this.addWatchFile(path.join(ANSWERS_DIR, `${r.slug}.json`));
+        const cards = records.map((r) => ({ slug: r.slug, question: r.question, rule: citesOf(r).map((c) => c.provision).find((l) => /^R\d/.test(l)) }));
+        const { text, cites: [cite] } = records[0].sections[0].blocks[0];
+        const passage = JSON.parse(fs.readFileSync(PASSAGES_FILE, "utf8"))[passageKey(cite)];
+        const sample = { slug: records[0].slug, text: text.split(/(?<=\.) /)[0], cite, passage };
+        return `export const cards = ${js(cards)};\nexport const sample = ${js(sample)};\n`;
       }
 
       if (kind === "scenarios") {

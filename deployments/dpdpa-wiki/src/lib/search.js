@@ -8,9 +8,9 @@
    Typed text is only ever split into plain words and compared; no pattern is
    built from it. */
 import words from "../data/search-words.json";
-import { ANSWERS, answerRoute } from "../data/answers";
+import { cards } from "virtual:answers";
+import { answerRoute } from "../data/answers/links";
 import { listProvisions, listGlossary, getProvision, displayLabel, routeFor, documentOf, formatDate, isInForce } from "./law";
-import { citesOf } from "./answer-passages";
 
 const STOP = new Set("my am must a an the is was were i to of do does can what how if in on for about it me and or has have been by with when who where are that this from will be".split(" "));
 const COMMON = new Set("data personal section rule act law sec s".split(" "));
@@ -44,8 +44,8 @@ function entries() {
   if (list) return list;
   const entry = (e, extra = "") => ({ ...e, inTitle: split(e.title), inWords: split(extra) });
   list = [
-    ...ANSWERS.map((a) => {
-      const rule = citesOf(a).map((c) => getProvision(c.provision)).find((p) => p.kind === "rule");
+    ...cards.map((a) => {
+      const rule = getProvision(a.rule);
       return entry({
         title: a.question, kind: "Plain answer", to: answerRoute(a.slug),
         note: (today) => `${displayLabel(rule)} ${isInForce(rule, today) ? "in force since" : "applies from"} ${formatDate(rule.in_force_from)}`
@@ -91,10 +91,10 @@ function rank(text, words, today) {
     .map((e, i) => {
       if (e.fits && !e.fits(text)) return { e, score: 0, i };
       // A plain answer needs one of its own words: its title also holds words such as "ask" and "company".
-      if (i < ANSWERS.length && !keys.some((k) => hit(e.inWords, k))) return { e, score: 0, i };
+      if (i < cards.length && !keys.some((k) => hit(e.inWords, k))) return { e, score: 0, i };
       let score = 0;
       for (const k of keys) score += hit(e.inTitle, k) ? 3 : hit(e.inWords, k) ? 4 : 0;
-      if (score && i < ANSWERS.length) score += 1; // a plain answer comes first on a tie
+      if (score && i < cards.length) score += 1; // a plain answer comes first on a tie
       if (label && e.label === label) score += 100;
       const name = e.inTitle.join(" ");
       if (keys.length > 1 && (name === whole || name === asTyped)) score += 10; // the term or question itself

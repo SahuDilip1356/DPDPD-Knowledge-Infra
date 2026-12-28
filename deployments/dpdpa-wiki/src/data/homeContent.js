@@ -13,7 +13,7 @@
 export const QUESTIONS = [
   { answer: "personal-data-breach" },
   { answer: "delete-my-data" },
-  { text: "Can I take back my consent?", opens: "S6" },
+  { answer: "take-back-consent" },
   { text: "What can I ask a company about my data?", opens: "S11" },
   { text: "What protects a child’s data?", opens: "S9" },
   { text: "Where do I complain?", opens: "S13" }

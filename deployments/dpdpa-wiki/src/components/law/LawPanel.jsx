@@ -2,19 +2,13 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { getProvision, displayLabel, routeFor } from "../../lib/law";
 import { passageStatus } from "../../lib/answers";
-import { clauseOf, passageKey } from "../../lib/answer-passages";
+import { passageKey } from "../../lib/answer-passages";
+import { Marked, labelOf, unitPart, clausePart } from "./Marked";
 import passages from "../../data/answers/passages.json";
 
 /* The law behind a sentence of a plain answer (specs/plain-answers, AC4). */
 
-const unitPart = (c) => (c.unit ? `(${c.unit})` : "");
-const clausePart = (c) => (c.clause ? `(${c.clause})` : "");
-
-/** "Section 8(6)", "Rule 7(1)(b)"; "Section 7(f)" where the words sit in a clause of a provision with no sub-sections. */
-export const citeLabel = (c) => {
-  const clause = c.unit || c.clause ? c.clause : clauseOf(passageText(c), c.words);
-  return displayLabel(getProvision(c.provision)) + unitPart(c) + clausePart({ clause });
-};
+export const citeLabel = (c) => labelOf(c, passageText(c));
 /** The passage a citation opens: "Rule 7(1)" for Rule 7(1)(b). */
 export const passageLabel = (c) => displayLabel(getProvision(c.provision)) + (c.unit ? unitPart(c) : clausePart(c));
 /** The anchor of that passage at the foot of the page. */
@@ -25,21 +19,6 @@ export const passageText = (c) => passages[passageKey(c)];
 export function PassageMeta({ cite, today }) {
   const p = getProvision(cite.provision);
   return <>{p.title}. {passageStatus(p, today)}</>;
-}
-
-/** A passage with the quoted words marked; `only` leaves out the rest of it. */
-export function Marked({ text, words, only = false }) {
-  const at = text.indexOf(words);
-  if (at < 0) return text;
-  const before = text.slice(0, at);
-  const after = text.slice(at + words.length);
-  return (
-    <>
-      {only ? (before && "… ") : before}
-      <mark>{words}</mark>
-      {only ? (after && " …") : after}
-    </>
-  );
 }
 
 /**

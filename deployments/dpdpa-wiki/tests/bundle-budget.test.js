@@ -3,6 +3,9 @@ import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
 import { readPage, builtRoutes, DIST, ROOT } from "./helpers/dist.js";
+import { ANSWERS } from "../src/data/answers/index.js";
+import passages from "../src/data/answers/passages.json";
+import { passageKey } from "../src/lib/answer-passages.js";
 
 // Spec, non-functional: no page loads more than 200 KB gzipped of JS for first render.
 const BUDGET = 200 * 1000;
@@ -106,6 +109,21 @@ describe("JS budget (spec: ≤ 200 KB gzipped per page)", () => {
     // AC3); any other gazette text stays out of the entry.
     expect(entry).not.toContain("Every request for consent under the provisions of this Act");
     expect(entry).not.toContain("Illustration. X, an individual, downloads");
+  });
+
+  it("loads no answer's text on the front page beyond the sample it shows", () => {
+    // evals-consent.md, E8: the page lists every answer by its title only.
+    const entry = [...pageScripts(readPage("/"))].map((f) => fs.readFileSync(path.join(DIST, f), "utf8")).join("\n");
+    // The longest run without a quote mark, which a bundler may escape.
+    const piece = (t) => t.split(/["'`\\]/).sort((a, b) => b.length - a.length)[0].slice(0, 90);
+    for (const a of ANSWERS) {
+      expect(entry, a.slug).toContain(a.question);
+      const texts = a.sections.flatMap((s) => s.blocks).flatMap((b) => [b, ...(b.items || [])]).map((b) => b.text).filter(Boolean);
+      for (const t of texts.slice(a === ANSWERS[0] ? 1 : 0)) expect(entry.includes(piece(t)), `${a.slug}: ${t}`).toBe(false);
+    }
+    const sample = passageKey(ANSWERS[0].sections[0].blocks[0].cites[0]);
+    // The Section 2 definitions are the glossary's, which every page's law list already carries.
+    for (const [key, words] of Object.entries(passages).filter(([k]) => !k.startsWith("S2("))) expect(entry.includes(piece(words)), key).toBe(key === sample);
   });
 
   it("keeps the situation sub-sections small", () => {

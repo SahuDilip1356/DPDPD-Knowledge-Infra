@@ -112,6 +112,6 @@ describe("e5, e8: where it is found", () => {
     expect(html).toContain('content="index, follow');
     expect(readPage("/act/section-12")).toContain("Right to correction and erasure of personal data");
     const xml = fs.readFileSync(new URL("../dist/sitemap.xml", import.meta.url), "utf8");
-    expect(xml.match(/<loc>/g)).toHaveLength(132);
+    expect(xml.match(/<loc>/g)).toHaveLength(133);
   });
 });

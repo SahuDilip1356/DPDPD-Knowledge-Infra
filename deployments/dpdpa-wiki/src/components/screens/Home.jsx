@@ -3,9 +3,10 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import PublicShell from "../marketing/PublicShell";
 import Search from "../home/Search";
 import WhenBand from "../law/WhenBand";
-import { citeLabel, passageText, Marked } from "../law/LawPanel";
+import { Marked, labelOf } from "../law/Marked";
 import DraftNote from "../law/DraftNote";
-import { ANSWERS, answerRoute, getAnswer, isDraft } from "../../data/answers";
+import { cards, sample } from "virtual:answers";
+import { answerRoute, isDraft } from "../../data/answers/links";
 import { QUESTIONS } from "../../data/homeContent";
 import { getProvision, displayLabel, routeFor, listGlossary } from "../../lib/law";
 import { passageStatus } from "../../lib/answers";
@@ -23,16 +24,15 @@ import "../../styles/front.css";
 /** The first sentence of an answer with the law it rests on, so the sample is approved wording. */
 function Sample() {
   const today = useToday();
-  const first = ANSWERS[0].sections[0].blocks[0];
-  const cite = first.cites[0];
+  const { cite, passage } = sample;
   const p = getProvision(cite.provision);
   return (
     <div className="home-sample">
-      {isDraft(ANSWERS[0].slug) && <DraftNote />}
+      {isDraft(sample.slug) && <DraftNote />}
       <h2>Every answer shows its source</h2>
-      <p className="home-sample-say">{first.text.split(/(?<=\.) /)[0]}</p>
-      <blockquote><Marked text={passageText(cite)} words={cite.words} /></blockquote>
-      <p className="home-sample-src">{citeLabel(cite)} of the Act. {passageStatus(p, today)}</p>
+      <p className="home-sample-say">{sample.text}</p>
+      <blockquote><Marked text={passage} words={cite.words} /></blockquote>
+      <p className="home-sample-src">{labelOf(cite, passage)} of the Act. {passageStatus(p, today)}</p>
     </div>
   );
 }
@@ -41,7 +41,7 @@ function Question({ q }) {
   if (q.answer) {
     return (
       <Link to={answerRoute(q.answer)} className="is-answered">
-        <span className="home-q">{getAnswer(q.answer).question}</span>
+        <span className="home-q">{cards.find((c) => c.slug === q.answer).question}</span>
         <span className="home-q-note">Answered in plain words</span>
       </Link>
     );

@@ -247,6 +247,13 @@ the law record and the approval.
   answer appears in search only when the reader types one of its own words, never for words in its
   title alone (Dilip, 28 December 2026)
 
+### AC14: A third question is answered, and the front page stays light
+- traces: G1, G2, G3
+- given: the approved answer "Can I take back my consent?" (evals-consent.md)
+- when: a reader opens it, finds it by search, or picks it on the front page
+- then: checks E1 to E12 in evals-consent.md hold; the other two answers keep their words and
+  approvals; the front page loads each answer's title only, plus its one sample sentence
+
 ## Non-functional
 
 - Largest paint within 2.5 seconds, layout shift at most 0.05 and total blocking time at most
@@ -256,7 +263,7 @@ the law record and the approval.
 
 ## Out of scope
 
-Answers to the other four questions, model-written answers, updates, cases, outside
+Answers to the other three questions, model-written answers, updates, cases, outside
 commentary, Hindi pages, search logging, confirming the Act's start dates.
 
 ## Replaces

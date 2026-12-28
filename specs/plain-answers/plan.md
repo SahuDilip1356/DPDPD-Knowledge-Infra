@@ -214,7 +214,7 @@ Reused as they are: `PublicShell`, `WhenBand`, `SituationPicker`, `headFor` and 
   reader review by an agent that has not read the code.
 
 ### T15: Add the deletion answer
-- status: in-progress
+- status: done
 - implements: AC13
 - depends_on: T13
 - files: src/data/answers/delete-my-data.json, src/data/answers/index.js, src/lib/answers.js, src/components/law/LawPanel.jsx, tests/deletion.test.js
@@ -225,3 +225,16 @@ Reused as they are: `PublicShell`, `WhenBand`, `SituationPicker`, `headFor` and 
 - notes: the hard part is the date note. STATUS is in every answer's fingerprint, so a Schedule is
   counted under its Rule and no template changes. Small edits also in search.js, search-words.json,
   questions.js, homeContent.js, Question.jsx and answer-passages.js.
+
+### T16: Add the consent answer
+- status: in-progress
+- implements: AC14
+- depends_on: T15
+- files: src/data/answers/take-back-consent.json, scripts/vite-content.mjs, src/components/screens/Home.jsx, src/lib/search.js, tests/consent.test.js
+- risk: tier1
+- size: M
+- complexity: 5
+- verify: cd deployments/dpdpa-wiki && npm run build && npx vitest run && bash tests/browser/plain-answers.sh
+- notes: the front page and search read virtual:answers, a list made from the approved records at
+  build time. Small edits also in LawPanel.jsx, Marked.jsx, links.js, search-words.json and
+  homeContent.js.
