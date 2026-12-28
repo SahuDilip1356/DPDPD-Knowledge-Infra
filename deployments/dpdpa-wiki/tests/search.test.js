@@ -41,14 +41,52 @@ describe("ac8: everyday searches reach the right place", () => {
     ["account number stolen", "/questions/personal-data-breach"],
     ["bank account number hacked", "/questions/personal-data-breach"],
     ["account number leaked", "/questions/personal-data-breach"],
-    ["correct my number", "/act/section-5"],
+    ["correct my number", "/act/section-12"],
     ["children's photos", "/act/section-9"],
     ["removal of chairperson", "/act/section-19"],
+    // "account", "phone number" and "company" say nothing about what the reader wants; the other word decides.
+    ["my account was breached", "/questions/personal-data-breach"],
+    ["my account was hacked", "/questions/personal-data-breach"],
+    ["account details leaked", "/questions/personal-data-breach"],
+    ["copy of my account data", "/act/section-11"],
+    ["account data without consent", "/act/section-6"],
+    ["complain about my account", "/act/section-13"],
+    ["child's account", "/act/section-9"],
+    ["correct my account details", "/act/section-12"],
+    ["remove consent", "/act/section-6"],
+    ["delete my phone number", "/questions/delete-my-data"],
+    ["phone number hatao", "/questions/delete-my-data"],
+    ["my phone number got leaked", "/questions/personal-data-breach"],
+    ["copy of my phone number", "/act/section-11"],
+    ["complain about my company", "/act/section-13"],
+    ["phone number", "/act/section-5"],
+    ["someone sold my phone number", "/act/section-5"],
+    ["shop wants my phone number", "/act/section-5"],
+    ["close my account", "/questions/delete-my-data"],
+    ["deactivate my account", "/questions/delete-my-data"],
+    ["account band karo", "/questions/delete-my-data"],
+    ["account hatao", "/questions/delete-my-data"],
+    ["company won't delete my data", "/questions/delete-my-data"],
+    ["erase my child's data", "/questions/delete-my-data"],
     // The public's words must not lead to the organisations page.
     ["app is using my data without consent", "/act/section-6"],
     ["small shop", "/for-organisations"],
     ["dukaan", "/for-organisations"]
   ])("%s", (typed, to) => expect(top(typed)?.to).toBe(to));
+
+  // Whatever thing is named, the intent decides: 14 things in 14 kinds of question.
+  it.each([
+    ["my X was breached", "/questions/personal-data-breach"], ["my X got leaked", "/questions/personal-data-breach"],
+    ["X hacked", "/questions/personal-data-breach"], ["X stolen", "/questions/personal-data-breach"],
+    ["copy of my X", "/act/section-11"], ["X used without consent", "/act/section-6"], ["withdraw consent for my X", "/act/section-6"],
+    ["complain about my X", "/act/section-13"], ["my child's X", "/act/section-9"],
+    ["delete my X", "/questions/delete-my-data"], ["erase my X", "/questions/delete-my-data"], ["remove my X", "/questions/delete-my-data"],
+    ["X delete karo", "/questions/delete-my-data"], ["X hatao", "/questions/delete-my-data"]
+  ])("any thing: %s", (t, to) => {
+    for (const x of ["account", "bank account", "number", "phone number", "photo", "photos", "email", "profile", "aadhaar", "records", "details", "messages", "app", "company"]) {
+      expect(top(t.replace("X", x))?.to, t.replace("X", x)).toBe(to);
+    }
+  });
 
   // The organisations page is for a search made up wholly of business words.
   it.each([

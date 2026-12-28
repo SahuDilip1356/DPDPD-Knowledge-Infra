@@ -14,6 +14,8 @@ import { citesOf } from "./answer-passages";
 
 const STOP = new Set("my am must a an the is was were i to of do does can what how if in on for about it me and or has have been by with when who where are that this from will be".split(" "));
 const COMMON = new Set("data personal section rule act law sec s".split(" "));
+// Said in every kind of question: they decide only when no other word finds anything.
+const WEAK = new Set("account phone number company ask".split(" "));
 const MOST_WORDS = 24;
 
 const split = (s) => s.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
@@ -73,7 +75,14 @@ export function find(typed, today = new Date()) {
   const text = String(typed).slice(0, 5000);
   const said = [...new Set(split(text))].filter((w) => !STOP.has(w));
   const telling = said.filter((w) => !COMMON.has(w));
-  const keys = (telling.length ? telling : said).slice(0, MOST_WORDS);
+  const words = telling.length ? telling : said;
+  const intent = rank(text, words.filter((w) => !WEAK.has(w)), today);
+  return intent.length ? intent : rank(text, words, today);
+}
+
+/** The entries that hold any of the words, best first. */
+function rank(text, words, today) {
+  const keys = words.slice(0, MOST_WORDS);
   if (!keys.length) return [];
   const label = named(text.slice(0, 200));
   const whole = keys.join(" ");
