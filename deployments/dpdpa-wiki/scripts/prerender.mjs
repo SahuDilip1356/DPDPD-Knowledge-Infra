@@ -66,6 +66,13 @@ function withRoute(route, html) {
   return preloads ? doc.replace("</head>", `  ${preloads}\n  </head>`) : doc;
 }
 
+/** A route's markup. React hides an error inside Suspense and leaves this marker: a blank page. */
+function renderPage(route) {
+  const html = render(route);
+  if (html.includes("<!--$!-->")) throw new Error("the page did not render");
+  return html;
+}
+
 const routes = publicRoutes();
 const SITE = "https://dpdpa.wiki";
 const today = new Date().toISOString().slice(0, 10);
@@ -74,7 +81,7 @@ let written = 0;
 for (const route of routes) {
   let html;
   try {
-    html = render(route);
+    html = renderPage(route);
   } catch (err) {
     console.error(`  ✗ ${route} — ${err.message}`);
     process.exitCode = 1;
@@ -125,7 +132,7 @@ fs.writeFileSync(path.join(dist, "sitemap.xml"), sitemap);
 // ── 404.html: a real not-found page with a 404 status from the host ──
 // Rendered from the /404 route (App maps it and the catch-all to NotFound).
 try {
-  const html404 = render("/404");
+  const html404 = renderPage("/404");
   const head404 = headFor("/404") || [
     "<title>Page not found | dpdpa.wiki</title>",
     '<meta name="robots" content="noindex" />',
@@ -142,7 +149,8 @@ try {
   fs.writeFileSync(path.join(dist, "404.html"), doc);
   console.log(`  ✓ ${"/404 → 404.html".padEnd(42)} ${String(html404.length).padStart(7)} bytes`);
 } catch (err) {
-  console.warn(`  ! 404.html not written — ${err.message}`);
+  console.error(`  ✗ /404 — ${err.message}`);
+  process.exitCode = 1;
 }
 
 // ── /workspace/index.html: the SPA document for the founder's workspace, noindex ──

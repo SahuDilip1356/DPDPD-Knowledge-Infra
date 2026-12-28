@@ -81,6 +81,23 @@ describe("e4: dates", () => {
   });
 });
 
+describe("e4: every Schedule to the Rules is read under each Rule it names", () => {
+  it.each([["SCH-FIRST", ["R4"]], ["SCH-SECOND", ["R5", "R16"]], ["SCH-THIRD", ["R8"]], ["SCH-FOURTH", ["R12"]], ["SCH-FIFTH", ["R18"]], ["SCH-SIXTH", ["R21"]], ["SCH-SEVENTH", ["R8", "R23"]]])("%s", (schedule, rules) => {
+    // The date sentence is written for two Rules, so a second one, not named by the Schedule, stands beside each.
+    const other = { ...getProvision("R1"), label: "R99", number: "99", in_force_from: getProvision(schedule).in_force_from };
+    const lines = (rule, moved = {}) => () => {
+      const section = { blocks: [{ cites: [{ provision: rule }, { provision: "R99" }, { provision: schedule }] }] };
+      const lookup = (l) => (l === "R99" ? other : { ...getProvision(l), ...(l === rule ? moved : {}) });
+      return statusLines({ kind: "answer", record: { sections: [section] }, section, today: before, lookup, name: displayLabel });
+    };
+    for (const r of rules) {
+      expect(lines(r), r).not.toThrow();
+      expect(lines(r, { in_force_from: "2030-01-01" }), r).toThrow(/does not start with a cited Rule/);
+    }
+    expect(lines("R2")).toThrow(/does not start with a cited Rule/);
+  });
+});
+
 describe("e5, e8: where it is found", () => {
   it("is on the front page, whose sample is still the breach answer", () => {
     const front = readPage("/");

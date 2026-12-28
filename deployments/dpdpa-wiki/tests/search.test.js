@@ -36,6 +36,14 @@ describe("ac8: everyday searches reach the right place", () => {
     ["remove my number", "/questions/delete-my-data"],
     ["photo hatao", "/questions/delete-my-data"],
     ["section 12", "/act/section-12"],
+    // Everyday nouns must not pull a leak, a correction or a child's photo to the deletion answer.
+    ["my bank account number got leaked", "/questions/personal-data-breach"],
+    ["account number stolen", "/questions/personal-data-breach"],
+    ["bank account number hacked", "/questions/personal-data-breach"],
+    ["account number leaked", "/questions/personal-data-breach"],
+    ["correct my number", "/act/section-5"],
+    ["children's photos", "/act/section-9"],
+    ["removal of chairperson", "/act/section-19"],
     // The public's words must not lead to the organisations page.
     ["app is using my data without consent", "/act/section-6"],
     ["small shop", "/for-organisations"],

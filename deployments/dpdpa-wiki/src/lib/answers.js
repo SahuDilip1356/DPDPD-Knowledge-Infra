@@ -41,7 +41,7 @@ const number = (label) => Number(label.replace(/\D/g, ""));
 function withoutSchedules(provisions) {
   const rules = provisions.filter((p) => p.kind === "rule");
   for (const s of provisions.filter((p) => p.kind === "rules-schedule")) {
-    const named = [...s.title.matchAll(/\b(\d+)\(\d+\)|\brules? (\d+)/g)].map((m) => Number(m[1] || m[2]));
+    const named = (s.title.replace(/\(\d+\)/g, "").match(/\d+/g) || []).map(Number);
     const mine = rules.filter((r) => named.includes(Number(r.number)));
     if (!mine.length || mine.some((r) => r.in_force_from !== s.in_force_from)) {
       throw new Error(`status template: ${s.label} does not start with a cited Rule`);
