@@ -56,7 +56,7 @@ function entries() {
     ...listProvisions().map((p) => entry({
       title: /schedule/i.test(p.title) ? p.title : `${displayLabel(p)}: ${p.title}`,
       kind: documentOf(p).short, to: routeFor(p), note: (today) => startLine(p, today), label: p.label
-    }, words[p.label])),
+    }, words[p.label])).map((e) => ({ ...e, withWords: split(words[`${e.label}-with`] || "") })),
     ...listGlossary().map((g) => entry({ title: g.term, kind: "Definition", to: `/glossary/${g.slug}`, note: () => g.clause }))
   ];
   return list;
@@ -95,6 +95,8 @@ function rank(text, words, today) {
       let score = 0;
       // An answer's own word counts in full, in its title or not.
       for (const k of keys) score += i < cards.length && hit(e.inWords, k) ? 4 : hit(e.inTitle, k) ? 3 : hit(e.inWords, k) ? 4 : 0;
+      // "Stop" or "close" adds to a provision only once one of its own words was typed.
+      if (score && e.withWords) for (const k of keys) if (hit(e.withWords, k)) score += 4;
       if (score && i < cards.length) score += 1; // a plain answer comes first on a tie
       if (label && e.label === label) score += 100;
       const name = e.inTitle.join(" ");

@@ -75,6 +75,12 @@ describe("ac8: everyday searches reach the right place", () => {
     ["small shop", "/for-organisations"],
     ["dukaan", "/for-organisations"],
     // Taking back consent (evals-consent.md, E6).
+    ["close my account and stop emails", "/questions/delete-my-data"],
+    ["get my closed account back", "/questions/delete-my-data"],
+    ["closed my account but they did not stop emails", "/questions/delete-my-data"],
+    ["close my account and revoke access", "/questions/delete-my-data"],
+    ["close my account and cancel my card", "/questions/delete-my-data"],
+    ["stop closing my account", "/questions/delete-my-data"],
     ["company did not stop breach", "/questions/personal-data-breach"],
     ["cancel my account after a breach", "/questions/personal-data-breach"],
     ["delete my data and stop calling me", "/questions/delete-my-data"],
@@ -126,6 +132,15 @@ describe("ac8: everyday searches reach the right place", () => {
   ])("the subject decides: %s", (subject, to) => {
     for (const verb of ["stop", "cancel", "remove", "withdraw", "revoke", "withdrawal", "wapas", "take back"]) {
       for (const t of [`${verb} ${subject}`, `${verb} my ${subject} please`, `${subject} ${verb}`]) expect(top(t)?.to, t).toBe(to);
+    }
+  });
+
+  // Two action words together say nothing about a complaint until one is mentioned.
+  it("complaints need a complaint word", () => {
+    const actions = ["stop", "back", "cancel", "remove", "withdraw", "revoke", "wapas", "close", "closed", "closing"];
+    for (const a of actions) for (const b of actions) {
+      expect(top(`${a} ${b} account`)?.to, `${a} ${b}`).not.toBe("/act/section-13");
+      expect(top(`${a} ${b} complaint`)?.to, `${a} ${b} complaint`).toBe("/act/section-13");
     }
   });
 
