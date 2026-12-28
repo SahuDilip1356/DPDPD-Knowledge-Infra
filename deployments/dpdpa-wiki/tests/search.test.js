@@ -77,6 +77,14 @@ describe("ac8: everyday searches reach the right place", () => {
     ["small shop", "/for-organisations"],
     ["dukaan", "/for-organisations"],
     // Taking back consent (evals-consent.md, E6).
+    ["can i get my money back", "/questions/personal-data-breach"],
+    ["paisa wapas", "/questions/personal-data-breach"],
+    ["lost my data how to get it back", "/questions/personal-data-breach"],
+    ["compensation if they do not stop", "/questions/personal-data-breach"],
+    ["company lost my data can i cancel my account", "/questions/personal-data-breach"],
+    ["cancel order refund", "/questions/personal-data-breach"],
+    ["section 12 complaint", "/act/section-12"],
+    ["rule 7 delete", "/rules/rule-7"],
     ["right to withdraw", "/questions/take-back-consent"],
     ["do i have the right to withdraw", "/questions/take-back-consent"],
     ["do i have the right to stop using my data", "/questions/take-back-consent"],
@@ -146,6 +154,14 @@ describe("ac8: everyday searches reach the right place", () => {
           for (const t of [`${x} ${y}`, `${y} my ${x}`]) expect(top(t)?.to, t).toBe(first.to);
         }
       }));
+    });
+    it("gives every word an answer owns a place in the order", () => {
+      // Too general to decide alone: they give way to any subject typed with them.
+      const general = new Set("data notice tell told 72 hours seventy-two".split(" "));
+      for (const a of ANSWERS) {
+        const placed = topics.filter((t) => t.to === `/questions/${a.slug}`).flatMap((t) => `${t.any} ${t.with || ""}`.split(" "));
+        expect(words[a.slug].split(" ").filter((w) => !placed.includes(w) && !general.has(w)), a.slug).toEqual([]);
+      }
     });
     it("uses only words the answer owns, and pages that exist", () => {
       for (const t of topics) {
