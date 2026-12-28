@@ -2,6 +2,8 @@
 import { describe, it, expect } from "vitest";
 import fs from "node:fs";
 import { find, clip } from "../src/lib/search.js";
+import words from "../src/data/search-words.json";
+import { ANSWERS } from "../src/data/answers/index.js";
 
 const today = new Date("2026-12-27T06:00:00Z");
 const top = (typed) => find(typed, today)[0];
@@ -71,8 +73,27 @@ describe("ac8: everyday searches reach the right place", () => {
     // The public's words must not lead to the organisations page.
     ["app is using my data without consent", "/act/section-6"],
     ["small shop", "/for-organisations"],
-    ["dukaan", "/for-organisations"]
+    ["dukaan", "/for-organisations"],
+    // A plain answer needs one of its own words: its title also holds "ask" and "company".
+    ["what data does the company have", "/act/section-11"],
+    ["what does the company know about me", "/act/section-11"],
+    ["which company has my data", "/act/section-11"],
+    ["company", "/act/section-11"],
+    ["who can I ask", "/act/section-11"],
+    ["company sold my number", "/act/section-5"],
+    ["account closed but data kept", "/questions/delete-my-data"],
+    ["close the complaint", "/act/section-13"],
+    ["breached", "/questions/personal-data-breach"]
   ])("%s", (typed, to) => expect(top(typed)?.to).toBe(to));
+
+  // Dilip's rule, 28 December 2026: an answer's title alone never brings it up. Holds for every answer added later.
+  it.each(ANSWERS.map((a) => [a.slug, a.question]))("own words only: %s", (slug, question) => {
+    const own = words[slug].split(" ");
+    const others = question.toLowerCase().split(/[^a-z]+/).filter((w) => w && !own.some((o) => o === w || (w.length > 3 && o.startsWith(w))));
+    expect(others.length).toBeGreaterThan(3);
+    for (const t of [...others, others.join(" ")]) expect(find(t, today).map((x) => x.to), t).not.toContain(`/questions/${slug}`);
+    expect(top(question).to).toBe(`/questions/${slug}`);
+  });
 
   // Whatever thing is named, the intent decides: 14 things in 14 kinds of question.
   it.each([

@@ -243,7 +243,9 @@ the law record and the approval.
 - given: the approved answer "Can I ask a company to delete my data?" (evals-deletion.md)
 - when: a reader opens it, finds it by search, or picks it on the front page
 - then: checks E1 to E11 in evals-deletion.md hold; the breach answer keeps its words and its
-  approval; a cited Schedule to the Rules follows the start date of the Rule that brings it in
+  approval; a cited Schedule to the Rules follows the start date of the Rule that brings it in; a plain
+  answer appears in search only when the reader types one of its own words, never for words in its
+  title alone (Dilip, 28 December 2026)
 
 ## Non-functional
 

@@ -90,6 +90,8 @@ function rank(text, words, today) {
   return entries()
     .map((e, i) => {
       if (e.fits && !e.fits(text)) return { e, score: 0, i };
+      // A plain answer needs one of its own words: its title also holds words such as "ask" and "company".
+      if (i < ANSWERS.length && !keys.some((k) => hit(e.inWords, k))) return { e, score: 0, i };
       let score = 0;
       for (const k of keys) score += hit(e.inTitle, k) ? 3 : hit(e.inWords, k) ? 4 : 0;
       if (score && i < ANSWERS.length) score += 1; // a plain answer comes first on a tie
