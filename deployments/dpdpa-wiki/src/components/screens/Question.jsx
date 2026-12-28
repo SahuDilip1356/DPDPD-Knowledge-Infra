@@ -177,9 +177,13 @@ function Answer({ record }) {
   );
 }
 
-/** The Act before the Rules, then by number, then by sub-section or clause. */
+/** The Act, the Rules, then the Rules’ Schedules; then by number, then by sub-section or clause. */
 function inLawOrder(a, b) {
-  const key = (c) => [c.provision[0] === "S" ? 0 : 1, Number(c.provision.slice(1)), Number(c.unit || 0), c.clause || ""];
+  const kinds = ["section", "act-schedule", "rule", "rules-schedule"];
+  const key = (c) => {
+    const p = getProvision(c.provision);
+    return [kinds.indexOf(p.kind), Number(p.number) || 0, Number(c.unit || 0), c.clause || ""];
+  };
   const [x, y] = [key(a), key(b)];
   for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] - y[i];
   return a.unit ? 0 : x[3].localeCompare(y[3]);

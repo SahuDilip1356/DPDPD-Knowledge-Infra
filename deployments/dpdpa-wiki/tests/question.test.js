@@ -6,7 +6,7 @@ import record from "../src/data/answers/personal-data-breach.json";
 import passages from "../src/data/answers/passages.json";
 import { readPage, bodyText, title, meta, canonical, jsonLd, DIST } from "./helpers/dist.js";
 import { isDraft } from "../src/data/answers/index.js";
-import { citesOf } from "../src/lib/answer-passages.js";
+import { citesOf, passageKey } from "../src/lib/answer-passages.js";
 
 const route = "/questions/personal-data-breach";
 const html = readPage(route);
@@ -32,7 +32,7 @@ describe("ac3: the answer is complete without a script", () => {
     }
   });
   it("shows every cited passage whole, each label linking to its own", () => {
-    for (const [key, words] of Object.entries(passages)) expect(text, key).toContain(squash(words));
+    for (const key of new Set(citesOf(record).map(passageKey))) expect(text, key).toContain(squash(passages[key]));
     const links = [...html.matchAll(/<a class="law-cite"[^>]* href="#([^"]+)"/g)].map((m) => m[1]);
     expect(links).toHaveLength(citesOf(record).length);
     for (const id of links) expect(html, id).toContain(`id="${id}"`);

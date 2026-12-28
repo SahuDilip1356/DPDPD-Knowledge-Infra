@@ -41,6 +41,17 @@ export function clauseText(text, letter) {
   return text.slice(starts[i][1], starts[i + 1]?.[1] ?? text.length).trim().replace(/;? (?:and|or)$/, ";");
 }
 
+/** The clause of an unnumbered provision a phrase sits in: "f" for Section 7(f); or null. */
+export function clauseOf(text, words) {
+  for (let code = 97; code <= 122; code++) {
+    const letter = String.fromCharCode(code);
+    const clause = clauseText(text, letter);
+    if (clause === null) return null;
+    if (clause.includes(words)) return letter;
+  }
+  return null;
+}
+
 /** { text } for the passage a citation opens, or { error }. */
 export function passageFor(cite, byLabel, glossary) {
   const p = byLabel.get(cite.provision);

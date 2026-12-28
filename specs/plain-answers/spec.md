@@ -238,6 +238,15 @@ the law record and the approval.
   their tap area; text contrast is at least 4.5 to 1; every control is named; nothing moves
   when reduced motion is on
 
+### AC13: A second question is answered the same way
+- traces: G1, G2, G3
+- given: the approved answer "Can I ask a company to delete my data?" (evals-deletion.md)
+- when: a reader opens it, finds it by search, or picks it on the front page
+- then: checks E1 to E11 in evals-deletion.md hold; the breach answer keeps its words and its
+  approval; a cited Schedule to the Rules follows the start date of the Rule that brings it in; a plain
+  answer appears in search only when the reader types one of its own words, never for words in its
+  title alone (Dilip, 28 December 2026)
+
 ## Non-functional
 
 - Largest paint within 2.5 seconds, layout shift at most 0.05 and total blocking time at most
@@ -247,7 +256,7 @@ the law record and the approval.
 
 ## Out of scope
 
-Answers to the other five questions, model-written answers, updates, cases, outside
+Answers to the other four questions, model-written answers, updates, cases, outside
 commentary, Hindi pages, search logging, confirming the Act's start dates.
 
 ## Replaces

@@ -212,3 +212,16 @@ Reused as they are: `PublicShell`, `WhenBand`, `SituationPicker`, `headFor` and 
 - verify: bash ~/.claude/skills/sd-design/scripts/gate.sh <preview address>/questions/personal-data-breach --mode read --agent claude-code
 - notes: also the other two pages, all browser checks, a screen reader pass, and a first-time
   reader review by an agent that has not read the code.
+
+### T15: Add the deletion answer
+- status: in-progress
+- implements: AC13
+- depends_on: T13
+- files: src/data/answers/delete-my-data.json, src/data/answers/index.js, src/lib/answers.js, src/components/law/LawPanel.jsx, tests/deletion.test.js
+- risk: tier1
+- size: M
+- complexity: 5
+- verify: cd deployments/dpdpa-wiki && npm run build && npx vitest run && bash tests/browser/plain-answers.sh
+- notes: the hard part is the date note. STATUS is in every answer's fingerprint, so a Schedule is
+  counted under its Rule and no template changes. Small edits also in search.js, search-words.json,
+  questions.js, homeContent.js, Question.jsx and answer-passages.js.

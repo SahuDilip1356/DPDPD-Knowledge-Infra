@@ -33,9 +33,26 @@ const fill = (template, values) => template.replace(/\{(\w+)\}/g, (_, k) => {
 const list = (names) => (names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`);
 const number = (label) => Number(label.replace(/\D/g, ""));
 
+/**
+ * A Schedule to the Rules starts with the Rule that brings it in ("see rule
+ * 8(3)"), so the Rule's sentence speaks for it. Naming it apart would need new
+ * templates, and so a new approval of every answer.
+ */
+function withoutSchedules(provisions) {
+  const rules = provisions.filter((p) => p.kind === "rule");
+  for (const s of provisions.filter((p) => p.kind === "rules-schedule")) {
+    const named = (s.title.replace(/\(\d+\)/g, "").match(/\d+/g) || []).map(Number);
+    const mine = rules.filter((r) => named.includes(Number(r.number)));
+    if (!mine.length || mine.some((r) => r.in_force_from !== s.in_force_from)) {
+      throw new Error(`status template: ${s.label} does not start with a cited Rule`);
+    }
+  }
+  return provisions.filter((p) => p.kind !== "rules-schedule");
+}
+
 /** The provisions a set of citations rests on: each once, in the law's own order. */
 function provisionsOf(cites, lookup) {
-  return [...new Set(cites.map((c) => c.provision))].sort((a, b) => number(a) - number(b)).map(lookup);
+  return withoutSchedules([...new Set(cites.map((c) => c.provision))].map(lookup)).sort((a, b) => number(a.label) - number(b.label));
 }
 
 /** One sentence per start date: "Section 8 and Section 13 apply from …". */

@@ -2,6 +2,8 @@
 import { describe, it, expect } from "vitest";
 import fs from "node:fs";
 import { find, clip } from "../src/lib/search.js";
+import words from "../src/data/search-words.json";
+import { ANSWERS } from "../src/data/answers/index.js";
 
 const today = new Date("2026-12-27T06:00:00Z");
 const top = (typed) => find(typed, today)[0];
@@ -14,7 +16,7 @@ describe("ac8: everyday searches reach the right place", () => {
     ["will I get compensation", "/questions/personal-data-breach"],
     ["72 hours", "/questions/personal-data-breach"],
     ["section 6", "/act/section-6"],
-    ["delete my data", "/act/section-12"],
+    ["delete my data", "/questions/delete-my-data"],
     ["withdraw consent", "/act/section-6"],
     ["child data", "/act/section-9"],
     ["is this law applicable now", "/#when"],
@@ -23,19 +25,89 @@ describe("ac8: everyday searches reach the right place", () => {
     ["consent manager", "/glossary/consent-manager"],
     // The front page's own questions, typed as they are written.
     ["What happens if my personal data is breached?", "/questions/personal-data-breach"],
-    ["Can I ask a company to delete my data?", "/act/section-12"],
+    ["Can I ask a company to delete my data?", "/questions/delete-my-data"],
     ["Can I take back my consent?", "/act/section-6"],
     ["What can I ask a company about my data?", "/act/section-11"],
     ["What protects a child’s data?", "/act/section-9"],
     ["Where do I complain?", "/act/section-13"],
     // What the first-time reader typed.
     ["bank ne data leak kiya paisa milega kya", "/questions/personal-data-breach"],
-    ["mera data delete karo", "/act/section-12"],
+    ["mera data delete karo", "/questions/delete-my-data"],
+    ["delete my account", "/questions/delete-my-data"],
+    ["erase my data", "/questions/delete-my-data"],
+    ["remove my number", "/questions/delete-my-data"],
+    ["photo hatao", "/questions/delete-my-data"],
+    ["section 12", "/act/section-12"],
+    // Everyday nouns must not pull a leak, a correction or a child's photo to the deletion answer.
+    ["my bank account number got leaked", "/questions/personal-data-breach"],
+    ["account number stolen", "/questions/personal-data-breach"],
+    ["bank account number hacked", "/questions/personal-data-breach"],
+    ["account number leaked", "/questions/personal-data-breach"],
+    ["correct my number", "/act/section-12"],
+    ["children's photos", "/act/section-9"],
+    ["removal of chairperson", "/act/section-19"],
+    // "account", "phone number" and "company" say nothing about what the reader wants; the other word decides.
+    ["my account was breached", "/questions/personal-data-breach"],
+    ["my account was hacked", "/questions/personal-data-breach"],
+    ["account details leaked", "/questions/personal-data-breach"],
+    ["copy of my account data", "/act/section-11"],
+    ["account data without consent", "/act/section-6"],
+    ["complain about my account", "/act/section-13"],
+    ["child's account", "/act/section-9"],
+    ["correct my account details", "/act/section-12"],
+    ["remove consent", "/act/section-6"],
+    ["delete my phone number", "/questions/delete-my-data"],
+    ["phone number hatao", "/questions/delete-my-data"],
+    ["my phone number got leaked", "/questions/personal-data-breach"],
+    ["copy of my phone number", "/act/section-11"],
+    ["complain about my company", "/act/section-13"],
+    ["phone number", "/act/section-5"],
+    ["someone sold my phone number", "/act/section-5"],
+    ["shop wants my phone number", "/act/section-5"],
+    ["close my account", "/questions/delete-my-data"],
+    ["deactivate my account", "/questions/delete-my-data"],
+    ["account band karo", "/questions/delete-my-data"],
+    ["account hatao", "/questions/delete-my-data"],
+    ["company won't delete my data", "/questions/delete-my-data"],
+    ["erase my child's data", "/questions/delete-my-data"],
     // The public's words must not lead to the organisations page.
     ["app is using my data without consent", "/act/section-6"],
     ["small shop", "/for-organisations"],
-    ["dukaan", "/for-organisations"]
+    ["dukaan", "/for-organisations"],
+    // A plain answer needs one of its own words: its title also holds "ask" and "company".
+    ["what data does the company have", "/act/section-11"],
+    ["what does the company know about me", "/act/section-11"],
+    ["which company has my data", "/act/section-11"],
+    ["company", "/act/section-11"],
+    ["who can I ask", "/act/section-11"],
+    ["company sold my number", "/act/section-5"],
+    ["account closed but data kept", "/questions/delete-my-data"],
+    ["close the complaint", "/act/section-13"],
+    ["breached", "/questions/personal-data-breach"]
   ])("%s", (typed, to) => expect(top(typed)?.to).toBe(to));
+
+  // Dilip's rule, 28 December 2026: an answer's title alone never brings it up. Holds for every answer added later.
+  it.each(ANSWERS.map((a) => [a.slug, a.question]))("own words only: %s", (slug, question) => {
+    const own = words[slug].split(" ");
+    const others = question.toLowerCase().split(/[^a-z]+/).filter((w) => w && !own.some((o) => o === w || (w.length > 3 && o.startsWith(w))));
+    expect(others.length).toBeGreaterThan(3);
+    for (const t of [...others, others.join(" ")]) expect(find(t, today).map((x) => x.to), t).not.toContain(`/questions/${slug}`);
+    expect(top(question).to).toBe(`/questions/${slug}`);
+  });
+
+  // Whatever thing is named, the intent decides: 14 things in 14 kinds of question.
+  it.each([
+    ["my X was breached", "/questions/personal-data-breach"], ["my X got leaked", "/questions/personal-data-breach"],
+    ["X hacked", "/questions/personal-data-breach"], ["X stolen", "/questions/personal-data-breach"],
+    ["copy of my X", "/act/section-11"], ["X used without consent", "/act/section-6"], ["withdraw consent for my X", "/act/section-6"],
+    ["complain about my X", "/act/section-13"], ["my child's X", "/act/section-9"],
+    ["delete my X", "/questions/delete-my-data"], ["erase my X", "/questions/delete-my-data"], ["remove my X", "/questions/delete-my-data"],
+    ["X delete karo", "/questions/delete-my-data"], ["X hatao", "/questions/delete-my-data"]
+  ])("any thing: %s", (t, to) => {
+    for (const x of ["account", "bank account", "number", "phone number", "photo", "photos", "email", "profile", "aadhaar", "records", "details", "messages", "app", "company"]) {
+      expect(top(t.replace("X", x))?.to, t.replace("X", x)).toBe(to);
+    }
+  });
 
   // The organisations page is for a search made up wholly of business words.
   it.each([

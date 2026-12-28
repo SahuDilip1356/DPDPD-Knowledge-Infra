@@ -5,7 +5,8 @@ import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { passageFor, clauseText, passageKey } from "../src/lib/answer-passages.js";
+import { answerFiles, readAnswer } from "../scripts/build-answer-passages.mjs";
+import { passageFor, clauseText, passageKey, citesOf } from "../src/lib/answer-passages.js";
 import { getProvision } from "../src/lib/law.js";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -14,7 +15,7 @@ const record = read("src/data/answers/personal-data-breach.json");
 const passages = read("src/data/answers/passages.json");
 const law = new Map(read("src/data/law/provisions.json").provisions.map((p) => [p.label, p]));
 const glossary = read("src/data/law/glossary.json");
-const cites = record.sections.flatMap((s) => s.blocks).flatMap((b) => [...(b.cites || []), ...(b.items || []).flatMap((i) => i.cites)]);
+const cites = answerFiles().map(readAnswer).flatMap(citesOf);
 
 const plant = (name, value) => {
   const p = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "ans-")), name);
