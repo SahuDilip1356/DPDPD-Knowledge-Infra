@@ -50,6 +50,7 @@ Dilip chose this on 28 December 2026, after the same kind of search fault surviv
 
 - "Get my data back" opens the new answer, because it holds the word "back".
 - "Cancel order" and "cancel penalty" open the deletion answer.
+- "Can I withdraw consent and get my money back" opens the breach answer first, then the new one.
 - "Can a company take my data" opened Section 35 in the trial. As built, it opens Section 11.
 
 ## After the build

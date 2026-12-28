@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "npm run check:citations && npm run check:approval && npm run build:client && npm run build:ssr && npm run prerender",
+    "build": "npm run check:citations && npm run check:approval && npm run check:dates && npm run build:client && npm run build:ssr && npm run prerender",
     "lint": "oxlint",
     "preview": "vite preview",
     "build:client": "vite build",
@@ -13,6 +13,7 @@
     "prerender": "node scripts/prerender.mjs",
     "test": "vitest run",
     "check:citations": "node scripts/check-citations.mjs",
+    "check:dates": "node scripts/check-law-dates.mjs",
     "check:approval": "node scripts/check-answer-approval.mjs",
     "sync:law": "node scripts/sync-law.mjs"
   },
