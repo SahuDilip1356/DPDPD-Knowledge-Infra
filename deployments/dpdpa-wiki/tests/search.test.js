@@ -3,6 +3,8 @@ import { describe, it, expect } from "vitest";
 import fs from "node:fs";
 import { find, clip } from "../src/lib/search.js";
 import words from "../src/data/search-words.json";
+import { listProvisions, listGlossary, routeFor } from "../src/lib/law.js";
+import topics from "../src/data/search-topics.json";
 import { ANSWERS } from "../src/data/answers/index.js";
 
 const today = new Date("2026-12-27T06:00:00Z");
@@ -17,7 +19,7 @@ describe("ac8: everyday searches reach the right place", () => {
     ["72 hours", "/questions/personal-data-breach"],
     ["section 6", "/act/section-6"],
     ["delete my data", "/questions/delete-my-data"],
-    ["withdraw consent", "/act/section-6"],
+    ["withdraw consent", "/questions/take-back-consent"],
     ["child data", "/act/section-9"],
     ["is this law applicable now", "/#when"],
     ["rule 7", "/rules/rule-7"],
@@ -26,7 +28,7 @@ describe("ac8: everyday searches reach the right place", () => {
     // The front page's own questions, typed as they are written.
     ["What happens if my personal data is breached?", "/questions/personal-data-breach"],
     ["Can I ask a company to delete my data?", "/questions/delete-my-data"],
-    ["Can I take back my consent?", "/act/section-6"],
+    ["Can I take back my consent?", "/questions/take-back-consent"],
     ["What can I ask a company about my data?", "/act/section-11"],
     ["What protects a child’s data?", "/act/section-9"],
     ["Where do I complain?", "/act/section-13"],
@@ -55,7 +57,7 @@ describe("ac8: everyday searches reach the right place", () => {
     ["complain about my account", "/act/section-13"],
     ["child's account", "/act/section-9"],
     ["correct my account details", "/act/section-12"],
-    ["remove consent", "/act/section-6"],
+    ["remove consent", "/questions/take-back-consent"],
     ["delete my phone number", "/questions/delete-my-data"],
     ["phone number hatao", "/questions/delete-my-data"],
     ["my phone number got leaked", "/questions/personal-data-breach"],
@@ -74,6 +76,49 @@ describe("ac8: everyday searches reach the right place", () => {
     ["app is using my data without consent", "/act/section-6"],
     ["small shop", "/for-organisations"],
     ["dukaan", "/for-organisations"],
+    // Taking back consent (evals-consent.md, E6).
+    ["can i get my money back", "/questions/personal-data-breach"],
+    ["paisa wapas", "/questions/personal-data-breach"],
+    ["lost my data how to get it back", "/questions/personal-data-breach"],
+    ["compensation if they do not stop", "/questions/personal-data-breach"],
+    ["company lost my data can i cancel my account", "/questions/personal-data-breach"],
+    ["cancel order refund", "/questions/personal-data-breach"],
+    ["section 12 complaint", "/act/section-12"],
+    ["rule 7 delete", "/rules/rule-7"],
+    ["right to withdraw", "/questions/take-back-consent"],
+    ["do i have the right to withdraw", "/questions/take-back-consent"],
+    ["do i have the right to stop using my data", "/questions/take-back-consent"],
+    ["right to stop emails", "/questions/take-back-consent"],
+    ["right to cancel my account", "/questions/delete-my-data"],
+    ["right to stop after a breach", "/questions/personal-data-breach"],
+    ["unsubscribe me and note my complaint", "/act/section-13"],
+    ["personal data breach", "/questions/personal-data-breach"],
+    ["close my account and stop emails", "/questions/delete-my-data"],
+    ["get my closed account back", "/questions/delete-my-data"],
+    ["closed my account but they did not stop emails", "/questions/delete-my-data"],
+    ["close my account and revoke access", "/questions/delete-my-data"],
+    ["close my account and cancel my card", "/questions/delete-my-data"],
+    ["stop closing my account", "/questions/delete-my-data"],
+    ["company did not stop breach", "/questions/personal-data-breach"],
+    ["cancel my account after a breach", "/questions/personal-data-breach"],
+    ["delete my data and stop calling me", "/questions/delete-my-data"],
+    ["delete my account and unsubscribe me", "/questions/delete-my-data"],
+    ["complaint withdrawal", "/act/section-13"],
+    ["I have withdrawn my consent", "/questions/take-back-consent"],
+    ["consent revoked", "/questions/take-back-consent"],
+    ["can a company take my data", "/act/section-11"],
+    ["closing my complaint", "/act/section-13"],
+    ["withdraw my consent", "/questions/take-back-consent"],
+    ["take back consent", "/questions/take-back-consent"],
+    ["revoke consent", "/questions/take-back-consent"],
+    ["cancel my consent", "/questions/take-back-consent"],
+    ["consent wapas", "/questions/take-back-consent"],
+    ["unsubscribe", "/questions/take-back-consent"],
+    ["stop using my data", "/questions/take-back-consent"],
+    ["consent", "/act/section-6"],
+    ["cancel my account", "/questions/delete-my-data"],
+    ["withdraw complaint", "/act/section-13"],
+    ["take a complaint to the board", "/act/section-13"],
     // A plain answer needs one of its own words: its title also holds "ask" and "company".
     ["what data does the company have", "/act/section-11"],
     ["what does the company know about me", "/act/section-11"],
@@ -95,11 +140,74 @@ describe("ac8: everyday searches reach the right place", () => {
     expect(top(question).to).toBe(`/questions/${slug}`);
   });
 
+  // Dilip's choice, 28 December 2026: subjects are asked in a fixed order and the first that fits wins.
+  describe("the fixed order", () => {
+    const say = (t) => t.any.split(" ").flatMap((w) => (t.with ? t.with.split(" ").map((x) => `${w} ${x}`) : [w]));
+    it("puts each subject's page first for each of its words, whatever else is typed with it", () => {
+      for (const t of topics) for (const w of say(t)) for (const s of ["", " my account", " my right to", " the company", " my child photo", " penalty notice"]) expect(top(w + s)?.to, w + s).toBe(t.to);
+    });
+    it("lets the earlier subject win for every pair of words, in either order", () => {
+      topics.forEach((a, i) => topics.slice(i + 1).forEach((b) => {
+        for (const x of say(a)) for (const y of say(b)) {
+          // "consent" with an action word is a subject of its own, asked before the action words.
+          const first = topics.find((t) => say(t).some((w) => w.split(" ").every((p) => `${x} ${y}`.split(" ").includes(p))));
+          for (const t of [`${x} ${y}`, `${y} my ${x}`]) expect(top(t)?.to, t).toBe(first.to);
+        }
+      }));
+    });
+    it("gives every word an answer owns a place in the order", () => {
+      // Too general to decide alone: they give way to any subject typed with them.
+      const general = new Set("data notice tell told 72 hours seventy-two".split(" "));
+      for (const a of ANSWERS) {
+        const placed = topics.filter((t) => t.to === `/questions/${a.slug}`).flatMap((t) => `${t.any} ${t.with || ""}`.split(" "));
+        expect(words[a.slug].split(" ").filter((w) => !placed.includes(w) && !general.has(w)), a.slug).toEqual([]);
+      }
+    });
+    it("uses only words the answer owns, and pages that exist", () => {
+      for (const t of topics) {
+        const slug = t.to.startsWith("/questions/") && t.to.split("/").pop();
+        if (slug) for (const w of (t.with || t.any).split(" ")) expect(words[slug].split(" "), `${slug}: ${w}`).toContain(w);
+      }
+      expect(new Set(topics.map((t) => t.to))).toEqual(new Set([...ANSWERS.map((a) => `/questions/${a.slug}`), "/act/section-13"]));
+    });
+  });
+
+  it("opens a page whose full title is typed, whatever subject its words suggest", () => {
+    // "Definitions" and other one-word titles stay open to better matches.
+    for (const p of listProvisions().filter((x) => x.title.includes(" "))) {
+      const same = listProvisions().filter((x) => x.title === p.title).map(routeFor);
+      expect(same, p.title).toContain(top(p.title)?.to);
+    }
+    for (const q of ["Power to remove difficulties", "intimation of personal data breach."]) expect(top(q).to, q).toMatch(/section-43|rule-7/);
+  });
+
+  // Words such as "stop" and "cancel" go with many subjects: the subject decides.
+  it.each([
+    ["breach", "/questions/personal-data-breach"], ["breached", "/questions/personal-data-breach"], ["leak", "/questions/personal-data-breach"],
+    ["leaked", "/questions/personal-data-breach"], ["hacked", "/questions/personal-data-breach"], ["stolen", "/questions/personal-data-breach"],
+    ["delete", "/questions/delete-my-data"], ["erase", "/questions/delete-my-data"], ["deletion", "/questions/delete-my-data"],
+    ["complaint", "/act/section-13"], ["grievance", "/act/section-13"], ["shikayat", "/act/section-13"],
+    ["consent", "/questions/take-back-consent"]
+  ])("the subject decides: %s", (subject, to) => {
+    for (const verb of ["stop", "cancel", "remove", "withdraw", "revoke", "withdrawal", "wapas", "take back"]) {
+      for (const t of [`${verb} ${subject}`, `${verb} my ${subject} please`, `${subject} ${verb}`]) expect(top(t)?.to, t).toBe(to);
+    }
+  });
+
+  // Two action words together say nothing about a complaint until one is mentioned.
+  it("complaints need a complaint word", () => {
+    const actions = ["stop", "back", "cancel", "remove", "withdraw", "revoke", "wapas", "close", "closed", "closing"];
+    for (const a of actions) for (const b of actions) {
+      expect(top(`${a} ${b} account`)?.to, `${a} ${b}`).not.toBe("/act/section-13");
+      expect(top(`${a} ${b} complaint`)?.to, `${a} ${b} complaint`).toBe("/act/section-13");
+    }
+  });
+
   // Whatever thing is named, the intent decides: 14 things in 14 kinds of question.
   it.each([
     ["my X was breached", "/questions/personal-data-breach"], ["my X got leaked", "/questions/personal-data-breach"],
     ["X hacked", "/questions/personal-data-breach"], ["X stolen", "/questions/personal-data-breach"],
-    ["copy of my X", "/act/section-11"], ["X used without consent", "/act/section-6"], ["withdraw consent for my X", "/act/section-6"],
+    ["copy of my X", "/act/section-11"], ["X used without consent", "/act/section-6"], ["withdraw consent for my X", "/questions/take-back-consent"],
     ["complain about my X", "/act/section-13"], ["my child's X", "/act/section-9"],
     ["delete my X", "/questions/delete-my-data"], ["erase my X", "/questions/delete-my-data"], ["remove my X", "/questions/delete-my-data"],
     ["X delete karo", "/questions/delete-my-data"], ["X hatao", "/questions/delete-my-data"]

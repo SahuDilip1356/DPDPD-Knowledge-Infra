@@ -1,0 +1,457 @@
+{
+ "slug": "take-back-consent",
+ "question": "Can I take back my consent?",
+ "sections": [
+  {
+   "id": "short",
+   "heading": "The short answer",
+   "blocks": [
+    {
+     "kind": "paragraph",
+     "lead": true,
+     "text": "Yes, at any time, if the organisation uses your data because you agreed to it. Unless an exemption applies, taking your consent back must be about as easy as giving it was.",
+     "cites": [
+      {
+       "provision": "S6",
+       "unit": "4",
+       "words": "the right to withdraw her consent at any time, with the ease of doing so being comparable to the ease with which such consent was given"
+      },
+      {
+       "provision": "S17",
+       "unit": "1",
+       "words": "The provisions of Chapter II, except sub-sections (1) and (5) of section 8"
+      }
+     ]
+    },
+    {
+     "kind": "paragraph",
+     "lead": true,
+     "text": "The organisation must then stop using your data within a reasonable time, and must delete it, unless one of the exceptions below applies.",
+     "cites": [
+      {
+       "provision": "S6",
+       "unit": "6",
+       "words": "within a reasonable time, cease and cause its Data Processors to cease processing the personal data"
+      },
+      {
+       "provision": "S8",
+       "unit": "7",
+       "clause": "a",
+       "words": "erase personal data, upon the Data Principal withdrawing her consent"
+      }
+     ]
+    },
+    {
+     "kind": "paragraph",
+     "lead": true,
+     "text": "Deletion may not be immediate. The Rules make organisations keep personal data for at least one year after each use of it, even if you delete your account.",
+     "cites": [
+      {
+       "provision": "R8",
+       "unit": "3",
+       "words": "for a minimum period of one year from the date of such processing"
+      }
+     ]
+    },
+    {
+     "kind": "when",
+     "status": "answer"
+    }
+   ]
+  },
+  {
+   "id": "how",
+   "heading": "How to take it back",
+   "blocks": [
+    {
+     "kind": "paragraph",
+     "strong": "Look at what you were shown when you agreed.",
+     "text": "Unless an exemption applies, the notice you get with a request for consent must tell you how to take your consent back. The request must also give a contact for using your rights.",
+     "cites": [
+      {
+       "provision": "S5",
+       "unit": "1",
+       "words": "the manner in which she may exercise her rights under sub-section (4) of section 6"
+      },
+      {
+       "provision": "S6",
+       "unit": "3",
+       "words": "providing the contact details of a Data Protection Officer, where applicable, or of any other person authorised"
+      },
+      {
+       "provision": "S17",
+       "unit": "1",
+       "words": "The provisions of Chapter II, except sub-sections (1) and (5) of section 8"
+      }
+     ]
+    },
+    {
+     "kind": "paragraph",
+     "strong": "Or look on its website or app.",
+     "text": "It must show how to make a request, and any details it needs to identify you.",
+     "cites": [
+      {
+       "provision": "R14",
+       "unit": "1",
+       "clause": "a",
+       "words": "the details of the means using which a Data Principal may make a request"
+      },
+      {
+       "provision": "R14",
+       "unit": "1",
+       "clause": "b",
+       "words": "which may be required to identify her under its terms of service"
+      }
+     ]
+    },
+    {
+     "kind": "paragraph",
+     "text": "We found nothing in the Act or the Rules that says you must give a reason.",
+     "uncited": "our reading: no provision asks for one"
+    },
+    {
+     "kind": "paragraph",
+     "text": "A parent or lawful guardian can do this for a child under 18. If a person with a disability has a lawful guardian, the guardian can also do it for them.",
+     "cites": [
+      {
+       "provision": "S2",
+       "clause": "f",
+       "words": "an individual who has not completed the age of eighteen years"
+      },
+      {
+       "provision": "S2",
+       "clause": "j",
+       "words": "a child, includes the parents or lawful guardian of such a child; (ii) a person with disability, includes her lawful guardian, acting on her behalf"
+      }
+     ]
+    },
+    {
+     "kind": "paragraph",
+     "strong": "You may also be able to use a Consent Manager.",
+     "text": "This is a service registered with the Data Protection Board of India. It lets you give, manage, review and take back consent in one place. We have not checked whether any is registered yet, or which organisations work with one.",
+     "cites": [
+      {
+       "provision": "S6",
+       "unit": "7",
+       "words": "may give, manage, review or withdraw her consent to the Data Fiduciary through a Consent Manager"
+      },
+      {
+       "provision": "S2",
+       "clause": "g",
+       "words": "a person registered with the Board, who acts as a single point of contact"
+      }
+     ]
+    },
+    {
+     "kind": "paragraph",
+     "strong": "You can also take back consent you gave before the Act starts.",
+     "text": "The organisation can keep using that data until you do. Once the Act starts, it must give you a notice saying how, as soon as reasonably practicable, unless an exemption applies.",
+     "cites": [
+      {
+       "provision": "S5",
+       "unit": "2",
+       "clause": "a",
+       "words": "shall, as soon as it is reasonably practicable, give to the Data Principal a notice"
+      },
+      {
+       "provision": "S17",
+       "unit": "1",
+       "words": "The provisions of Chapter II, except sub-sections (1) and (5) of section 8"
+      },
+      {
+       "provision": "S5",
+       "unit": "2",
+       "words": "may continue to process the personal data until and unless the Data Principal withdraws her consent"
+      }
+     ]
+    },
+    {
+     "kind": "paragraph",
+     "strong": "If you gave your data yourself, without being asked for consent,",
+     "text": "you can still say you no longer agree. The Act’s example is a broker you message for help finding a home to rent. Once you say you no longer need help, the broker must stop using your data.",
+     "cites": [
+      {
+       "provision": "S7",
+       "words": "Subsequently, X informs Y that X no longer needs help from Y . Y shall cease to process the personal data of X"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "next",
+   "heading": "What happens next",
+   "blocks": [
+    {
+     "kind": "paragraph",
+     "strong": "The organisation must stop using your data.",
+     "text": "It must also make any company that processes the data on its behalf stop. The Act says “within a reasonable time” and gives no number of days. This does not apply where a law requires or allows the use without your consent, or an exemption applies.",
+     "cites": [
+      {
+       "provision": "S6",
+       "unit": "6",
+       "words": "within a reasonable time, cease and cause its Data Processors to cease processing the personal data of such Data Principal unless such processing without her consent is required or authorised"
+      },
+      {
+       "provision": "S17",
+       "unit": "1",
+       "words": "The provisions of Chapter II, except sub-sections (1) and (5) of section 8"
+      }
+     ]
+    },
+    {
+     "kind": "paragraph",
+     "strong": "Others may still have your data.",
+     "text": "This duty does not mention organisations it shared your data with for their own use. Unless an exemption applies, you can ask who they are.",
+     "cites": [
+      {
+       "provision": "S6",
+       "unit": "6",
+       "words": "cease and cause its Data Processors to cease processing"
+      },
+      {
+       "provision": "S11",
+       "unit": "1",
+       "words": "the identities of all other Data Fiduciaries and Data Processors with whom the personal data has been shared"
+      },
+      {
+       "provision": "S17",
+       "unit": "1",
+       "words": "The provisions of Chapter II, except sub-sections (1) and (5) of section 8"
+      }
+     ]
+    },
+    {
+     "kind": "paragraph",
+     "strong": "It must delete your data.",
+     "text": "Any company that processes it on its behalf must delete it as well. This does not apply where a law requires the data to be kept, or an exemption applies.",
+     "cites": [
+      {
+       "provision": "S8",
+       "unit": "7",
+       "clause": "a",
+       "words": "erase personal data, upon the Data Principal withdrawing her consent"
+      },
+      {
+       "provision": "S8",
+       "unit": "7",
+       "clause": "b",
+       "words": "cause its Data Processor to erase any personal data"
+      },
+      {
+       "provision": "S8",
+       "unit": "7",
+       "words": "unless retention is necessary for compliance with any law for the time being in force"
+      },
+      {
+       "provision": "S17",
+       "unit": "1",
+       "words": "The provisions of Chapter II, except sub-sections (1) and (5) of section 8"
+      }
+     ]
+    },
+    {
+     "kind": "paragraph",
+     "strong": "You may lose the service.",
+     "text": "The Act’s example is a shopping app. It may stop you placing new orders, but it cannot stop handling your data for an order you have already paid for.",
+     "cites": [
+      {
+       "provision": "S6",
+       "unit": "5",
+       "words": "may stop enabling X to use the app or website for placing orders, but may not stop the processing for supply of the goods already ordered and paid for"
+      }
+     ]
+    },
+    {
+     "kind": "paragraph",
+     "strong": "It does not change the past.",
+     "text": "Taking back consent does not make earlier use of your data unlawful, if that use was based on your consent.",
+     "cites": [
+      {
+       "provision": "S6",
+       "unit": "5",
+       "words": "such withdrawal shall not affect the legality of processing of the personal data based on consent before its withdrawal"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "keep",
+   "heading": "When it can keep or use your data anyway",
+   "blocks": [
+    {
+     "kind": "paragraph",
+     "strong": "It must keep your data for at least one year.",
+     "text": "The year runs from each time the data is processed, and covers the logs too. It is kept for government purposes the Rules list, such as national security or work done under a law, not so the organisation can carry on as before. After that the organisation must delete the data and logs, unless another law or the Government requires longer, or an exemption applies.",
+     "cites": [
+      {
+       "provision": "R8",
+       "unit": "3",
+       "words": "for a minimum period of one year from the date of such processing, for the purposes as specified in the Seventh Schedule, after which the Data Fiduciary shall cause such personal data and logs to be erased"
+      },
+      {
+       "provision": "SCH-SEVENTH",
+       "words": "Use, by the State or any of its instrumentalities, of personal data of a Data Principal in the interest of sovereignty and integrity of India or security of the State"
+      },
+      {
+       "provision": "S6",
+       "unit": "6",
+       "words": "within a reasonable time, cease and cause its Data Processors to cease processing the personal data"
+      }
+     ]
+    },
+    {
+     "kind": "paragraph",
+     "strong": "When another law requires it.",
+     "text": "The Act’s example is a bank that must by law keep records of its clients’ identity for ten years after an account is closed.",
+     "cites": [
+      {
+       "provision": "S8",
+       "unit": "7",
+       "words": "Since retention is necessary for compliance with law, Y shall retain X’s personal data for the said period"
+      }
+     ]
+    },
+    {
+     "kind": "paragraph",
+     "strong": "When the law allows use without your consent.",
+     "text": "Examples are some uses for employment or in a medical emergency, and work the State does under a law.",
+     "cites": [
+      {
+       "provision": "S6",
+       "unit": "6",
+       "words": "unless such processing without her consent is required or authorised"
+      },
+      {
+       "provision": "S7",
+       "words": "for responding to a medical emergency"
+      },
+      {
+       "provision": "S7",
+       "words": "for the purposes of employment"
+      },
+      {
+       "provision": "S7",
+       "words": "for the performance by the State or any of its instrumentalities of any function under any law"
+      }
+     ]
+    },
+    {
+     "kind": "paragraph",
+     "strong": "When it is a government body.",
+     "text": "It must still stop using your data, unless the law allows the use without your consent or an exemption applies. But the duty to delete when you take back consent does not apply to processing by the State or its bodies.",
+     "cites": [
+      {
+       "provision": "S6",
+       "unit": "6",
+       "words": "within a reasonable time, cease and cause its Data Processors to cease processing the personal data of such Data Principal unless such processing without her consent is required or authorised"
+      },
+      {
+       "provision": "S17",
+       "unit": "4",
+       "words": "In respect of processing by the State or any instrumentality of the State, the provisions of sub-section (7) of section 8 and sub-section (3) of section 12"
+      }
+     ]
+    },
+    {
+     "kind": "paragraph",
+     "strong": "When another exemption applies.",
+     "text": "Examples are data needed to enforce a legal right or claim, and data processed to investigate an offence.",
+     "cites": [
+      {
+       "provision": "S17",
+       "unit": "1",
+       "clause": "a",
+       "words": "is necessary for enforcing any legal right or claim"
+      },
+      {
+       "provision": "S17",
+       "unit": "1",
+       "clause": "c",
+       "words": "prevention, detection, investigation or prosecution of any offence"
+      }
+     ]
+    },
+    {
+     "kind": "paragraph",
+     "strong": "When you made it public.",
+     "text": "This law does not cover personal data that you have made public yourself, such as on social media. Only what you made public is left out, not everything the platform holds about you.",
+     "cites": [
+      {
+       "provision": "S3",
+       "words": "personal data that is made or caused to be made publicly available by— (A) the Data Principal to whom such personal data relates"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "refuse",
+   "heading": "If it refuses or does not reply",
+   "blocks": [
+    {
+     "kind": "when",
+     "status": "steps"
+    },
+    {
+     "kind": "paragraph",
+     "strong": "Complain to the organisation first.",
+     "text": "Unless an exemption applies, you have a right to a complaints process, and you must use it before going to the Board.",
+     "cites": [
+      {
+       "provision": "S13",
+       "unit": "1",
+       "words": "the right to have readily available means of grievance redressal"
+      },
+      {
+       "provision": "S13",
+       "unit": "3",
+       "words": "shall exhaust the opportunity of redressing her grievance under this section before approaching the Board"
+      }
+     ]
+    },
+    {
+     "kind": "paragraph",
+     "text": "It must respond within the period it publishes, which can be no more than ninety days.",
+     "cites": [
+      {
+       "provision": "S13",
+       "unit": "2",
+       "words": "shall respond to any grievances"
+      },
+      {
+       "provision": "R14",
+       "unit": "3",
+       "words": "within a reasonable period not exceeding ninety days"
+      }
+     ]
+    },
+    {
+     "kind": "paragraph",
+     "strong": "Then complain to the Data Protection Board of India.",
+     "text": "It first decides whether there are enough grounds for an inquiry.",
+     "cites": [
+      {
+       "provision": "S27",
+       "unit": "1",
+       "clause": "b",
+       "words": "a breach in observance by a Data Fiduciary of its obligations in relation to her personal data or the exercise of her rights"
+      },
+      {
+       "provision": "S28",
+       "unit": "3",
+       "words": "whether there are sufficient grounds to proceed with an inquiry"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "law_note": "These are the passages this answer rests on, from the Gazette of India. The law says “she” and “her” for everyone. This answer covers only the Digital Personal Data Protection Act, 2023 and its Rules. It is not legal advice.",
+ "approved": {
+  "by": "Dilip Sahu",
+  "on": "2026-12-28",
+  "fingerprint": "4578aa9075779fb54c5860f5098fc11a98d5ebe05a5fb8022336ba91b221e1e7"
+ }
+}

@@ -8,11 +8,12 @@
    Typed text is only ever split into plain words and compared; no pattern is
    built from it. */
 import words from "../data/search-words.json";
-import { ANSWERS, answerRoute } from "../data/answers";
+import topics from "../data/search-topics.json";
+import { cards } from "virtual:answers";
+import { answerRoute } from "../data/answers/links";
 import { listProvisions, listGlossary, getProvision, displayLabel, routeFor, documentOf, formatDate, isInForce } from "./law";
-import { citesOf } from "./answer-passages";
 
-const STOP = new Set("my am must a an the is was were i to of do does can what how if in on for about it me and or has have been by with when who where are that this from will be".split(" "));
+const STOP = new Set("my am must a an the is was were i to of do does can what how if in on for about it me and or has have been by with when who where are that this from will be take".split(" "));
 const COMMON = new Set("data personal section rule act law sec s".split(" "));
 // Said in every kind of question: they decide only when no other word finds anything.
 const WEAK = new Set("account phone number company ask".split(" "));
@@ -44,8 +45,8 @@ function entries() {
   if (list) return list;
   const entry = (e, extra = "") => ({ ...e, inTitle: split(e.title), inWords: split(extra) });
   list = [
-    ...ANSWERS.map((a) => {
-      const rule = citesOf(a).map((c) => getProvision(c.provision)).find((p) => p.kind === "rule");
+    ...cards.map((a) => {
+      const rule = getProvision(a.rule);
       return entry({
         title: a.question, kind: "Plain answer", to: answerRoute(a.slug),
         note: (today) => `${displayLabel(rule)} ${isInForce(rule, today) ? "in force since" : "applies from"} ${formatDate(rule.in_force_from)}`
@@ -55,11 +56,22 @@ function entries() {
     onlyOwnWords(entry({ title: "For organisations", kind: "Page", to: "/for-organisations", note: () => "Situations, the course and common questions" }, words.organisations), split(words["organisations-with"])),
     ...listProvisions().map((p) => entry({
       title: /schedule/i.test(p.title) ? p.title : `${displayLabel(p)}: ${p.title}`,
-      kind: documentOf(p).short, to: routeFor(p), note: (today) => startLine(p, today), label: p.label
+      kind: documentOf(p).short, to: routeFor(p), note: (today) => startLine(p, today), label: p.label, official: split(p.title).join(" ")
     }, words[p.label])),
     ...listGlossary().map((g) => entry({ title: g.term, kind: "Definition", to: `/glossary/${g.slug}`, note: () => g.clause }))
   ];
   return list;
+}
+
+/**
+ * The page of the first subject typed, asked in the order of search-topics.json:
+ * a breach, a complaint, deleting, consent, then the words that go with any of
+ * them, such as "stop". A fixed order, because adding up points let one word tip
+ * a search about something else. `with` means one of those words is needed too.
+ */
+function subject(keys) {
+  const typed = (list) => list.split(" ").some((w) => keys.includes(w));
+  return topics.find((t) => typed(t.any) && (!t.with || typed(t.with)))?.to;
 }
 
 /** "section 6", "sec. 33", "rule 7" → the provision named, or null. */
@@ -85,19 +97,22 @@ function rank(text, words, today) {
   const keys = words.slice(0, MOST_WORDS);
   if (!keys.length) return [];
   const label = named(text.slice(0, 200));
+  const first = subject(keys);
   const whole = keys.join(" ");
   const asTyped = split(text).join(" ");
   return entries()
     .map((e, i) => {
       if (e.fits && !e.fits(text)) return { e, score: 0, i };
       // A plain answer needs one of its own words: its title also holds words such as "ask" and "company".
-      if (i < ANSWERS.length && !keys.some((k) => hit(e.inWords, k))) return { e, score: 0, i };
+      if (i < cards.length && !keys.some((k) => hit(e.inWords, k))) return { e, score: 0, i };
       let score = 0;
-      for (const k of keys) score += hit(e.inTitle, k) ? 3 : hit(e.inWords, k) ? 4 : 0;
-      if (score && i < ANSWERS.length) score += 1; // a plain answer comes first on a tie
-      if (label && e.label === label) score += 100;
+      // An answer's own word counts in full, in its title or not.
+      for (const k of keys) score += i < cards.length && hit(e.inWords, k) ? 4 : hit(e.inTitle, k) ? 3 : hit(e.inWords, k) ? 4 : 0;
+      if (score && i < cards.length) score += 1; // a plain answer comes first on a tie
+      if (e.to === first) score += 100;
+      if (label && e.label === label) score += 200;
       const name = e.inTitle.join(" ");
-      if (keys.length > 1 && (name === whole || name === asTyped)) score += 10; // the term or question itself
+      if (keys.length > 1 && (name === whole || name === asTyped || e.official === asTyped)) score += 300; // the term, title or question itself
       return { e, score, i };
     })
     .filter((x) => x.score > 0)

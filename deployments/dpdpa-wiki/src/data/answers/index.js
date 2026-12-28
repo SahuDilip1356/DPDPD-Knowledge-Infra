@@ -2,10 +2,9 @@
    is written by scripts/build-answer-passages.mjs. */
 import deleteMyData from "./delete-my-data.json";
 import personalDataBreach from "./personal-data-breach.json";
+import takeBackConsent from "./take-back-consent.json";
 
-/** The first one is the sample on the front page. */
-export const ANSWERS = [personalDataBreach, deleteMyData];
-export const answerRoute = (slug) => `/questions/${slug}`;
+/** In the order of the front page's questions. The front page and search read virtual:answers instead. */
+export const ANSWERS = [personalDataBreach, deleteMyData, takeBackConsent];
 export const getAnswer = (slug) => ANSWERS.find((a) => a.slug === slug) || null;
-/** Shown as a draft, and not listed by search engines: true until its wording is approved. */
-export const isDraft = (slug) => __DRAFT_ANSWERS__.includes(slug);
+export { answerRoute, isDraft } from "./links.js";

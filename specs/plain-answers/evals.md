@@ -29,7 +29,7 @@ Each is pass or fail. Commands run from `deployments/dpdpa-wiki`.
 | 72 hours | breach answer |
 | section 6 | Section 6 |
 | delete my data | the deletion answer (Section 12 until AC13) |
-| withdraw consent | Section 6 |
+| withdraw consent | the consent answer (Section 6 until AC14) |
 | child data | Section 9 |
 | is this law applicable now | What applies when |
 
