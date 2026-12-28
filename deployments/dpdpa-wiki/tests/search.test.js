@@ -246,6 +246,9 @@ describe("ac8: everyday searches reach the right place", () => {
       for (const w of mine.filter((x) => !["who", "did", "they", "which"].includes(x))) for (const t of [w, `${w} my data`]) expect(top(t)?.to, t).toBe("/questions/see-my-data");
       for (const x of ["account", "number", "phone number"]) expect(top(`copy of my ${x}`)?.to, x).toBe("/questions/see-my-data");
     });
+    // Written out, not read from the list, so a word dropped from it or added to it fails here.
+    it.each(["see my data", "seeing my data", "view my data", "show my data", "access my data", "copy of my data", "copies of my data", "summary of my data", "what do they know about me", "who knows my data", "do they hold my data", "who holds my data", "company holding my data", "did they share my data", "who shared my data", "data sharing", "mera data dekhna hai", "mera data dekho", "data dikhao", "see my personal data", "see my account", "copy of my phone number"])("shows for: %s", (t) => expect(top(t)?.to).toBe("/questions/see-my-data"));
+    it.each(["show my data to the police", "bank wants to see my data", "see my medical data", "can my boss see my data", "copy of my passport", "who can see my photos", "know the penalty for sharing data"])("stays away for: %s", (t) => expect(seen(t)).toBe(false));
     it("is not listed at all once another subject, or the law itself, is named", () => {
       const others = ["penalty", "child", "school", "breach", "consent", "notice", "board", "order", "business", "shop", "aadhaar", "photo", "employer", "hospital", "bank", "complaint", "marketing", "camera", "delete", "stop", "act", "law", "rule", "rules", "section"];
       for (const w of mine) for (const o of others) for (const t of [`${w} ${o}`, `${o} ${w} my data`]) expect(seen(t), t).toBe(false);

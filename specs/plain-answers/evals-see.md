@@ -47,13 +47,14 @@ Nine earlier tests expect Section 11 and will expect the new answer: "What can I
 
 ## How search changes
 
-The new answer gets last place in the fixed order, after a breach, a complaint, deleting and consent. In a trial, giving "copy" and "access" the same pull as "delete" sent "shop took a copy of my aadhaar" to the wrong page. So its words count only when nothing else is typed. This is the rule Dilip already chose for the organisations page. Across 414 trial searches, no search about another subject moved except those with "act" or "law", which E7 rules out.
+The new answer gets last place in the fixed order, after a breach, a complaint, deleting and consent. In a trial, giving "copy" and "access" the same pull as "delete" sent "shop took a copy of my aadhaar" to the wrong page. So its words count only when nothing else is typed. This is the rule Dilip already chose for the organisations page. Across 414 trial searches, no search about another subject moved except those with "act" or "law", which E7 rules out. The review later found one more kind, listed under known costs.
 
 ## Known costs
 
 - "Who has my data" opens the breach answer, as it does today.
 - "Copy of my photos" and "aadhaar copy" open Section 11, as they do today.
 - "Download my data" finds nothing, as it does today.
+- "Do I have to share my phone number" opens the new answer. It opened Section 5 before. "Share", "phone" and "number" are all allowed words, so E7 lets it through. The review found this after the build.
 
 ## After the build
 
