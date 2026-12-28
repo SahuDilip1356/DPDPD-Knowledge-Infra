@@ -1,6 +1,6 @@
 # Restarting Ask: evals
 
-**Notice 1.1 approved by Dilip on 27 December 2026, with one added sentence naming Railway and OpenAI under "Who else receives it". The evals and the other decisions below are not yet approved.** Branch: `fix/ask-restart-prep`.
+**Notice 1.1 approved by Dilip on 27 December 2026, with one added sentence naming Railway and OpenAI under "Who else receives it". Dilip approved the evals, the other decisions below and the E11 pass mark on 28 December 2026.** This does not cover pushing, merging, deploying or starting the paid live test. Branch: `fix/ask-restart-prep`.
 
 **Risk tier: High.** The change covers personal data, a privacy notice and the hosted answer service.
 
@@ -13,7 +13,7 @@ The Railway back end has been off since September 2026. Before it returns, four 
 - The question log had no time limit.
 - The container ran Python 3.9, while the tests run on 3.12.
 
-## Decisions your approval covers
+## Decisions the approval covers
 
 1. The notice wording in `deployments/dpdpa-wiki/src/data/privacyNotice.js`, version 1.1. **Approved 27 December 2026.**
 2. Questions are kept for up to 30 days, then deleted by an hourly job in the back end.
@@ -51,7 +51,7 @@ The new text cites no section and states no date or penalty.
 | E8 | Ten known questions each cite the right section, and an off-topic question is refused | after deploy |
 | E9 | The 11th question in a minute is blocked, even with a faked `X-Forwarded-For` header. **Must pass before the site points at the new address** | after deploy |
 | E10 | Admin pages refuse a missing or wrong key | after deploy |
-| E11 | The live answer test meets the pass mark Dilip sets, at a cost of $1 or less | `python evals/runner.py --corpus real --live --max-cost-usd 1` |
+| E11 | The live answer test, at a cost of $1 or less, meets the pass mark: every citation is real, at least 85% of the expected law is found, and all 4 unsupported questions are declined. Report how many of the other 60 it answers; that number has no pass mark | `python evals/runner.py --corpus real --live --max-cost-usd 1 --min-expected-in-retrieved 0.85 --min-refused 1.0` |
 | E12 | `subscribers` still holds 0 rows, or everyone on it has been emailed about version 1.1 | read-only count before merge |
 | E13 | An oversized body gets 413, an idle address is forgotten after a day, and a non-ASCII admin key gets 401 | `src/tests/test_hardening.py` |
 | E14 | The OpenAI project for Ask has a hard spending limit switched on | Dilip checks in OpenAI before the switch |
