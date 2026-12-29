@@ -32,7 +32,7 @@ function Sample() {
       <h2>Every answer shows its source</h2>
       <p className="home-sample-say">{sample.text}</p>
       <blockquote><Marked text={passage} words={cite.words} /></blockquote>
-      <p className="home-sample-src">{labelOf(cite, passage)} of the Act. {passageStatus(p, today)}</p>
+      <p className="home-sample-src">{labelOf(cite, passage)} of the Act. {passageStatus(p, today, cite)}</p>
     </div>
   );
 }

@@ -16,7 +16,7 @@ import data from "../../data/law/situations.json";
 
 function LawLine({ line, today }) {
   const p = getProvision(line.provision);
-  const badge = commencement(p, today);
+  const badge = commencement(p, today, line.unit);
   const quote = lines[`${line.provision}(${line.unit})`];
   return (
     <li className="sit-line">
@@ -101,8 +101,8 @@ export default function SituationPicker() {
       <p className="sit-source">
         Quoted from the Gazette of India: the Digital Personal Data Protection Act, 2023 and the
         Digital Personal Data Protection Rules, 2025. These are the main lines, not the whole
-        law: open each provision for the rest. The Act's own start dates are still being
-        checked against the notification, so its sections carry no date here. Not legal advice.
+        law: open each provision for the rest. The date beside each line is when that section
+        or Rule starts. Not legal advice.
       </p>
     </div>
   );

@@ -1,6 +1,6 @@
 {
  "meta": {
-  "generated_at": "2026-09-29",
+  "generated_at": "2026-12-29",
   "act": {
    "document": "The Digital Personal Data Protection Act, 2023 (No. 22 of 2023)",
    "notification": "Act No. 22 of 2023, Gazette of India Extraordinary, 11 August 2023",
@@ -14,7 +14,10 @@
    "sha256": "eabc7d05e013144615d78ddc0e8b9c9aac1920e814f4fad38ce6560951f5aa08",
    "url": "https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf"
   },
-  "note": "Act commencement dates are not in the verified ground truth; Act provisions carry in_force_from: null."
+  "act_commencement": {
+   "notification": "G.S.R. 843(E), 13 November 2025",
+   "url": "https://www.meity.gov.in/static/uploads/2025/11/c56ceae6c383460ca69577428d36828b.pdf"
+  }
  },
  "provisions": [
   {
@@ -30,7 +33,17 @@
     "sha256": "4deb23981d3010c8225a2ff6149e7243dc2268455b299e283afebdd7b72a7d15",
     "url": "https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf"
    },
-   "in_force_from": null,
+   "in_force_from": "2025-11-13",
+   "in_force_parts": [
+    {
+     "name": "Section 1(2)",
+     "units": [
+      "2"
+     ],
+     "from": "2025-11-13"
+    }
+   ],
+   "in_force_by_part": true,
    "note": null,
    "note_cites": [],
    "questions": [
@@ -78,7 +91,7 @@
     "sha256": "4deb23981d3010c8225a2ff6149e7243dc2268455b299e283afebdd7b72a7d15",
     "url": "https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf"
    },
-   "in_force_from": null,
+   "in_force_from": "2025-11-13",
    "note": null,
    "note_cites": [],
    "questions": [
@@ -130,7 +143,7 @@
     "sha256": "4deb23981d3010c8225a2ff6149e7243dc2268455b299e283afebdd7b72a7d15",
     "url": "https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf"
    },
-   "in_force_from": null,
+   "in_force_from": "2027-05-13",
    "note": null,
    "note_cites": [],
    "questions": [
@@ -182,7 +195,7 @@
     "sha256": "4deb23981d3010c8225a2ff6149e7243dc2268455b299e283afebdd7b72a7d15",
     "url": "https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf"
    },
-   "in_force_from": null,
+   "in_force_from": "2027-05-13",
    "note": null,
    "note_cites": [],
    "questions": [
@@ -234,7 +247,7 @@
     "sha256": "4deb23981d3010c8225a2ff6149e7243dc2268455b299e283afebdd7b72a7d15",
     "url": "https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf"
    },
-   "in_force_from": null,
+   "in_force_from": "2027-05-13",
    "note": null,
    "note_cites": [],
    "questions": [
@@ -286,7 +299,16 @@
     "sha256": "4deb23981d3010c8225a2ff6149e7243dc2268455b299e283afebdd7b72a7d15",
     "url": "https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf"
    },
-   "in_force_from": null,
+   "in_force_from": "2027-05-13",
+   "in_force_parts": [
+    {
+     "name": "Section 6(9)",
+     "units": [
+      "9"
+     ],
+     "from": "2026-11-13"
+    }
+   ],
    "note": null,
    "note_cites": [],
    "questions": [
@@ -338,7 +360,7 @@
     "sha256": "4deb23981d3010c8225a2ff6149e7243dc2268455b299e283afebdd7b72a7d15",
     "url": "https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf"
    },
-   "in_force_from": null,
+   "in_force_from": "2027-05-13",
    "note": null,
    "note_cites": [],
    "questions": [
@@ -390,7 +412,7 @@
     "sha256": "4deb23981d3010c8225a2ff6149e7243dc2268455b299e283afebdd7b72a7d15",
     "url": "https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf"
    },
-   "in_force_from": null,
+   "in_force_from": "2027-05-13",
    "note": null,
    "note_cites": [],
    "questions": [
@@ -442,7 +464,7 @@
     "sha256": "4deb23981d3010c8225a2ff6149e7243dc2268455b299e283afebdd7b72a7d15",
     "url": "https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf"
    },
-   "in_force_from": null,
+   "in_force_from": "2027-05-13",
    "note": null,
    "note_cites": [],
    "questions": [
@@ -494,7 +516,7 @@
     "sha256": "4deb23981d3010c8225a2ff6149e7243dc2268455b299e283afebdd7b72a7d15",
     "url": "https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf"
    },
-   "in_force_from": null,
+   "in_force_from": "2027-05-13",
    "note": null,
    "note_cites": [],
    "questions": [
@@ -546,7 +568,7 @@
     "sha256": "4deb23981d3010c8225a2ff6149e7243dc2268455b299e283afebdd7b72a7d15",
     "url": "https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf"
    },
-   "in_force_from": null,
+   "in_force_from": "2027-05-13",
    "note": null,
    "note_cites": [],
    "questions": [
@@ -598,7 +620,7 @@
     "sha256": "4deb23981d3010c8225a2ff6149e7243dc2268455b299e283afebdd7b72a7d15",
     "url": "https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf"
    },
-   "in_force_from": null,
+   "in_force_from": "2027-05-13",
    "note": null,
    "note_cites": [],
    "questions": [
@@ -650,7 +672,7 @@
     "sha256": "4deb23981d3010c8225a2ff6149e7243dc2268455b299e283afebdd7b72a7d15",
     "url": "https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf"
    },
-   "in_force_from": null,
+   "in_force_from": "2027-05-13",
    "note": null,
    "note_cites": [],
    "questions": [
@@ -702,7 +724,7 @@
     "sha256": "4deb23981d3010c8225a2ff6149e7243dc2268455b299e283afebdd7b72a7d15",
     "url": "https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf"
    },
-   "in_force_from": null,
+   "in_force_from": "2027-05-13",
    "note": null,
    "note_cites": [],
    "questions": [
@@ -754,7 +776,7 @@
     "sha256": "4deb23981d3010c8225a2ff6149e7243dc2268455b299e283afebdd7b72a7d15",
     "url": "https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf"
    },
-   "in_force_from": null,
+   "in_force_from": "2027-05-13",
    "note": null,
    "note_cites": [],
    "questions": [
@@ -806,7 +828,7 @@
     "sha256": "4deb23981d3010c8225a2ff6149e7243dc2268455b299e283afebdd7b72a7d15",
     "url": "https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf"
    },
-   "in_force_from": null,
+   "in_force_from": "2027-05-13",
    "note": null,
    "note_cites": [],
    "questions": [
@@ -858,7 +880,7 @@
     "sha256": "4deb23981d3010c8225a2ff6149e7243dc2268455b299e283afebdd7b72a7d15",
     "url": "https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf"
    },
-   "in_force_from": null,
+   "in_force_from": "2027-05-13",
    "note": null,
    "note_cites": [],
    "questions": [
@@ -910,7 +932,7 @@
     "sha256": "4deb23981d3010c8225a2ff6149e7243dc2268455b299e283afebdd7b72a7d15",
     "url": "https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf"
    },
-   "in_force_from": null,
+   "in_force_from": "2025-11-13",
    "note": null,
    "note_cites": [],
    "questions": [
@@ -946,7 +968,7 @@
     "sha256": "4deb23981d3010c8225a2ff6149e7243dc2268455b299e283afebdd7b72a7d15",
     "url": "https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf"
    },
-   "in_force_from": null,
+   "in_force_from": "2025-11-13",
    "note": null,
    "note_cites": [],
    "questions": [
@@ -970,7 +992,7 @@
     "sha256": "4deb23981d3010c8225a2ff6149e7243dc2268455b299e283afebdd7b72a7d15",
     "url": "https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf"
    },
-   "in_force_from": null,
+   "in_force_from": "2025-11-13",
    "note": null,
    "note_cites": [],
    "questions": [
@@ -994,7 +1016,7 @@
     "sha256": "4deb23981d3010c8225a2ff6149e7243dc2268455b299e283afebdd7b72a7d15",
     "url": "https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf"
    },
-   "in_force_from": null,
+   "in_force_from": "2025-11-13",
    "note": null,
    "note_cites": [],
    "questions": [],
@@ -1013,7 +1035,7 @@
     "sha256": "4deb23981d3010c8225a2ff6149e7243dc2268455b299e283afebdd7b72a7d15",
     "url": "https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf"
    },
-   "in_force_from": null,
+   "in_force_from": "2025-11-13",
    "note": null,
    "note_cites": [],
    "questions": [],
@@ -1032,7 +1054,7 @@
     "sha256": "4deb23981d3010c8225a2ff6149e7243dc2268455b299e283afebdd7b72a7d15",
     "url": "https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf"
    },
-   "in_force_from": null,
+   "in_force_from": "2025-11-13",
    "note": null,
    "note_cites": [],
    "questions": [],
@@ -1051,7 +1073,7 @@
     "sha256": "4deb23981d3010c8225a2ff6149e7243dc2268455b299e283afebdd7b72a7d15",
     "url": "https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf"
    },
-   "in_force_from": null,
+   "in_force_from": "2025-11-13",
    "note": null,
    "note_cites": [],
    "questions": [],
@@ -1070,7 +1092,7 @@
     "sha256": "4deb23981d3010c8225a2ff6149e7243dc2268455b299e283afebdd7b72a7d15",
     "url": "https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf"
    },
-   "in_force_from": null,
+   "in_force_from": "2025-11-13",
    "note": null,
    "note_cites": [],
    "questions": [],
@@ -1089,7 +1111,7 @@
     "sha256": "4deb23981d3010c8225a2ff6149e7243dc2268455b299e283afebdd7b72a7d15",
     "url": "https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf"
    },
-   "in_force_from": null,
+   "in_force_from": "2025-11-13",
    "note": null,
    "note_cites": [],
    "questions": [],
@@ -1108,7 +1130,16 @@
     "sha256": "4deb23981d3010c8225a2ff6149e7243dc2268455b299e283afebdd7b72a7d15",
     "url": "https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf"
    },
-   "in_force_from": null,
+   "in_force_from": "2027-05-13",
+   "in_force_parts": [
+    {
+     "name": "Section 27(1)(d)",
+     "units": [
+      "1(d)"
+     ],
+     "from": "2026-11-13"
+    }
+   ],
    "note": null,
    "note_cites": [],
    "questions": [
@@ -1132,7 +1163,7 @@
     "sha256": "4deb23981d3010c8225a2ff6149e7243dc2268455b299e283afebdd7b72a7d15",
     "url": "https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf"
    },
-   "in_force_from": null,
+   "in_force_from": "2027-05-13",
    "note": null,
    "note_cites": [],
    "questions": [],
@@ -1151,7 +1182,7 @@
     "sha256": "4deb23981d3010c8225a2ff6149e7243dc2268455b299e283afebdd7b72a7d15",
     "url": "https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf"
    },
-   "in_force_from": null,
+   "in_force_from": "2027-05-13",
    "note": null,
    "note_cites": [],
    "questions": [
@@ -1187,7 +1218,7 @@
     "sha256": "4deb23981d3010c8225a2ff6149e7243dc2268455b299e283afebdd7b72a7d15",
     "url": "https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf"
    },
-   "in_force_from": null,
+   "in_force_from": "2027-05-13",
    "note": null,
    "note_cites": [],
    "questions": [],
@@ -1206,7 +1237,7 @@
     "sha256": "4deb23981d3010c8225a2ff6149e7243dc2268455b299e283afebdd7b72a7d15",
     "url": "https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf"
    },
-   "in_force_from": null,
+   "in_force_from": "2027-05-13",
    "note": null,
    "note_cites": [],
    "questions": [],
@@ -1225,7 +1256,7 @@
     "sha256": "4deb23981d3010c8225a2ff6149e7243dc2268455b299e283afebdd7b72a7d15",
     "url": "https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf"
    },
-   "in_force_from": null,
+   "in_force_from": "2027-05-13",
    "note": null,
    "note_cites": [],
    "questions": [],
@@ -1244,7 +1275,7 @@
     "sha256": "4deb23981d3010c8225a2ff6149e7243dc2268455b299e283afebdd7b72a7d15",
     "url": "https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf"
    },
-   "in_force_from": null,
+   "in_force_from": "2027-05-13",
    "note": null,
    "note_cites": [],
    "questions": [
@@ -1296,7 +1327,7 @@
     "sha256": "4deb23981d3010c8225a2ff6149e7243dc2268455b299e283afebdd7b72a7d15",
     "url": "https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf"
    },
-   "in_force_from": null,
+   "in_force_from": "2027-05-13",
    "note": null,
    "note_cites": [],
    "questions": [],
@@ -1315,7 +1346,7 @@
     "sha256": "4deb23981d3010c8225a2ff6149e7243dc2268455b299e283afebdd7b72a7d15",
     "url": "https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf"
    },
-   "in_force_from": null,
+   "in_force_from": "2025-11-13",
    "note": null,
    "note_cites": [],
    "questions": [],
@@ -1334,7 +1365,7 @@
     "sha256": "4deb23981d3010c8225a2ff6149e7243dc2268455b299e283afebdd7b72a7d15",
     "url": "https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf"
    },
-   "in_force_from": null,
+   "in_force_from": "2027-05-13",
    "note": null,
    "note_cites": [],
    "questions": [
@@ -1362,7 +1393,7 @@
     "sha256": "4deb23981d3010c8225a2ff6149e7243dc2268455b299e283afebdd7b72a7d15",
     "url": "https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf"
    },
-   "in_force_from": null,
+   "in_force_from": "2027-05-13",
    "note": null,
    "note_cites": [],
    "questions": [
@@ -1386,7 +1417,7 @@
     "sha256": "4deb23981d3010c8225a2ff6149e7243dc2268455b299e283afebdd7b72a7d15",
     "url": "https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf"
    },
-   "in_force_from": null,
+   "in_force_from": "2025-11-13",
    "note": null,
    "note_cites": [],
    "questions": [
@@ -1410,7 +1441,7 @@
     "sha256": "4deb23981d3010c8225a2ff6149e7243dc2268455b299e283afebdd7b72a7d15",
     "url": "https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf"
    },
-   "in_force_from": null,
+   "in_force_from": "2025-11-13",
    "note": null,
    "note_cites": [],
    "questions": [],
@@ -1429,7 +1460,7 @@
     "sha256": "4deb23981d3010c8225a2ff6149e7243dc2268455b299e283afebdd7b72a7d15",
     "url": "https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf"
    },
-   "in_force_from": null,
+   "in_force_from": "2025-11-13",
    "note": null,
    "note_cites": [],
    "questions": [],
@@ -1448,7 +1479,7 @@
     "sha256": "4deb23981d3010c8225a2ff6149e7243dc2268455b299e283afebdd7b72a7d15",
     "url": "https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf"
    },
-   "in_force_from": null,
+   "in_force_from": "2025-11-13",
    "note": null,
    "note_cites": [],
    "questions": [],
@@ -1467,7 +1498,7 @@
     "sha256": "4deb23981d3010c8225a2ff6149e7243dc2268455b299e283afebdd7b72a7d15",
     "url": "https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf"
    },
-   "in_force_from": null,
+   "in_force_from": "2025-11-13",
    "note": null,
    "note_cites": [],
    "questions": [],
@@ -1486,7 +1517,7 @@
     "sha256": "4deb23981d3010c8225a2ff6149e7243dc2268455b299e283afebdd7b72a7d15",
     "url": "https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf"
    },
-   "in_force_from": null,
+   "in_force_from": "2025-11-13",
    "note": null,
    "note_cites": [],
    "questions": [],
@@ -1505,7 +1536,25 @@
     "sha256": "4deb23981d3010c8225a2ff6149e7243dc2268455b299e283afebdd7b72a7d15",
     "url": "https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf"
    },
-   "in_force_from": null,
+   "in_force_from": "2025-11-13",
+   "in_force_parts": [
+    {
+     "name": "Section 44(1) and (3)",
+     "units": [
+      "1",
+      "3"
+     ],
+     "from": "2025-11-13"
+    },
+    {
+     "name": "Section 44(2)",
+     "units": [
+      "2"
+     ],
+     "from": "2027-05-13"
+    }
+   ],
+   "in_force_by_part": true,
    "note": null,
    "note_cites": [],
    "questions": [
@@ -1566,7 +1615,7 @@
     "sha256": "4deb23981d3010c8225a2ff6149e7243dc2268455b299e283afebdd7b72a7d15",
     "url": "https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf"
    },
-   "in_force_from": null,
+   "in_force_from": "2027-05-13",
    "note": null,
    "note_cites": [],
    "questions": [],

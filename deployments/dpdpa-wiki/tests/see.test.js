@@ -72,9 +72,9 @@ describe("v19 and v21: the conditions the second review found missing", () => {
 
 describe("e4: dates", () => {
   it("is right the day before and the day after", () => {
-    expect(say("answer", before)).toBe("The two Rules behind this answer, Rule 14 and Rule 23, apply from 13 May 2027. On 12 May 2027 they are not in force yet. We have not yet confirmed when the sections of the Act start.");
+    expect(say("answer", before)).toBe("The two Rules behind this answer, Rule 14 and Rule 23, apply from 13 May 2027. On 12 May 2027 they are not in force yet. Section 2 and Section 38 have applied since 13 November 2025. Section 3, Section 6, Section 7, Section 8, Section 11, Section 12, Section 13, Section 17, Section 27 and Section 28 apply from 13 May 2027.");
     expect(say("answer", after)).toContain("Rule 14 and Rule 23, have been in force since 13 May 2027.");
-    expect(say("steps", before)).toBe("We have not yet confirmed whether you can use these steps today. The ninety-day limit applies from 13 May 2027.");
+    expect(say("steps", before)).toBe("You cannot use all of these steps yet. Section 13, Rule 14, Section 27 and Section 28 apply from 13 May 2027.");
     expect(html).not.toMatch(/\b(null|undefined|NaN)\b/);
   });
 });

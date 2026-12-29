@@ -30,3 +30,23 @@ export function isInForce(p, onDate = new Date()) {
   if (!p.in_force_from) return null;
   return p.in_force_from <= indiaDay(onDate);
 }
+
+/* Four sections of the Act do not start on one day. Their record lists the
+   parts with a date of their own in `in_force_parts`; the rest of the section
+   starts on `in_force_from`. `in_force_by_part` marks a section (1 and 44)
+   whose parts are all listed, so no date is given for it as a whole. */
+
+/** The start date of the part a citation names: { unit: "27(1)" is "1", clause: "d" }. */
+export function startOf(p, { unit, clause } = {}) {
+  const part = unit && p.in_force_parts?.find((x) => x.units.includes(String(unit)) || x.units.includes(`${unit}(${clause})`));
+  return part ? part.from : p.in_force_from;
+}
+
+/** "Section 6(9) applies from 13 November 2026." for each part with its own date. */
+export function partStarts(p, onDate = new Date()) {
+  return (p.in_force_parts || []).map((x) => {
+    const many = x.units.length > 1;
+    const verb = isInForce({ in_force_from: x.from }, onDate) ? (many ? "have applied since" : "has applied since") : (many ? "apply from" : "applies from");
+    return `${x.name} ${verb} ${formatDate(x.from)}.`;
+  });
+}

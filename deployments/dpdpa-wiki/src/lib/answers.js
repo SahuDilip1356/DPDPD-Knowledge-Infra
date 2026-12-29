@@ -4,7 +4,7 @@
    the answer's fingerprint, so a change to a template needs a new approval.
    Only the dates and provision names are filled in, from the law file.
    Pure: the caller passes the law lookup, so the build checks can load it. */
-import { formatDate, indiaDay, isInForce } from "./dates.js";
+import { formatDate, indiaDay, isInForce, startOf } from "./dates.js";
 import { citesOf } from "./answer-passages.js";
 
 export const STATUS = {
@@ -50,9 +50,18 @@ function withoutSchedules(provisions) {
   return provisions.filter((p) => p.kind !== "rules-schedule");
 }
 
-/** The provisions a set of citations rests on: each once, in the law's own order. */
+/** The provisions a set of citations rests on: each once, in the law's own order, with the start date of the parts cited. */
 function provisionsOf(cites, lookup) {
-  return withoutSchedules([...new Set(cites.map((c) => c.provision))].map(lookup)).sort((a, b) => number(a.label) - number(b.label));
+  const found = new Map();
+  for (const c of cites) {
+    const p = lookup(c.provision);
+    const from = startOf(p, c);
+    if (found.has(p.label) && found.get(p.label).in_force_from !== from) {
+      throw new Error(`status template: the cited parts of ${p.label} start on different days`);
+    }
+    found.set(p.label, { ...p, in_force_from: from });
+  }
+  return withoutSchedules([...found.values()]).sort((a, b) => number(a.label) - number(b.label));
 }
 
 /** One sentence per start date: "Section 8 and Section 13 apply from …". */
@@ -65,10 +74,11 @@ function byDate(provisions, today, name) {
   });
 }
 
-/** The date line beside a passage of law: "Applies from 13 May 2027." */
-export function passageStatus(p, today) {
-  if (!p.in_force_from) return STATUS.passageUnknown;
-  return fill(isInForce(p, today) ? STATUS.passageInForce : STATUS.passageAhead, { date: formatDate(p.in_force_from) });
+/** The date line beside a passage of law, for the part cited: "Applies from 13 May 2027." */
+export function passageStatus(p, today, cite) {
+  const from = startOf(p, cite);
+  if (!from) return STATUS.passageUnknown;
+  return fill(isInForce({ in_force_from: from }, today) ? STATUS.passageInForce : STATUS.passageAhead, { date: formatDate(from) });
 }
 
 /**

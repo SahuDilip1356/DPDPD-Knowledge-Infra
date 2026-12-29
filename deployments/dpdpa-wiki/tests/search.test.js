@@ -278,7 +278,7 @@ describe("ac8: everyday searches reach the right place", () => {
 
   it("says what each result is, with its date line, and shows at most six", () => {
     expect(top("my data was leaked")).toMatchObject({ kind: "Plain answer", note: "Rule 7 applies from 13 May 2027" });
-    expect(top("section 6")).toMatchObject({ title: "Section 6: Consent", kind: "The Act", note: "Start date still being checked" });
+    expect(top("section 6")).toMatchObject({ title: "Section 6: Consent", kind: "The Act", note: "Applies from 13 May 2027. Section 6(9) has applied since 13 November 2026." });
     expect(top("rule 4")).toMatchObject({ kind: "The Rules", note: "In force since 13 November 2026" });
     expect(top("consent manager").kind).toBe("Definition");
     for (const t of ["data", "consent", "board"]) expect(find(t, today).length).toBeLessThanOrEqual(6);

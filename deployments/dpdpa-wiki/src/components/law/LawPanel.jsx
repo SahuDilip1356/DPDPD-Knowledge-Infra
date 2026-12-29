@@ -18,7 +18,7 @@ export const passageText = (c) => passages[passageKey(c)];
 /** "Intimation of personal data breach. Applies from 13 May 2027." */
 export function PassageMeta({ cite, today }) {
   const p = getProvision(cite.provision);
-  return <>{p.title}. {passageStatus(p, today)}</>;
+  return <>{p.title}. {passageStatus(p, today, cite)}</>;
 }
 
 /**

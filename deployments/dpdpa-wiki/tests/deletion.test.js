@@ -66,11 +66,11 @@ describe("e3: the law beside it", () => {
 });
 
 describe("e4: dates", () => {
-  const ahead = "The two Rules behind this answer, Rule 8 and Rule 14, apply from 13 May 2027. On 12 May 2027 they are not in force yet. We have not yet confirmed when the sections of the Act start.";
+  const ahead = "The two Rules behind this answer, Rule 8 and Rule 14, apply from 13 May 2027. On 12 May 2027 they are not in force yet. Section 2 has applied since 13 November 2025. Section 3, Section 4, Section 6, Section 7, Section 8, Section 12, Section 13, Section 15, Section 17, Section 27 and Section 28 apply from 13 May 2027.";
   it("is right the day before and the day after, with the Schedule under its Rule", () => {
     expect(say("answer", before)).toBe(ahead);
-    expect(say("answer", after)).toBe("The two Rules behind this answer, Rule 8 and Rule 14, have been in force since 13 May 2027. We have not yet confirmed when the sections of the Act start.");
-    expect(say("steps", before)).toBe("We have not yet confirmed whether you can use these steps today. The ninety-day limit applies from 13 May 2027.");
+    expect(say("answer", after)).toBe("The two Rules behind this answer, Rule 8 and Rule 14, have been in force since 13 May 2027. Section 2 has applied since 13 November 2025. Section 3, Section 4, Section 6, Section 7, Section 8, Section 12, Section 13, Section 15, Section 17, Section 27 and Section 28 have applied since 13 May 2027.");
+    expect(say("steps", before)).toBe("You cannot use all of these steps yet. Section 13, Rule 14, Section 27 and Section 28 apply from 13 May 2027.");
     expect(html).not.toMatch(/\b(null|undefined|NaN)\b/);
   });
   it("stops if the Schedule and its Rule start on different days, or its Rule is not cited", () => {

@@ -34,6 +34,9 @@ const run = (rec, env) => {
   return { ok: r.status === 0, err: r.stderr };
 };
 
+/** One day in each stretch between start dates, so every state a page can show is known. */
+const DAYS = ["2025-01-01", "2026-01-01", "2027-01-01", "2100-01-01"].map((d) => new Date(`${d}T00:00:00Z`));
+
 describe("ac6: a build is a release unless it says otherwise", () => {
   it("stops an unapproved answer when nothing is set, and on production", () => {
     for (const env of [{}, { VERCEL_ENV: "production" }, { VERCEL_ENV: "development" }, { VERCEL_ENV: "production", ALLOW_DRAFT_ANSWERS: "1" }]) {
@@ -71,7 +74,7 @@ describe("ac6: a build is a release unless it says otherwise", () => {
     }
   });
   it("shows no status words on the built pages but the approved ones", () => {
-    const days = [new Date("2025-01-01T00:00:00Z"), new Date("2100-01-01T00:00:00Z")]; // everything ahead, everything started
+    const days = DAYS;
     const lines = (html, cls) => [...html.matchAll(new RegExp(`<p class="${cls}"[^>]*>([\\s\\S]*?)</p>`, "g"))]
       .map((m) => m[1].replace(/<[^>]+>/g, "").replace(/&#x27;|&#39;/g, "'").replace(/&amp;/g, "&").trim());
     const cites = citesOf(record);
@@ -101,7 +104,7 @@ describe("ac6: a build is a release unless it says otherwise", () => {
     const FIXED = new Set(["Draft wording.", "Not yet approved, and not published.", "All questions", "The law, word for word", "Show or hide the passages",
       "Open", "on the wiki", "Back to the answer", "Every answer shows its source", "of the Act.", "Choose any blue label to see the words of law behind that sentence.",
       "Read all of", "Close", "…", ".", STATUS.answerLead]);
-    const days = [new Date("2025-01-01T00:00:00Z"), new Date("2100-01-01T00:00:00Z")];
+    const days = DAYS;
     const undated = (l) => l.replace(/On \d+ \w+ \d{4} they/, "On {day} they");
     const cites = citesOf(record);
     const words = record.sections.flatMap((s) => [s.heading, ...s.blocks.flatMap((b) => [b, ...(b.items || [])]).flatMap((b) => [b.text, b.strong])])

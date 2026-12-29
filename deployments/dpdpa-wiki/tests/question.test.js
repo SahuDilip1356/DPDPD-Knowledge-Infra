@@ -43,7 +43,7 @@ describe("ac3: the answer is complete without a script", () => {
     expect(text).toContain("It is not legal advice.");
     expect(text).toContain("This answer covers only the Digital Personal Data Protection Act, 2023 and its Rules.");
     expect(text).toContain("When this applies. The two Rules behind this answer, Rule 7 and Rule 14,");
-    expect(text).toContain("We have not yet confirmed whether you can use these steps today.");
+    expect(text).toContain("You cannot use all of these steps yet. Section 13, Rule 14, Section 27, Section 28, Section 33 and Section 34 apply from 13 May 2027.");
   });
 });
 

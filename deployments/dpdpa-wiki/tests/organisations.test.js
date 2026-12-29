@@ -80,8 +80,9 @@ describe("situations on the organisations page (wiki v2: AC1, AC4)", () => {
     for (const s of situationsDoc.situations) {
       const sec = sectionOf(html, s.id);
       for (const l of s.lines) {
-        const badge = commencement(getProvision(l.provision), buildDay);
-        if (badge) expect(sec, `${s.id} ${l.provision}`).toContain(badge.label);
+        const badge = commencement(getProvision(l.provision), buildDay, l.unit);
+        expect(badge, l.provision).toBeTruthy();
+        expect(sec, `${s.id} ${l.provision}`).toContain(badge.label);
       }
     }
   });
@@ -94,8 +95,10 @@ describe("ac2: nothing from the old front page is lost", () => {
   const band = new Set(["What applies when", ...listProvisions().map((p) => `${displayLabel(p)} ${p.title}`)]);
   const inBand = (b) => band.has(b) || /^The Rules start in steps/.test(b) || /· (in force|\d+ days? to go)/.test(b);
   const bare = (s) => s.replace(/(Applies from|In force since) /g, "");
+  // Replaced once the Act's dates were confirmed (evals-complaints.md, D5).
+  const now = (b) => b.replace("The Act's own start dates are still being checked against the notification, so its sections carry no date here.", "The date beside each line is when that section or Rule starts.");
   it("carries every other block, word for word", () => {
-    const kept = baseline.blocks.filter((b) => !inBand(b));
+    const kept = baseline.blocks.filter((b) => !inBand(b)).map(now);
     expect(kept.length).toBeGreaterThan(70);
     expect(kept.filter((b) => !bare(text).includes(bare(b)))).toEqual([]);
   });
