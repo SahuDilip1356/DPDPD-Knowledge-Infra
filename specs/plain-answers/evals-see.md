@@ -146,7 +146,7 @@ Dilip approved V1 to V24, the title and L1 on 28 December 2026 ("I approve all w
 
 <sub>Source: Section 17(3), Section 17(5)</sub>
 
-**V19.** **When another exemption applies.** Examples are data needed to enforce a legal right or claim, data processed to investigate an offence, and checks on the finances of someone who has defaulted on a loan. The Act also does not apply to data processed by State bodies that the Government names in the interests of national security, public order or similar grounds.
+**V19.** **When another exemption applies.** Examples are data needed to enforce a legal right or claim, data processed to investigate an offence, and checks on the finances of someone who has defaulted on a loan from a bank or other financial institution, if the checks follow other laws on disclosing information. The Act also does not apply to data processed by State bodies that the Government names in the interests of national security, public order or similar grounds.
 
 <sub>Source: Section 17(1)(a), Section 17(1)(c), Section 17(1)(f), Section 17(2)(a)</sub>
 
@@ -154,7 +154,7 @@ Dilip approved V1 to V24, the title and L1 on 28 December 2026 ("I approve all w
 
 <sub>Source: Section 3(a)</sub>
 
-**V21.** **When you made it public, or the law requires it to be public.** This law does not cover personal data that you made public yourself, such as on social media, or that someone else must make public by law. Other data the organisation holds about you is not left out for this reason.
+**V21.** **When you made it public, or someone else did because a law requires it.** This law does not cover personal data that you made public yourself, such as on social media, or that someone else has made public because a law requires it. Other data the organisation holds about you is not left out for this reason.
 
 <sub>Source: Section 3(c)</sub>
 
@@ -183,3 +183,13 @@ That is slightly too strong. Section 3(c) also leaves out data that someone else
 **L1.** Replace that sentence on both pages with: "Other data the platform holds about you is not left out for this reason."
 
 <sub>Source: Section 3(c)</sub>
+
+## Changes after the second-model review
+
+Codex reviewed the page on 29 December 2026 and found three faults. Dilip approved the fixes the same day ("Approve both"). V19 and V21 above carry the new words.
+
+- **V19** left out that the loan must be from a financial institution, and that the checks must follow other laws on disclosing information (Section 17(1)(f)).
+- **V21** left out data that must be made public but has not been yet. Section 3(c) leaves it out only once it is public.
+- **Quotes.** A phone shows only the quoted words. The Section 11(2) quote had lost "Nothing contained in", so it read as the opposite of the law. Thirteen more, on this page, the deletion page and the consent page, had lost "shall not apply" or "not apply to". Each now quotes more of the Act. No other sentence on the deletion and consent pages changed.
+
+E2 now allows those longer quotes on the deletion and consent pages, as well as L1.

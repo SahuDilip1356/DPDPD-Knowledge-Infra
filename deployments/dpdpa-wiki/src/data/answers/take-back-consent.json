@@ -19,7 +19,7 @@
       {
        "provision": "S17",
        "unit": "1",
-       "words": "The provisions of Chapter II, except sub-sections (1) and (5) of section 8"
+       "words": "The provisions of Chapter II, except sub-sections (1) and (5) of section 8, and those of Chapter III and section 16 shall not apply"
       }
      ]
     },
@@ -81,7 +81,7 @@
       {
        "provision": "S17",
        "unit": "1",
-       "words": "The provisions of Chapter II, except sub-sections (1) and (5) of section 8"
+       "words": "The provisions of Chapter II, except sub-sections (1) and (5) of section 8, and those of Chapter III and section 16 shall not apply"
       }
      ]
     },
@@ -156,7 +156,7 @@
       {
        "provision": "S17",
        "unit": "1",
-       "words": "The provisions of Chapter II, except sub-sections (1) and (5) of section 8"
+       "words": "The provisions of Chapter II, except sub-sections (1) and (5) of section 8, and those of Chapter III and section 16 shall not apply"
       },
       {
        "provision": "S5",
@@ -195,7 +195,7 @@
       {
        "provision": "S17",
        "unit": "1",
-       "words": "The provisions of Chapter II, except sub-sections (1) and (5) of section 8"
+       "words": "The provisions of Chapter II, except sub-sections (1) and (5) of section 8, and those of Chapter III and section 16 shall not apply"
       }
      ]
     },
@@ -217,7 +217,7 @@
       {
        "provision": "S17",
        "unit": "1",
-       "words": "The provisions of Chapter II, except sub-sections (1) and (5) of section 8"
+       "words": "The provisions of Chapter II, except sub-sections (1) and (5) of section 8, and those of Chapter III and section 16 shall not apply"
       }
      ]
     },
@@ -246,7 +246,7 @@
       {
        "provision": "S17",
        "unit": "1",
-       "words": "The provisions of Chapter II, except sub-sections (1) and (5) of section 8"
+       "words": "The provisions of Chapter II, except sub-sections (1) and (5) of section 8, and those of Chapter III and section 16 shall not apply"
       }
      ]
     },
@@ -350,7 +350,7 @@
       {
        "provision": "S17",
        "unit": "4",
-       "words": "In respect of processing by the State or any instrumentality of the State, the provisions of sub-section (7) of section 8 and sub-section (3) of section 12"
+       "words": "In respect of processing by the State or any instrumentality of the State, the provisions of sub-section (7) of section 8 and sub-section (3) of section 12 and, where such processing is for a purpose that does not include making of a decision that affects the Data Principal, sub-section (2) of section 12 shall not apply"
       }
      ]
     },
@@ -380,7 +380,7 @@
      "cites": [
       {
        "provision": "S3",
-       "words": "personal data that is made or caused to be made publicly available by— (A) the Data Principal to whom such personal data relates"
+       "words": "not apply to— (i) personal data processed by an individual for any personal or domestic purpose; and (ii) personal data that is made or caused to be made publicly available by— (A) the Data Principal to whom such personal data relates"
       }
      ]
     }
@@ -451,7 +451,7 @@
  "law_note": "These are the passages this answer rests on, from the Gazette of India. The law says “she” and “her” for everyone. This answer covers only the Digital Personal Data Protection Act, 2023 and its Rules. It is not legal advice.",
  "approved": {
   "by": "Dilip Sahu",
-  "on": "2026-12-28",
-  "fingerprint": "4e8ba90bae11a1e4d486ae9cb2323f72c0cf6f067cc6be2bcd36fb3f58d6b308"
+  "on": "2026-12-29",
+  "fingerprint": "b8ea6ac00ca789518f38081686c83b5121ce0332ddbbc79a9e944d6ba4976a6b"
  }
 }

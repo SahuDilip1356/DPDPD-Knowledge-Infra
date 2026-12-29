@@ -26,9 +26,9 @@ const after = new Date("2027-05-12T18:31:00Z"); // 00:01 in India on 13 May
 
 describe("e1, e2: approved words, and the other answers untouched", () => {
   it("holds all four approvals, and none survives a changed word", () => {
-    expect(fingerprint(record)).toBe("4b6e973433767c375f7b905ec415938eb14a9c6f4043622232fe2b376c9d537c");
-    expect(fingerprint(consent)).toBe("4e8ba90bae11a1e4d486ae9cb2323f72c0cf6f067cc6be2bcd36fb3f58d6b308");
-    expect(fingerprint(deletion)).toBe("0c2759a35db2f80441290d3421c2991fad94f6407b4ecc9145e819c163eb7e5b");
+    expect(fingerprint(record)).toBe("807f31584d620c24f49fca5a1624c4f8bf556e0e139d58401df123c51db7ae7f");
+    expect(fingerprint(consent)).toBe("b8ea6ac00ca789518f38081686c83b5121ce0332ddbbc79a9e944d6ba4976a6b");
+    expect(fingerprint(deletion)).toBe("c7642ff67ac699266c261ec01c3d0d9af5707fa030f0f02c921a6c9674f75507");
     expect(fingerprint(breach)).toBe("29de54bc1b55e5228c4dad8787a5adb8f43a31772fa48eae50d4ec2175e0b03e");
     for (const r of [record, consent, deletion, breach]) {
       expect(approvalOf(r)).toBeNull();
@@ -53,6 +53,20 @@ describe("e3: the law beside it", () => {
     for (const key of new Set(citesOf(record).map(passageKey))) expect(text, key).toContain(passages[key]);
     const ids = [...html.matchAll(/<article class="passage" id="law-([^"]+)"/g)].map((m) => m[1]);
     expect(ids).toEqual(["S2-f", "S2-j", "S2-x", "S3", "S6-3", "S7", "S8-9", "S11-1", "S11-2", "S12-1", "S12-3", "S13-1", "S13-2", "S13-3", "S17-1", "S17-2", "S17-3", "S17-5", "S27-1", "S28-3", "S38-1", "R14-1", "R14-2", "R14-3", "R23-2"]);
+  });
+});
+
+describe("v19 and v21: the conditions the second review found missing", () => {
+  it("says who the loan is from, and that the data is already public", () => {
+    expect(text).toContain("defaulted on a loan from a bank or other financial institution, if the checks follow other laws on disclosing information.");
+    expect(text).toContain("When you made it public, or someone else did because a law requires it.");
+    expect(text).toContain("or that someone else has made public because a law requires it.");
+    expect(text).not.toContain("must make public by law");
+  });
+  it("quotes those conditions too", () => {
+    const quoted = citesOf(record).map((c) => c.words);
+    expect(quoted.some((w) => /defaulted .* taken from a financial institution, subject to .* any other law for the time being in force$/.test(w))).toBe(true);
+    expect(quoted.some((w) => /to make such personal data publicly available$/.test(w))).toBe(true);
   });
 });
 

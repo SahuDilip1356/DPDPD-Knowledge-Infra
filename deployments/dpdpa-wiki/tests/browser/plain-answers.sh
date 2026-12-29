@@ -86,10 +86,11 @@ seeing() {
 go 1280 800 /questions/see-my-data
 check "E10 desktop: each label opens its own words, marked and in view" 'const c=all(".law-cite");is(c.length>30,"labels "+c.length);for(const x of c){x.click();await w(60);const h=q(".law-panel-h").textContent,m=q("#law-panel mark");is(h===x.textContent,x.textContent+" opened "+h);if(!m){bad.push(x.textContent+" marks nothing");continue}const p=q("#law-panel").getBoundingClientRect(),r=m.getBoundingClientRect();is(r.top>=p.top-1&&r.top<p.bottom,x.textContent+" mark out of view")}'
 js 'const c=all(".law-cite").find(x=>x.textContent==="Section 11(2)");c.focus()' >/dev/null; key Enter
-check "E10 desktop: Section 11(2) opens from the keyboard at the investigation words" 'is(/^shall apply in respect of the sharing/.test(q("#law-panel mark")?.textContent||""),"marked: "+q("#law-panel mark")?.textContent)'
+check "E10 desktop: Section 11(2) opens from the keyboard at the investigation words" 'is(/^Nothing contained in clause/.test(q("#law-panel mark")?.textContent||""),"marked: "+q("#law-panel mark")?.textContent)'
 key Escape
 check "E10 desktop: Escape closes and returns focus" 'is(document.activeElement.textContent==="Section 11(2)","focus on "+document.activeElement.textContent)'
 go 375 812 /questions/see-my-data
+check "AC5 phone: a quote that switches the law off shows its not" 'const s={"Section 11(2)":/^Nothing contained/,"Section 17(1)":/shall not apply$/,"Section 3(c)":/^not apply to/,"Section 17(1)(f)":/financial institution, subject to/};for(const [n,r] of Object.entries(s)){const l=all(".law-cite").filter(x=>x.textContent===n);is(l.length,"no "+n);for(const c of l){c.click();await w();is(r.test(q("#law-panel mark")?.textContent||""),n+" shows "+q("#law-panel mark")?.textContent);c.click();await w(60)}}'
 check "E10 phone: Rule 23(2) opens under its sentence, and Read all shows it" 'const c=all(".law-cite").find(x=>x.textContent==="Rule 23(2)");c.click();await w();const p=q("#law-panel");is(p,"no panel");is(p&&p.getBoundingClientRect().top>c.getBoundingClientRect().top,"not below");q("#law-panel a").click();await w(2500);const t=q("#law-R23-2").getBoundingClientRect().top;is(t>-5&&t<300,"passage at "+Math.round(t))'
 go 320 700 /questions/see-my-data
 check "E10 320 wide: nothing scrolls sideways" 'is(document.documentElement.scrollWidth<=320,"page is "+document.documentElement.scrollWidth)'

@@ -119,3 +119,26 @@ describe("ac5: the build stops on a bad quote", () => {
     expect(gate(["--passages-file", plant("passages.json", old)]).stderr).toMatch(/passages out of date/);
   });
 });
+
+/* A phone shows only the quoted words, so a quote must carry the "not" that
+   governs it: "shall apply in respect of ..." without "Nothing contained in"
+   says the opposite of Section 11(2). */
+describe("ac5: a quote keeps the words that switch the law off", () => {
+  const lost = (words) => {
+    if (/\bshall apply\b/.test(words) && !/^Nothing contained/.test(words)) return "the opening Nothing";
+    if (/\b(provisions|those) of (Chapter|section|sub-section)/.test(words) && !/shall not apply/.test(words)) return "shall not apply";
+    if (/made publicly available/.test(words) && !/^not apply to/.test(words)) return "not apply to";
+    return null;
+  };
+  it("sees each kind of cut", () => {
+    expect(lost("shall apply in respect of the sharing of any personal data")).toBe("the opening Nothing");
+    expect(lost("The provisions of Chapter II, except sub-sections (1) and (5) of section 8")).toBe("shall not apply");
+    expect(lost("the provisions of sub-section (7) of section 8 and sub-section (3) of section 12")).toBe("shall not apply");
+    expect(lost("personal data that is made or caused to be made publicly available by")).toBe("not apply to");
+  });
+  it("holds on every answer", () => {
+    const cut = answerFiles().map(readAnswer).flatMap((r) => citesOf(r)
+      .filter((c) => lost(c.words)).map((c) => `${r.slug} ${passageKey(c)}: lost "${lost(c.words)}"`));
+    expect(cut).toEqual([]);
+  });
+});

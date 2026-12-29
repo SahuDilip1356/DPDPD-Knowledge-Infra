@@ -168,7 +168,7 @@
       {
        "provision": "S17",
        "unit": "1",
-       "words": "The provisions of Chapter II, except sub-sections (1) and (5) of section 8"
+       "words": "The provisions of Chapter II, except sub-sections (1) and (5) of section 8, and those of Chapter III and section 16 shall not apply"
       },
       {
        "provision": "R14",
@@ -290,7 +290,7 @@
       {
        "provision": "S17",
        "unit": "1",
-       "words": "The provisions of Chapter II, except sub-sections (1) and (5) of section 8"
+       "words": "The provisions of Chapter II, except sub-sections (1) and (5) of section 8, and those of Chapter III and section 16 shall not apply"
       }
      ]
     },
@@ -302,7 +302,7 @@
       {
        "provision": "S11",
        "unit": "2",
-       "words": "shall apply in respect of the sharing of any personal data by the said Data Fiduciary with any other Data Fiduciary authorised by law to obtain such personal data, where such sharing is pursuant to a request made in writing by such other Data Fiduciary for the purpose of prevention or detection or investigation of offences or cyber incidents, or for prosecution or punishment of offences"
+       "words": "Nothing contained in clause ( b) or clause (c) of sub-section ( 1) shall apply in respect of the sharing of any personal data by the said Data Fiduciary with any other Data Fiduciary authorised by law to obtain such personal data, where such sharing is pursuant to a request made in writing by such other Data Fiduciary for the purpose of prevention or detection or investigation of offences or cyber incidents, or for prosecution or punishment of offences"
       }
      ]
     },
@@ -338,7 +338,7 @@
     {
      "kind": "paragraph",
      "strong": "When another exemption applies.",
-     "text": "Examples are data needed to enforce a legal right or claim, data processed to investigate an offence, and checks on the finances of someone who has defaulted on a loan. The Act also does not apply to data processed by State bodies that the Government names in the interests of national security, public order or similar grounds.",
+     "text": "Examples are data needed to enforce a legal right or claim, data processed to investigate an offence, and checks on the finances of someone who has defaulted on a loan from a bank or other financial institution, if the checks follow other laws on disclosing information. The Act also does not apply to data processed by State bodies that the Government names in the interests of national security, public order or similar grounds.",
      "cites": [
       {
        "provision": "S17",
@@ -356,7 +356,7 @@
        "provision": "S17",
        "unit": "1",
        "clause": "f",
-       "words": "any person who has defaulted in payment due on account of a loan"
+       "words": "any person who has defaulted in payment due on account of a loan or advance taken from a financial institution, subject to such processing being in accordance with the provisions regarding disclosure of information or data in any other law for the time being in force"
       },
       {
        "provision": "S17",
@@ -379,12 +379,12 @@
     },
     {
      "kind": "paragraph",
-     "strong": "When you made it public, or the law requires it to be public.",
-     "text": "This law does not cover personal data that you made public yourself, such as on social media, or that someone else must make public by law. Other data the organisation holds about you is not left out for this reason.",
+     "strong": "When you made it public, or someone else did because a law requires it.",
+     "text": "This law does not cover personal data that you made public yourself, such as on social media, or that someone else has made public because a law requires it. Other data the organisation holds about you is not left out for this reason.",
      "cites": [
       {
        "provision": "S3",
-       "words": "personal data that is made or caused to be made publicly available by— (A) the Data Principal to whom such personal data relates; or (B) any other person who is under an obligation under any law"
+       "words": "not apply to— (i) personal data processed by an individual for any personal or domestic purpose; and (ii) personal data that is made or caused to be made publicly available by— (A) the Data Principal to whom such personal data relates; or (B) any other person who is under an obligation under any law for the time being in force in India to make such personal data publicly available"
       }
      ]
     }
@@ -455,7 +455,7 @@
  "law_note": "These are the passages this answer rests on, from the Gazette of India. The law says “she” and “her” for everyone. This answer covers only the Digital Personal Data Protection Act, 2023 and its Rules. It is not legal advice.",
  "approved": {
   "by": "Dilip Sahu",
-  "on": "2026-12-28",
-  "fingerprint": "4b6e973433767c375f7b905ec415938eb14a9c6f4043622232fe2b376c9d537c"
+  "on": "2026-12-29",
+  "fingerprint": "807f31584d620c24f49fca5a1624c4f8bf556e0e139d58401df123c51db7ae7f"
  }
 }
