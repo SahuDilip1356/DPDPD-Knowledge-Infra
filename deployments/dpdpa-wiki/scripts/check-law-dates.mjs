@@ -4,7 +4,9 @@
  *
  * The dates below are written out by hand, apart from the law file, so an error
  * in that file cannot agree with itself: the Rules from Rule 1 of the DPDP
- * Rules, 2025, the Act from G.S.R. 843(E) of 13 November 2025. When a new
+ * Rules, 2025, the Act from G.S.R. 843(E) of 13 November 2025. That one does not
+ * name the Act's Schedule, which works through Section 33(1) and so starts with
+ * it. When a new
  * notification is confirmed, change this list and the law file in one reviewed
  * commit.
  *
