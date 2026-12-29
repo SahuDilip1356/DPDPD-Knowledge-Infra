@@ -39,7 +39,9 @@ export function isInForce(p, onDate = new Date()) {
 /** The start date of the part a citation names: { unit: "27(1)" is "1", clause: "d" }. */
 export function startOf(p, { unit, clause } = {}) {
   const part = unit && p.in_force_parts?.find((x) => x.units.includes(String(unit)) || x.units.includes(`${unit}(${clause})`));
-  return part ? part.from : p.in_force_from;
+  if (part) return part.from;
+  // Every dated part of this section is listed, so a part that is not has no date: Section 1(1).
+  return unit && p.in_force_by_part ? null : p.in_force_from;
 }
 
 /** Whether what is cited holds a part with its own date, so no one date fits: Section 6, Section 27(1), all of Section 44. */

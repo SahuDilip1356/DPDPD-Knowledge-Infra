@@ -4,6 +4,7 @@ import path from "node:path";
 import { ROOT, readPage, builtRoutes, bodyText } from "./helpers/dist.js";
 import { listProvisions, getProvision, commencement, routeFor, displayLabel, formatDate } from "../src/lib/law.js";
 import { statusLines, passageStatus } from "../src/lib/answers.js";
+import { startOf } from "../src/lib/dates.js";
 import { linkCitations } from "../src/lib/module-build.js";
 import { find } from "../src/lib/search.js";
 import { ANSWERS } from "../src/data/answers";
@@ -67,6 +68,15 @@ describe("d2: sections whose parts start on different days", () => {
     for (const cite of [{ provision: "S1" }, { provision: "S6" }, { provision: "S27", unit: "1" }, { provision: "S44" }]) {
       expect(() => passageStatus(getProvision(cite.provision), at("2026-12-29"), cite), JSON.stringify(cite)).toThrow(/name the part/);
     }
+  });
+  it("gives no date to a part the notification does not name: Section 1(1)", () => {
+    const s1 = getProvision("S1");
+    expect(startOf(s1, { unit: "1" })).toBeFalsy();
+    expect(passageStatus(s1, at("2026-12-29"), { provision: "S1", unit: "1" })).not.toMatch(/2025|In force/);
+    expect(commencement(s1, at("2026-12-29"), "1")?.label || "").not.toMatch(/2025|In force/);
+    expect(startOf(s1, { unit: "2" })).toBe(NOV25);
+    expect(startOf(getProvision("S44"), { unit: "2" })).toBe(MAY27);
+    expect(startOf(getProvision("S6"), { unit: "4" })).toBe(MAY27);
   });
   it("marks a section as started only when all of it has", () => {
     expect(commencement(getProvision("S44"), at("2027-05-12")).status).toBe("future");
