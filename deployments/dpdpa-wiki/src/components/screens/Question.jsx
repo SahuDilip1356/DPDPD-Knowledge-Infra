@@ -90,6 +90,7 @@ function Answer({ record }) {
   let next = 0;
   const said = (part) => {
     const mine = (part.cites || []).map((c) => [c, next++]);
+    const words = (t) => (part.link ? linked(t, part.link) : t);
     const cut = part.text.lastIndexOf(" ") + 1;
     const label = ([c, i]) => (
       <a
@@ -105,7 +106,7 @@ function Answer({ record }) {
       text: (
         <>
           {part.strong && <><strong>{part.strong}</strong> </>}
-          {mine.length ? part.text.slice(0, cut) : part.text}
+          {words(mine.length ? part.text.slice(0, cut) : part.text)}
           {mine.length > 0 && <span className="nb">{part.text.slice(cut)} {label(mine[0])}</span>}
           {mine.slice(1).map((m) => <React.Fragment key={m[1]}> {label(m)}</React.Fragment>)}
         </>
@@ -132,9 +133,9 @@ function Answer({ record }) {
                 <h2 id={`${s.id}-h`}>{s.heading}</h2>
                 {s.blocks.map((b, i) => {
                   if (b.kind === "when") {
-                    const lines = statusLines({ kind: b.status, record, section: s, today, lookup: getProvision, name: displayLabel });
+                    const lines = statusLines({ kind: b.status, record, section: s, block: b, today, lookup: getProvision, name: displayLabel });
                     if (!lines.length) return null;
-                    return <p key={i} className="answer-state">{b.status === "answer" && <><strong>{STATUS.answerLead}</strong> </>}{lines.join(" ")}</p>;
+                    return <p key={i} className="answer-state">{b.status !== "steps" && <><strong>{STATUS.answerLead}</strong> </>}{lines.join(" ")}</p>;
                   }
                   if (b.kind === "list") {
                     return (
@@ -175,6 +176,13 @@ function Answer({ record }) {
       </article>
     </PublicShell>
   );
+}
+
+/** The one official website an answer may name, as a link; its words stay as approved. */
+function linked(text, { text: name, href }) {
+  const at = text.indexOf(name);
+  if (at < 0) return text;
+  return <>{text.slice(0, at)}<a className="answer-out" href={href} rel="noopener noreferrer">{name}</a>{text.slice(at + name.length)}</>;
 }
 
 /** The Act, the Rules, then the Rules’ Schedules; then by number, then by sub-section or clause. */

@@ -88,9 +88,9 @@ describe("ac6: a build is a release unless it says otherwise", () => {
     expect(panel).toHaveLength(cites.length * days.length);
     for (const l of [...passages, ...panel]) expect([...metas]).toContain(l);
 
-    const undated = (l) => l.replace(/On \d+ \w+ \d{4} they/, "On {day} they");
+    const undated = (l) => l.replace(/On \d+ \w+ \d{4} (they|it)/, "On {day} $1");
     const states = new Set(record.sections.flatMap((section) => section.blocks.filter((b) => b.kind === "when").flatMap((b) => days.map((today) =>
-      undated(`${b.status === "answer" ? `${STATUS.answerLead} ` : ""}${statusLines({ kind: b.status, record, section, today, lookup: getProvision, name: displayLabel }).join(" ")}`)))));
+      undated(`${b.status === "answer" ? `${STATUS.answerLead} ` : ""}${statusLines({ kind: b.status, record, section, block: b, today, lookup: getProvision, name: displayLabel }).join(" ")}`)))));
     const shown = lines(page, "answer-state");
     expect(shown.length).toBeGreaterThan(0);
     for (const l of shown) expect([...states]).toContain(undated(l));
@@ -105,7 +105,7 @@ describe("ac6: a build is a release unless it says otherwise", () => {
       "Open", "on the wiki", "Back to the answer", "Every answer shows its source", "of the Act.", "Choose any blue label to see the words of law behind that sentence.",
       "Read all of", "Close", "…", ".", STATUS.answerLead]);
     const days = DAYS;
-    const undated = (l) => l.replace(/On \d+ \w+ \d{4} they/, "On {day} they");
+    const undated = (l) => l.replace(/On \d+ \w+ \d{4} (they|it)/, "On {day} $1");
     const cites = citesOf(record);
     const words = record.sections.flatMap((s) => [s.heading, ...s.blocks.flatMap((b) => [b, ...(b.items || [])]).flatMap((b) => [b.text, b.strong])])
       .concat(record.question, record.law_note, cites.map(passageText)).filter(Boolean);
@@ -113,7 +113,7 @@ describe("ac6: a build is a release unless it says otherwise", () => {
       const p = getProvision(c.provision);
       return [citeLabel(c), passageLabel(c), displayLabel(p), p.title, ...days.map((d) => passageStatus(p, d, c))];
     }), ...record.sections.flatMap((section) => section.blocks.filter((b) => b.kind === "when").flatMap((b) => days.map((today) =>
-      undated(statusLines({ kind: b.status, record, section, today, lookup: getProvision, name: displayLabel }).join(" ")))))]);
+      undated(statusLines({ kind: b.status, record, section, block: b, today, lookup: getProvision, name: displayLabel }).join(" ")))))]);
     const strays = (html) => html.split(/<[^>]+>/)
       .map((t) => t.replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").trim())
       .filter((t) => t && !exact.has(undated(t)) && !words.some((w) => w.includes(t)));

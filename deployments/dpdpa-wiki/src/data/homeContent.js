@@ -16,7 +16,7 @@ export const QUESTIONS = [
   { answer: "take-back-consent" },
   { answer: "see-my-data" },
   { text: "What protects a child’s data?", opens: "S9" },
-  { text: "Where do I complain?", opens: "S13" }
+  { answer: "complain" }
 ];
 
 /* Everything below is the /for-organisations page. */

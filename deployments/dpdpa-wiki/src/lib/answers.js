@@ -91,8 +91,16 @@ export function passageStatus(p, today, cite) {
  * The sentences of a "when" block on a given day.
  * kind "answer": when the whole answer applies. kind "steps": whether the
  * steps in `section` can be used; empty once every one of them is in force.
+ * kind "own": the sentence written in the answer itself, in `block`, for one
+ * whose Rules start on different days. It is approved with the answer's words;
+ * its date is the one shared by the sections it names in `on`.
  */
-export function statusLines({ kind, record, section, today, lookup, name }) {
+export function statusLines({ kind, record, section, block, today, lookup, name }) {
+  if (kind === "own") {
+    const [from, ...others] = [...new Set(block.on.map((l) => lookup(l).in_force_from))];
+    if (!from || others.length) throw new Error(`status template: ${block.on.join(", ")} do not share one start date`);
+    return [fill(isInForce({ in_force_from: from }, today) ? block.inForce : block.ahead, { date: formatDate(from), day: formatDate(indiaDay(today)) })];
+  }
   const provisions = provisionsOf(kind === "steps" ? citesOf({ sections: [section] }) : citesOf(record), lookup);
   const rules = provisions.filter((p) => p.kind === "rule");
   const sections = provisions.filter((p) => p.kind !== "rule");
