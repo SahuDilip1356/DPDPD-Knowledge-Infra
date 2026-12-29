@@ -24,7 +24,7 @@
       {
        "provision": "S17",
        "unit": "1",
-       "words": "those of Chapter III and section 16 shall not apply"
+       "words": "those of Chapter III and section 16 shall not apply where—"
       }
      ]
     },
@@ -357,6 +357,6 @@
  "approved": {
   "by": "Dilip Sahu",
   "on": "2026-12-29",
-  "fingerprint": "c7642ff67ac699266c261ec01c3d0d9af5707fa030f0f02c921a6c9674f75507"
+  "fingerprint": "2e69d9ef29638a47c22b6a47a0b907efffb3927b7efb26864698e090b4def282"
  }
 }

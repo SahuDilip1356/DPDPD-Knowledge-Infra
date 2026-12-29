@@ -233,4 +233,4 @@ Dilip approved C1 to C24 on 28 December 2026 ("I approve all wording").
 
 ## Longer quotes, 29 December 2026
 
-The quotes from Sections 17(1) (Chapter II), 17(4) and 3(c) above were lengthened so that a phone shows the words "shall not apply" or "not apply to". The sentences did not change. Dilip approved this on 29 December 2026; see evals-see.md.
+The quotes from Sections 17(1) (Chapter II), 17(4) and 3(c) above were lengthened so that a phone shows the words "shall not apply where—", "shall not apply" or "not apply to". The sentences did not change. Dilip approved this on 29 December 2026; see evals-see.md.

@@ -25,7 +25,7 @@ const say = (kind, today, lookup = getProvision) => {
 
 describe("e1, e2: approved words, and the breach answer untouched", () => {
   it("holds both approvals, and neither survives a changed word", () => {
-    expect(fingerprint(record)).toBe("c7642ff67ac699266c261ec01c3d0d9af5707fa030f0f02c921a6c9674f75507");
+    expect(fingerprint(record)).toBe("2e69d9ef29638a47c22b6a47a0b907efffb3927b7efb26864698e090b4def282");
     expect(fingerprint(breach)).toBe("29de54bc1b55e5228c4dad8787a5adb8f43a31772fa48eae50d4ec2175e0b03e");
     for (const r of [record, breach]) {
       expect(approvalOf(r)).toBeNull();

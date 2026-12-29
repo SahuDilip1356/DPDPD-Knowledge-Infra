@@ -19,7 +19,7 @@
       {
        "provision": "S17",
        "unit": "1",
-       "words": "The provisions of Chapter II, except sub-sections (1) and (5) of section 8, and those of Chapter III and section 16 shall not apply"
+       "words": "The provisions of Chapter II, except sub-sections (1) and (5) of section 8, and those of Chapter III and section 16 shall not apply where—"
       }
      ]
     },
@@ -81,7 +81,7 @@
       {
        "provision": "S17",
        "unit": "1",
-       "words": "The provisions of Chapter II, except sub-sections (1) and (5) of section 8, and those of Chapter III and section 16 shall not apply"
+       "words": "The provisions of Chapter II, except sub-sections (1) and (5) of section 8, and those of Chapter III and section 16 shall not apply where—"
       }
      ]
     },
@@ -156,7 +156,7 @@
       {
        "provision": "S17",
        "unit": "1",
-       "words": "The provisions of Chapter II, except sub-sections (1) and (5) of section 8, and those of Chapter III and section 16 shall not apply"
+       "words": "The provisions of Chapter II, except sub-sections (1) and (5) of section 8, and those of Chapter III and section 16 shall not apply where—"
       },
       {
        "provision": "S5",
@@ -195,7 +195,7 @@
       {
        "provision": "S17",
        "unit": "1",
-       "words": "The provisions of Chapter II, except sub-sections (1) and (5) of section 8, and those of Chapter III and section 16 shall not apply"
+       "words": "The provisions of Chapter II, except sub-sections (1) and (5) of section 8, and those of Chapter III and section 16 shall not apply where—"
       }
      ]
     },
@@ -217,7 +217,7 @@
       {
        "provision": "S17",
        "unit": "1",
-       "words": "The provisions of Chapter II, except sub-sections (1) and (5) of section 8, and those of Chapter III and section 16 shall not apply"
+       "words": "The provisions of Chapter II, except sub-sections (1) and (5) of section 8, and those of Chapter III and section 16 shall not apply where—"
       }
      ]
     },
@@ -246,7 +246,7 @@
       {
        "provision": "S17",
        "unit": "1",
-       "words": "The provisions of Chapter II, except sub-sections (1) and (5) of section 8, and those of Chapter III and section 16 shall not apply"
+       "words": "The provisions of Chapter II, except sub-sections (1) and (5) of section 8, and those of Chapter III and section 16 shall not apply where—"
       }
      ]
     },
@@ -452,6 +452,6 @@
  "approved": {
   "by": "Dilip Sahu",
   "on": "2026-12-29",
-  "fingerprint": "b8ea6ac00ca789518f38081686c83b5121ce0332ddbbc79a9e944d6ba4976a6b"
+  "fingerprint": "20df9ee7ca933e6917d659b82b4f6d2982067f460f9bab5539f9c87d7ff428fa"
  }
 }

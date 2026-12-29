@@ -122,23 +122,30 @@ describe("ac5: the build stops on a bad quote", () => {
 
 /* A phone shows only the quoted words, so a quote must carry the "not" that
    governs it: "shall apply in respect of ..." without "Nothing contained in"
-   says the opposite of Section 11(2). */
-describe("ac5: a quote keeps the words that switch the law off", () => {
-  const lost = (words) => {
+   says the opposite of Section 11(2). And "shall not apply" must carry the
+   "where" that limits it, or Section 17(1) reads as if it always held. */
+describe("ac5: a quote keeps the words that switch the law off, and their limit", () => {
+  const lost = (words, passage = words) => {
+    const after = passage.slice(passage.indexOf(words) + words.length);
     if (/\bshall apply\b/.test(words) && !/^Nothing contained/.test(words)) return "the opening Nothing";
-    if (/\b(provisions|those) of (Chapter|section|sub-section)/.test(words) && !/shall not apply/.test(words)) return "shall not apply";
+    if (/\bany provision of this Act|\b(provisions|those) of (Chapter|section|sub-section)/i.test(words) && !/shall not apply/.test(words)) return "shall not apply";
     if (/made publicly available/.test(words) && !/^not apply to/.test(words)) return "not apply to";
+    if (/\bapply$/.test(words) && /^,? *(where|if|when|unless|except|to|in respect)\b/.test(after)) return "its limit";
     return null;
   };
   it("sees each kind of cut", () => {
     expect(lost("shall apply in respect of the sharing of any personal data")).toBe("the opening Nothing");
     expect(lost("The provisions of Chapter II, except sub-sections (1) and (5) of section 8")).toBe("shall not apply");
     expect(lost("the provisions of sub-section (7) of section 8 and sub-section (3) of section 12")).toBe("shall not apply");
+    expect(lost("declare that any provision of this Act")).toBe("shall not apply");
     expect(lost("personal data that is made or caused to be made publicly available by")).toBe("not apply to");
+    expect(lost("those of Chapter III and section 16 shall not apply", "those of Chapter III and section 16 shall not apply where— (a) the processing")).toBe("its limit");
+    expect(lost("sub-section (2) of section 12 shall not apply", "sub-section (2) of section 12 shall not apply.")).toBeNull();
   });
   it("holds on every answer", () => {
     const cut = answerFiles().map(readAnswer).flatMap((r) => citesOf(r)
-      .filter((c) => lost(c.words)).map((c) => `${r.slug} ${passageKey(c)}: lost "${lost(c.words)}"`));
+      .map((c) => [passageKey(c), lost(c.words, passages[passageKey(c)])])
+      .filter(([, l]) => l).map(([key, l]) => `${r.slug} ${key}: lost "${l}"`));
     expect(cut).toEqual([]);
   });
 });

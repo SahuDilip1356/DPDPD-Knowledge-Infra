@@ -29,8 +29,8 @@ const after = new Date("2027-05-12T18:31:00Z"); // 00:01 in India on 13 May
 
 describe("e1, e2: approved words, and the other answers untouched", () => {
   it("holds all three approvals, and none survives a changed word", () => {
-    expect(fingerprint(record)).toBe("b8ea6ac00ca789518f38081686c83b5121ce0332ddbbc79a9e944d6ba4976a6b");
-    expect(fingerprint(deletion)).toBe("c7642ff67ac699266c261ec01c3d0d9af5707fa030f0f02c921a6c9674f75507");
+    expect(fingerprint(record)).toBe("20df9ee7ca933e6917d659b82b4f6d2982067f460f9bab5539f9c87d7ff428fa");
+    expect(fingerprint(deletion)).toBe("2e69d9ef29638a47c22b6a47a0b907efffb3927b7efb26864698e090b4def282");
     expect(fingerprint(breach)).toBe("29de54bc1b55e5228c4dad8787a5adb8f43a31772fa48eae50d4ec2175e0b03e");
     for (const r of [record, deletion, breach]) {
       expect(approvalOf(r)).toBeNull();

@@ -192,4 +192,6 @@ Codex reviewed the page on 29 December 2026 and found three faults. Dilip approv
 - **V21** left out data that must be made public but has not been yet. Section 3(c) leaves it out only once it is public.
 - **Quotes.** A phone shows only the quoted words. The Section 11(2) quote had lost "Nothing contained in", so it read as the opposite of the law. Thirteen more, on this page, the deletion page and the consent page, had lost "shall not apply" or "not apply to". Each now quotes more of the Act. No other sentence on the deletion and consent pages changed.
 
+The legal check of those fixes then found that the longer Section 17(1) quote stopped at "shall not apply", just before the "where—" that limits it to six cases. Dilip approved adding "where—" to all 11 quotes with that ending the same day ("Yes, add it"): six on the consent page, four on this page and one on the deletion page.
+
 E2 now allows those longer quotes on the deletion and consent pages, as well as L1.

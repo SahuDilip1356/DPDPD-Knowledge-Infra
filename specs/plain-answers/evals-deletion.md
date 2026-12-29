@@ -136,4 +136,4 @@ These are the passages this answer rests on, from the Gazette of India. The law 
 
 ## Longer quotes, 29 December 2026
 
-The quotes from Sections 17(4) and 3(c) above were lengthened so that a phone shows the words "shall not apply" or "not apply to". The sentences did not change. Dilip approved this on 29 December 2026; see evals-see.md.
+The quotes from Sections 17(4) and 3(c) above were lengthened so that a phone shows the words "shall not apply" or "not apply to". The Section 17(1) quote now ends at "where—", so its limit shows too. The sentences did not change. Dilip approved this on 29 December 2026; see evals-see.md.
