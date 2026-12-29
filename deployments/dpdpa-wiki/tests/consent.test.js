@@ -79,7 +79,7 @@ describe("e5, e8, e9: where it is found", () => {
     expect(cards.map((c) => c.slug)).toEqual(ANSWERS.map((a) => a.slug));
     for (const c of cards) expect(Object.keys(c).sort()).toEqual(["question", "rule", "slug"]);
     expect(cards.map((c) => c.question)).toEqual(ANSWERS.map((a) => a.question));
-    expect(cards.map((c) => c.rule)).toEqual(["R7", "R8", "R8", "R14"]);
+    expect(cards.map((c) => c.rule)).toEqual(["R7", "R8", "R8", "R14", "R14"]);
     const first = breach.sections[0].blocks[0];
     expect(sample).toEqual({ slug: breach.slug, text: first.text.split(/(?<=\.) /)[0], cite: first.cites[0], passage: passages[passageKey(first.cites[0])] });
   });

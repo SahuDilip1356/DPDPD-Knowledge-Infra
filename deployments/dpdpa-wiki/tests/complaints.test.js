@@ -1,0 +1,125 @@
+/* The fifth plain answer: complaints (specs/plain-answers, checks E1 to E9 and
+   E11 in evals-complaints.md). */
+import { describe, it, expect } from "vitest";
+import fs from "node:fs";
+import { readPage, builtRoutes, bodyText, title, meta, canonical } from "./helpers/dist.js";
+import { ANSWERS, getAnswer } from "../src/data/answers";
+import passages from "../src/data/answers/passages.json";
+import { statusLines } from "../src/lib/answers.js";
+import { citesOf, passageKey, citeKey } from "../src/lib/answer-passages.js";
+import { getProvision, displayLabel, formatDate } from "../src/lib/law.js";
+import { startOf } from "../src/lib/dates.js";
+import { find } from "../src/lib/search.js";
+import { fingerprint, approvalOf } from "../scripts/check-answer-approval.mjs";
+
+const route = "/questions/complain";
+const record = getAnswer("complain");
+const html = readPage(route) || "";
+const text = bodyText(html);
+const blocks = record?.sections.flatMap((s) => s.blocks) || [];
+const say = (today, lookup = getProvision) => statusLines({ kind: "own", record, section: record.sections[0], block: blocks.find((b) => b.kind === "when"), today, lookup, name: displayLabel }).join(" ");
+const before = new Date("2027-05-12T18:29:00Z"); // 23:59 in India on 12 May
+const after = new Date("2027-05-12T18:31:00Z"); // 00:01 in India on 13 May
+
+describe("e1, e2: approved words, and the other answers untouched", () => {
+  it("is approved, and a changed word, link or date note is not", () => {
+    expect(approvalOf(record)).toBeNull();
+    for (const spoil of [
+      (r) => { r.sections[0].blocks[0].text += " "; },
+      (r) => { r.sections.flatMap((s) => s.blocks).find((b) => b.link).link.href = "https://example.com/"; },
+      (r) => { r.sections.flatMap((s) => s.blocks).find((b) => b.kind === "when").ahead += " "; }
+    ]) { const bad = structuredClone(record); spoil(bad); expect(approvalOf(bad)).toBe("changed since approval"); }
+  });
+  it("leaves the four live approvals as they were", () => {
+    expect(Object.fromEntries(ANSWERS.filter((a) => a !== record).map((a) => [a.slug, fingerprint(a)]))).toEqual({
+      "personal-data-breach": "29de54bc1b55e5228c4dad8787a5adb8f43a31772fa48eae50d4ec2175e0b03e",
+      "delete-my-data": "2e69d9ef29638a47c22b6a47a0b907efffb3927b7efb26864698e090b4def282",
+      "take-back-consent": "20df9ee7ca933e6917d659b82b4f6d2982067f460f9bab5539f9c87d7ff428fa",
+      "see-my-data": "d25f8413a7682ba68a15202018e6d79716b38b5d90175064f60c08070740a548"
+    });
+  });
+  it("says all 30 lines, in order, under their headings", () => {
+    expect(blocks.filter((b) => b.text)).toHaveLength(30);
+    let at = 0;
+    for (const s of record.sections) for (const t of [s.heading, ...s.blocks.filter((b) => b.text).flatMap((b) => [b.strong, b.text])].filter(Boolean)) {
+      const i = text.replace(/dpbi\.gov\.in ,/g, "dpbi.gov.in,").indexOf(t, at);
+      expect(i, t).toBeGreaterThanOrEqual(at);
+      at = i;
+    }
+  });
+});
+
+describe("e3: the law beside it", () => {
+  it("shows every cited passage whole, and no sentence repeats a label", () => {
+    for (const key of new Set(citesOf(record).map(passageKey))) expect(text, key).toContain(passages[key]);
+    for (const b of blocks) { const keys = (b.cites || []).map(citeKey); expect(new Set(keys).size, b.text).toBe(keys.length); }
+  });
+});
+
+describe("e4: dates", () => {
+  it("is right the day before and on the day", () => {
+    expect(say(before)).toBe("Your right to complain, to the organisation and to the Board, starts on 13 May 2027. On 12 May 2027 it is not in force yet.");
+    expect(say(after)).toBe("Your right to complain, to the organisation and to the Board, has been in force since 13 May 2027.");
+    expect(text).toContain("When this applies. Your right to complain, to the organisation and to the Board,");
+    expect(html).not.toMatch(/\b(null|undefined|NaN)\b/);
+  });
+  it("stops if the sections behind the right to complain do not start together, or have no date", () => {
+    for (const l of ["S13", "S27", "S28"]) for (const from of ["2027-06-01", null]) {
+      expect(() => say(before, (x) => ({ ...getProvision(x), ...(x === l ? { in_force_from: from } : {}) })), `${l} ${from}`).toThrow(/status template/);
+    }
+  });
+  it("writes no date in its text that the law file does not give", () => {
+    const law = formatDate(startOf(getProvision("S44"), { unit: "2" }));
+    expect(law).toBe(formatDate(startOf(getProvision("S13"))));
+    const said = blocks.flatMap((b) => `${b.strong || ""} ${b.text || ""}`.match(/\d{1,2} \w+ 20\d\d/g) || []);
+    expect([...new Set(said)].sort()).toEqual([law, "29 December 2026"].sort()); // the second is the day the Board's website was read
+  });
+  it("shows a date beside every passage", () => {
+    const metas = [...html.matchAll(/<p class="passage-meta">([\s\S]*?)<\/p>/g)].map((m) => m[1]);
+    expect(metas.length).toBeGreaterThan(20);
+    for (const m of metas) expect(m).toMatch(/(Applies from|In force since) /);
+  });
+});
+
+describe("e5, e9: where it is found", () => {
+  it("is on the front page, in place of the old question", () => {
+    const front = readPage("/");
+    expect(front).toContain(`href="${route}"`);
+    expect(bodyText(front)).toContain(record.question);
+    expect(bodyText(front)).not.toMatch(/Where do I complain\?/);
+  });
+  it("has its own title, description and address, and Section 13 keeps its page", () => {
+    expect(title(html)).toBe("Where do I complain about how a company handles my data? | DPDPA Wiki");
+    expect(meta(html, "description")).toBe(blocks.filter((b) => b.lead).map((b) => b.text).join(" "));
+    expect(canonical(html)).toBe(`https://dpdpa.wiki${route}`);
+    expect(html).toContain('content="index, follow');
+    expect(readPage("/act/section-13")).toContain("Section 13");
+    const titles = builtRoutes().filter((r) => !r.startsWith("/workspace")).map((r) => title(readPage(r)));
+    expect(new Set(titles).size).toBe(titles.length);
+    const xml = fs.readFileSync(new URL("../dist/sitemap.xml", import.meta.url), "utf8");
+    expect(xml).toContain(`<loc>https://dpdpa.wiki${route}</loc>`);
+  });
+});
+
+describe("e6: searches", () => {
+  const today = new Date("2026-12-29T06:00:00Z");
+  it.each([
+    ["Where do I complain?", route], ["Where do I complain about how a company handles my data?", route], ["how do I complain", route],
+    ["complain to the board", route], ["company did not reply to my complaint", route], ["grievance officer", route],
+    ["shikayat kahan kare", route], ["false complaint", route], ["complaint against consent manager", route],
+    ["complaint to delete my data", route], ["withdraw my complaint", route], ["complain about access", route],
+    ["section 13", "/act/section-13"], ["section 12 complaint", "/act/section-12"],
+    ["complaint about a leak", "/questions/personal-data-breach"], ["data protection board", "/act/section-18"],
+    ["appeal", "/act/section-29"], ["can I get compensation", "/questions/personal-data-breach"]
+  ])("%s", (typed, to) => expect(find(typed, today)[0]?.to).toBe(to));
+});
+
+describe("e11: the Board's website", () => {
+  it("is a link to its page on complaints, with the approved words unchanged", () => {
+    const links = [...html.matchAll(/<a class="answer-out"([^>]*)>([^<]*)<\/a>/g)];
+    expect(links).toHaveLength(1);
+    expect(links[0][1]).toContain('href="https://dpbi.gov.in/how-to-register-a-complaint/"');
+    expect(links[0][1]).toMatch(/rel="noopener noreferrer"/);
+    expect(links[0][2]).toBe("dpbi.gov.in");
+  });
+});
