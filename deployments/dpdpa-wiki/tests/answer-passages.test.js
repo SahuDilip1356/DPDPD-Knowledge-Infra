@@ -6,7 +6,7 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { answerFiles, readAnswer } from "../scripts/build-answer-passages.mjs";
-import { passageFor, clauseText, passageKey, citesOf } from "../src/lib/answer-passages.js";
+import { passageFor, clauseText, passageKey, citesOf, citeProblems } from "../src/lib/answer-passages.js";
 import { getProvision } from "../src/lib/law.js";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -147,5 +147,26 @@ describe("ac5: a quote keeps the words that switch the law off, and their limit"
       .map((c) => [passageKey(c), lost(c.words, passages[passageKey(c)])])
       .filter(([, l]) => l).map(([key, l]) => `${r.slug} ${key}: lost "${l}"`));
     expect(cut).toEqual([]);
+  });
+});
+
+// A phone shows only the quoted words (evals-complaints.md, M1 and M2).
+describe("an exemption is quoted with the words that switch the law off", () => {
+  const records = answerFiles().map(readAnswer);
+  it("on every answer that quotes one of its clauses", () => {
+    for (const r of records) for (const c of citesOf(r).filter((x) => x.provision === "S17" && x.clause)) {
+      const said = citesOf(r).filter((x) => x.provision === "S17" && x.unit === c.unit).some((x) => /shall not apply/.test(x.words));
+      expect(said, `${r.slug} S17(${c.unit})(${c.clause})`).toBe(true);
+    }
+  });
+  it("lets a quote run from the opening words into clause (a), and no further", () => {
+    const see = records.find((r) => r.slug === "see-my-data");
+    const cite = (r) => citesOf(r).find((c) => c.provision === "S17" && c.unit === "2");
+    expect(cite(see).words).toMatch(/^The provisions of this Act shall not apply in respect of the processing of personal data— \(a\) by such/);
+    const problems = (change) => { const bad = structuredClone(see); Object.assign(cite(bad), change); return citeProblems(bad, law, glossary).join(); };
+    expect(problems({})).toBe("");
+    expect(problems({ clause: "b" })).toMatch(/words not in the law/);
+    expect(problems({ words: "The provisions of this Act shall not apply in respect of the processing" })).toMatch(/words not in the law/);
+    expect(problems({ words: passages["S17(2)"].slice(4, passages["S17(2)"].indexOf("(b)") + 30).trim() })).toMatch(/words not in the law/);
   });
 });

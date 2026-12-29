@@ -4,7 +4,7 @@
    the answer's fingerprint, so a change to a template needs a new approval.
    Only the dates and provision names are filled in, from the law file.
    Pure: the caller passes the law lookup, so the build checks can load it. */
-import { formatDate, indiaDay, isInForce, startOf, startsInParts } from "./dates.js";
+import { formatDate, indiaDay, isInForce, partStarts, startOf, startsInParts } from "./dates.js";
 import { citesOf } from "./answer-passages.js";
 
 export const STATUS = {
@@ -85,6 +85,16 @@ export function passageStatus(p, today, cite) {
   const from = dateOf(p, cite);
   if (!from) return STATUS.passageUnknown;
   return fill(isInForce({ in_force_from: from }, today) ? STATUS.passageInForce : STATUS.passageAhead, { date: formatDate(from) });
+}
+
+/**
+ * The same line where the passage is shown whole, not only the clause cited:
+ * "Applies from 13 May 2027. Section 27(1)(d) has applied since 13 November 2026."
+ */
+export function wholePassageStatus(p, today, { unit } = {}) {
+  if (!startsInParts(p, { unit })) return passageStatus(p, today, { unit });
+  const rest = p.in_force_by_part ? [] : [passageStatus({ in_force_from: p.in_force_from }, today)];
+  return [...rest, ...partStarts(p, today, unit)].join(" ");
 }
 
 /**

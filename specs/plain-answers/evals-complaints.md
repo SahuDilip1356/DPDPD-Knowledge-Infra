@@ -68,6 +68,16 @@ Approved by Dilip on 29 December 2026 (C1 to C14: "Approve all 14"; C15 to C19: 
 
 C7 is part of every answer's fingerprint, so each approval was renewed on 29 December 2026 with no other word changed. The check is `tests/date-wording.test.js`. It also fails if the C7 note ever shows on a day when any step can be used.
 
+### Changes from the second-model review, approved
+
+Approved by Dilip on 29 December 2026 ("Approve all three"). No sentence of ours changes.
+
+| # | Where | Change |
+|---|---|---|
+| M1 | Complaints and "Can I see the data a company has about me?" | The Section 17(2)(a) quote starts at "The provisions of this Act shall not apply", so a phone shows the "not" |
+| M2 | Breach answer, first sentence | One more label, Section 17(1), quoting "The provisions of Chapter II … shall not apply where—" |
+| M3 | Every whole Section 27(1), at the foot of an answer and in the panel on a wide screen | Applies from 13 May 2027. Section 27(1)(d) has applied since 13 November 2026. |
+
 ## Part 2: page
 
 | # | It passes only if | How it is checked |

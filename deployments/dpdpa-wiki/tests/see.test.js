@@ -26,10 +26,10 @@ const after = new Date("2027-05-12T18:31:00Z"); // 00:01 in India on 13 May
 
 describe("e1, e2: approved words, and the other answers untouched", () => {
   it("holds all four approvals, and none survives a changed word", () => {
-    expect(fingerprint(record)).toBe("d02161f2b4309589cb77f55433eef8b96e0dbaeb41986a0d15501311b07357d4");
+    expect(fingerprint(record)).toBe("a8d155aa4b9c897742fa499ff9695cdda19b272686a8fec4f3d83e25799b609c");
     expect(fingerprint(consent)).toBe("799b9df015eb9a03745009b0bff0ffbc295ea4a4a2ee9b40096950167eb8a4de");
     expect(fingerprint(deletion)).toBe("df40403d37e16b9fa597efd80047cbd9d438dc5be4ade72c16bb3f248f8cb372");
-    expect(fingerprint(breach)).toBe("b6557e6440c557f90172d6c66feb9733a8f9b470e74e937c2b119dc345e590e8");
+    expect(fingerprint(breach)).toBe("9031f6c275beba7680307ffc14cbb6e0272c0762b5ce88316f7600e940cd5edc");
     for (const r of [record, consent, deletion, breach]) {
       expect(approvalOf(r)).toBeNull();
       const bad = structuredClone(r);

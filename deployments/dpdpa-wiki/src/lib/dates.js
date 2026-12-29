@@ -49,9 +49,9 @@ export function startsInParts(p, { unit, clause } = {}) {
   return (p.in_force_parts || []).some((x) => !unit || (!clause && x.units.some((u) => u.startsWith(`${unit}(`))));
 }
 
-/** "Section 6(9) applies from 13 November 2026." for each part with its own date. */
-export function partStarts(p, onDate = new Date()) {
-  return (p.in_force_parts || []).map((x) => {
+/** "Section 6(9) applies from 13 November 2026." for each part with its own date; with a unit, only the parts inside it. */
+export function partStarts(p, onDate = new Date(), unit) {
+  return (p.in_force_parts || []).filter((x) => !unit || x.units.some((u) => u.startsWith(`${unit}(`))).map((x) => {
     const many = x.units.length > 1;
     const verb = isInForce({ in_force_from: x.from }, onDate) ? (many ? "have applied since" : "has applied since") : (many ? "apply from" : "applies from");
     return `${x.name} ${verb} ${formatDate(x.from)}.`;

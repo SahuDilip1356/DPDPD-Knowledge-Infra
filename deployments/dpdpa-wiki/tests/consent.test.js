@@ -31,7 +31,7 @@ describe("e1, e2: approved words, and the other answers untouched", () => {
   it("holds all three approvals, and none survives a changed word", () => {
     expect(fingerprint(record)).toBe("799b9df015eb9a03745009b0bff0ffbc295ea4a4a2ee9b40096950167eb8a4de");
     expect(fingerprint(deletion)).toBe("df40403d37e16b9fa597efd80047cbd9d438dc5be4ade72c16bb3f248f8cb372");
-    expect(fingerprint(breach)).toBe("b6557e6440c557f90172d6c66feb9733a8f9b470e74e937c2b119dc345e590e8");
+    expect(fingerprint(breach)).toBe("9031f6c275beba7680307ffc14cbb6e0272c0762b5ce88316f7600e940cd5edc");
     for (const r of [record, deletion, breach]) {
       expect(approvalOf(r)).toBeNull();
       const bad = structuredClone(r);

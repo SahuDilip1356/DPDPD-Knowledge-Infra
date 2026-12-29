@@ -11,7 +11,7 @@ import { renderToStaticMarkup, renderToString } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
 import LawPanel, { citeLabel, passageLabel, passageText } from "../src/components/law/LawPanel.jsx";
 import { ANSWERS } from "../src/data/answers/index.js";
-import { STATUS, passageStatus, statusLines } from "../src/lib/answers.js";
+import { STATUS, passageStatus, statusLines, wholePassageStatus } from "../src/lib/answers.js";
 import { citesOf, passageKey } from "../src/lib/answer-passages.js";
 import { getProvision, displayLabel } from "../src/lib/law.js";
 import { readPage } from "./helpers/dist.js";
@@ -78,7 +78,7 @@ describe("ac6: a build is a release unless it says otherwise", () => {
     const lines = (html, cls) => [...html.matchAll(new RegExp(`<p class="${cls}"[^>]*>([\\s\\S]*?)</p>`, "g"))]
       .map((m) => m[1].replace(/<[^>]+>/g, "").replace(/&#x27;|&#39;/g, "'").replace(/&amp;/g, "&").trim());
     const cites = citesOf(record);
-    const metas = new Set(cites.flatMap((c) => days.map((d) => `${getProvision(c.provision).title}. ${passageStatus(getProvision(c.provision), d, c)}`)));
+    const metas = new Set(cites.flatMap((c) => days.map((d) => `${getProvision(c.provision).title}. ${wholePassageStatus(getProvision(c.provision), d, c)}`)));
     const page = readPage("/questions/personal-data-breach");
     const passages = lines(page, "passage-meta");
     expect(passages).toHaveLength(new Set(cites.map(passageKey)).size);
@@ -111,7 +111,7 @@ describe("ac6: a build is a release unless it says otherwise", () => {
       .concat(record.question, record.law_note, cites.map(passageText)).filter(Boolean);
     const exact = new Set([...FIXED, ...cites.flatMap((c) => {
       const p = getProvision(c.provision);
-      return [citeLabel(c), passageLabel(c), displayLabel(p), p.title, ...days.map((d) => passageStatus(p, d, c))];
+      return [citeLabel(c), passageLabel(c), displayLabel(p), p.title, ...days.flatMap((d) => [passageStatus(p, d, c), wholePassageStatus(p, d, c)])];
     }), ...record.sections.flatMap((section) => section.blocks.filter((b) => b.kind === "when").flatMap((b) => days.map((today) =>
       undated(statusLines({ kind: b.status, record, section, today, lookup: getProvision, name: displayLabel }).join(" ")))))]);
     const strays = (html) => html.split(/<[^>]+>/)

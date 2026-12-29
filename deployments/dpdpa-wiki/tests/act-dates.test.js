@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { ROOT, readPage, builtRoutes, bodyText } from "./helpers/dist.js";
 import { listProvisions, getProvision, commencement, routeFor, displayLabel, formatDate } from "../src/lib/law.js";
-import { statusLines, passageStatus } from "../src/lib/answers.js";
+import { statusLines, passageStatus, wholePassageStatus } from "../src/lib/answers.js";
 import { startOf } from "../src/lib/dates.js";
 import { linkCitations } from "../src/lib/module-build.js";
 import { find } from "../src/lib/search.js";
@@ -68,6 +68,29 @@ describe("d2: sections whose parts start on different days", () => {
     for (const cite of [{ provision: "S1" }, { provision: "S6" }, { provision: "S27", unit: "1" }, { provision: "S44" }]) {
       expect(() => passageStatus(getProvision(cite.provision), at("2026-12-29"), cite), JSON.stringify(cite)).toThrow(/name the part/);
     }
+  });
+  // Approved 2026-12-29 (evals-complaints.md, M3).
+  it("gives a passage shown whole the date of each part, whichever clause is cited", () => {
+    const says = (provision, unit, clause, day) => wholePassageStatus(getProvision(provision), at(day), { provision, unit, clause });
+    for (const clause of ["a", "b", "d", undefined]) {
+      expect(says("S27", "1", clause, "2026-11-12")).toBe("Applies from 13 May 2027. Section 27(1)(d) applies from 13 November 2026.");
+      expect(says("S27", "1", clause, NOV26)).toBe("Applies from 13 May 2027. Section 27(1)(d) has applied since 13 November 2026.");
+      expect(says("S27", "1", clause, MAY27)).toBe("In force since 13 May 2027. Section 27(1)(d) has applied since 13 November 2026.");
+    }
+    expect(says("S27", "2", undefined, NOV26)).toBe("Applies from 13 May 2027.");
+    expect(says("S6", "4", undefined, NOV26)).toBe("Applies from 13 May 2027.");
+    expect(says("S6", "9", undefined, NOV26)).toBe("In force since 13 November 2026.");
+    expect(says("S6", undefined, undefined, NOV26)).toBe("Applies from 13 May 2027. Section 6(9) has applied since 13 November 2026.");
+    expect(says("S44", undefined, undefined, NOV26)).toBe("Section 44(1) and (3) have applied since 13 November 2025. Section 44(2) applies from 13 May 2027.");
+  });
+  it("shows both dates beside every whole Section 27(1) on the built answers", () => {
+    let seen = 0;
+    for (const a of ANSWERS) for (const m of readPage(`/questions/${a.slug}`).matchAll(/<article class="passage" id="law-S27-1"[\s\S]*?<p class="passage-meta">([\s\S]*?)<\/p>/g)) {
+      seen += 1;
+      expect(m[1].replace(/<[^>]+>/g, ""), a.slug).toMatch(/13 May 2027\. Section 27\(1\)\(d\) (applies from|has applied since) 13 November 2026\.$/);
+    }
+    expect(seen).toBe(ANSWERS.filter((a) => JSON.stringify(a).match(/"provision":"S27","unit":"1"/)).length);
+    expect(seen).toBeGreaterThan(3);
   });
   it("gives no date to a part the notification does not name: Section 1(1)", () => {
     const s1 = getProvision("S1");
