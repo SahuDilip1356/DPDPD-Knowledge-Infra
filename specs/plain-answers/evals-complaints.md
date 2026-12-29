@@ -17,9 +17,9 @@ The new page says your right to complain starts on 13 May 2027. Today the law pa
 |---|---|---|
 | D1 | All 44 sections and the Act's Schedule carry the Gazette dates. One wrong or missing date stops the live build. | Test against a separate hand-written list, and a real build with a wrong date |
 | D2 | Sections 1, 6, 27 and 44, where parts start on different days or a part has no date, show each part's own date. | Test, the day before and the day of each date |
-| D3 | The four live answers change only in their date notes and the date lines beside the law. Their approvals still hold. | Fingerprints, and page text before and after |
+| D3 | The four live answers change only in their date notes and the date lines beside the law. Their approvals hold, renewed for C7. | Fingerprints, and page text before and after |
 | D4 | No public page still says the Act's dates are being checked or are not confirmed. | Search of every built page |
-| D5 | The only new sentences are the ones listed below. | Page text before and after |
+| D5 | The only new sentences are the ones listed below, C1 to C14 included. | Page text before and after |
 | D6 | The privacy notice does not change by one word. | Page text before and after |
 
 ### New sentences, approved
@@ -42,7 +42,26 @@ These sentences come from templates already approved. On the deletion page, for 
 - **Today:** "We have not yet confirmed when the sections of the Act start."
 - **New:** "Section 2 has applied since 13 November 2025. Section 3, Section 4, Section 6, Section 7, Section 8, Section 12, Section 13, Section 15, Section 17, Section 27 and Section 28 apply from 13 May 2027."
 - **Beside the steps, today:** "We have not yet confirmed whether you can use these steps today. The ninety-day limit applies from 13 May 2027."
-- **New:** "You cannot use all of these steps yet. Section 13, Rule 14, Section 27 and Section 28 apply from 13 May 2027." This note disappears on 13 May 2027.
+- **New:** "You cannot use these steps yet. Section 13, Rule 14, Section 27 and Section 28 apply from 13 May 2027." This note disappears on 13 May 2027.
+
+### Wording fixes that go out with the dates, approved
+
+Approved by Dilip on 29 December 2026 ("Approve all 14"). The legal check found these lines wrong or misleading once the dates are known.
+
+| # | Where | New wording |
+|---|---|---|
+| C1 | Module 1, other laws | From 13 May 2027 the IT Act will no longer carry the provision numbered 43A. Until then it still does. |
+| C2 | Same lesson, short version | the IT Act loses its data-protection compensation provision on 13 May 2027 |
+| C3, C4 | Same lesson, figure | Omitted from 13 May 2027 / From 13 May 2027, also names "the Digital Personal Data Protection Act, 2023" |
+| C5 | Same lesson, full text | From 13 May 2027, Section 44(2) amends … will be omitted … will also name … will be omitted |
+| C6 | Module 1, who makes the rules, twice | both Houses together may modify or annul it |
+| C7 | The steps note on every plain answer | You cannot use these steps yet. |
+| C8 | Modules 2 and 6, three places | before 13 May 2027, when Section 5 starts |
+| C9 | For organisations, seven common questions | each opens with the date it applies from |
+| C10 to C13 | Modules 1 and 2 | the Act's sections start on the same three dates; Sections 4 to 8 on 13 May 2027, except Section 6(9) |
+| C14 | For organisations, opening | with the section or Rule beside every line and the date it applies from |
+
+C7 is part of every answer's fingerprint, so each approval was renewed on 29 December 2026 with no other word changed. The check is `tests/date-wording.test.js`. It also fails if the C7 note ever shows on a day when any step can be used.
 
 ## Part 2: page
 

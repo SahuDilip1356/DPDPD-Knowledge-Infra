@@ -101,7 +101,7 @@ describe("d3: the live answers", () => {
   };
   it("name each section's date before and after", () => {
     expect(lines("delete-my-data", "answer", "2027-05-12")).toBe("The two Rules behind this answer, Rule 8 and Rule 14, apply from 13 May 2027. On 12 May 2027 they are not in force yet. Section 2 has applied since 13 November 2025. Section 3, Section 4, Section 6, Section 7, Section 8, Section 12, Section 13, Section 15, Section 17, Section 27 and Section 28 apply from 13 May 2027.");
-    expect(lines("delete-my-data", "steps", "2027-05-12")).toBe("You cannot use all of these steps yet. Section 13, Rule 14, Section 27 and Section 28 apply from 13 May 2027.");
+    expect(lines("delete-my-data", "steps", "2027-05-12")).toBe("You cannot use these steps yet. Section 13, Rule 14, Section 27 and Section 28 apply from 13 May 2027.");
     for (const a of ANSWERS) expect(lines(a.slug, "steps", MAY27), a.slug).toBe("");
   });
 });

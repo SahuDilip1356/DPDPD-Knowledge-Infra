@@ -20,7 +20,7 @@ export const STATUS = {
   stepsUnknown: "We have not yet confirmed whether you can use these steps today.",
   limitAhead: "The ninety-day limit applies from {date}.",
   limitInForce: "The ninety-day limit has applied since {date}.",
-  stepsAhead: "You cannot use all of these steps yet.",
+  stepsAhead: "You cannot use these steps yet.",
   passageAhead: "Applies from {date}.",
   passageInForce: "In force since {date}.",
   passageUnknown: "Start date still being checked."

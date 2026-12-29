@@ -38,7 +38,7 @@ describe("ac7: the note beside the steps", () => {
     expect(say("steps", after, none)).toBe("We have not yet confirmed whether you can use these steps today. The ninety-day limit has applied since 13 May 2027.");
   });
   it("S6: all dates known, some ahead", () => {
-    expect(say("steps", before, all("2025-11-13"))).toBe("You cannot use all of these steps yet. Rule 14 applies from 13 May 2027.");
+    expect(say("steps", before, all("2025-11-13"))).toBe("You cannot use these steps yet. Rule 14 applies from 13 May 2027.");
   });
   it("S7: nothing once everything is in force", () => expect(say("steps", after, all("2025-11-13"))).toBe(""));
 });

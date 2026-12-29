@@ -65,7 +65,7 @@ quiz:
     cites: R8, SCH-THIRD
 ---
 
-This module covers the rules every Data Fiduciary lives with day to day: the ground for processing, the notice, consent, the legitimate uses, the general duties, breaches and retention. Rules 3, 6, 7 and 8, and the Third Schedule, apply from 13 May 2027; the Act's sections start on the dates the Central Government notifies.
+This module covers the rules every Data Fiduciary lives with day to day: the ground for processing, the notice, consent, the legitimate uses, the general duties, breaches and retention. Rules 3, 6, 7 and 8, and the Third Schedule, apply from 13 May 2027; so do Sections 4 to 8, except Section 6(9), which started on 13 November 2026.
 
 ## Two grounds, and nothing else
 ::: short
@@ -193,7 +193,7 @@ When you ask for consent, Section 5(1) requires a notice with or before the requ
 
 Section 5(1) requires every request for consent to be "accompanied or preceded by a notice". The notice tells the Data Principal three things: the personal data and the purpose for which it is to be processed; how she can withdraw consent under Section 6(4) and use her right of grievance redressal; and how she can complain to the Board. The Act's illustration is a bank customer opening an account through an app and choosing a video-based identity check; the bank must describe the personal data and the purpose before it asks.
 
-Section 5(2) deals with consent given before the Act commenced. The Data Fiduciary must give the same kind of notice "as soon as it is reasonably practicable", and may continue processing until the Data Principal withdraws her consent. The illustration suggests email, an in-app notification or another effective method.
+Section 5(2) deals with consent given before 13 May 2027, when Section 5 starts. The Data Fiduciary must give the same kind of notice "as soon as it is reasonably practicable", and may continue processing until the Data Principal withdraws her consent. The illustration suggests email, an in-app notification or another effective method.
 
 Section 5(3) requires the option to read the notice in English or in any language specified in the Eighth Schedule to the Constitution.
 

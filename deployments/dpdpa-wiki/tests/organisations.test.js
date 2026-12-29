@@ -96,7 +96,19 @@ describe("ac2: nothing from the old front page is lost", () => {
   const inBand = (b) => band.has(b) || /^The Rules start in steps/.test(b) || /· (in force|\d+ days? to go)/.test(b);
   const bare = (s) => s.replace(/(Applies from|In force since) /g, "");
   // Replaced once the Act's dates were confirmed (evals-complaints.md, D5).
-  const now = (b) => b.replace("The Act's own start dates are still being checked against the notification, so its sections carry no date here.", "The date beside each line is when that section or Rule starts.");
+  const NOW = [
+    ["The Act's own start dates are still being checked against the notification, so its sections carry no date here.", "The date beside each line is when that section or Rule starts."],
+    // Approved 2026-12-29 (evals-complaints.md, C9 and C14).
+    ["with the section beside every line and, for the Rules, the date each applies from.", "with the section or Rule beside every line and the date it applies from."],
+    [/^It applies to anyone/, "From 13 May 2027, it applies to anyone"],
+    [/^Failing to take reasonable/, "From 13 May 2027, failing to take reasonable"],
+    [/^It must describe the personal/, "From 13 May 2027, it must describe the personal"],
+    [/^A class the Central/, "From 13 May 2027, a class the Central"],
+    [/^Anyone under 18 is a child/, "These rules start on 13 May 2027. Anyone under 18 is a child"],
+    [/^Only Significant Data Fiduciaries must/, "From 13 May 2027, only Significant Data Fiduciaries must"],
+    [/^A Data Principal can obtain/, "From 13 May 2027, a Data Principal can obtain"]
+  ];
+  const now = (b) => NOW.reduce((s, [from, to]) => s.replace(from, to), b);
   it("carries every other block, word for word", () => {
     const kept = baseline.blocks.filter((b) => !inBand(b)).map(now);
     expect(kept.length).toBeGreaterThan(70);

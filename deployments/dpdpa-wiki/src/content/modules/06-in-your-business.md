@@ -167,14 +167,14 @@ Section 5(1) requires that every request for consent be accompanied or preceded 
 
 Rule 3 turns that into a specification. The notice must be "presented and be understandable independently of any other information" the business provides (Rule 3(a)), so a line buried in a long policy does not qualify. It must give, in clear and plain language, an itemised description of the personal data and the specified purpose or purposes, with a specific description of the goods or services being provided (Rule 3(b)). And it must give the link to the website or app, and any other means, through which the Data Principal can withdraw consent as easily as she gave it, exercise her rights, and complain to the Board (Rule 3(c)). Rule 3 applies from 13 May 2027, but there is no reason to write a notice that will need rewriting then.
 
-Section 5(2) deals with the customers you already have. Where consent was given before the Act commenced, give the notice "as soon as it is reasonably practicable", by email, in-app notification or another effective method, and you may continue processing until the Data Principal withdraws consent.
+Section 5(2) deals with the customers you already have. Where consent was given before 13 May 2027, when Section 5 starts, give the notice "as soon as it is reasonably practicable", by email, in-app notification or another effective method, and you may continue processing until the Data Principal withdraws consent.
 
 Write one notice per purpose or per product flow rather than one document for the whole business. Use the inventory: each row that relies on consent needs a notice that names its data items and its purpose.
 
 SaralPrivacy's privacy notice generator at https://saralprivacy.com/tools/dpdpa-privacy-notice-generator produces a notice structured to Rule 3 from your inventory.
 
 ::: example a yoga studio in Mysuru
-A yoga studio in Mysuru asks new members to consent to the use of their name, phone number and health conditions for class booking, and separately to offers by SMS. Its notice sits on a screen of its own rather than inside its terms, and lists those data items and the two purposes in plain language. It gives a link where a member can withdraw consent as easily as she gave it, exercise her rights and complain to the Board. Members who joined before the Act commenced receive the same notice by email as soon as reasonably practicable.
+A yoga studio in Mysuru asks new members to consent to the use of their name, phone number and health conditions for class booking, and separately to offers by SMS. Its notice sits on a screen of its own rather than inside its terms, and lists those data items and the two purposes in plain language. It gives a link where a member can withdraw consent as easily as she gave it, exercise her rights and complain to the Board. Members who joined before 13 May 2027, when Section 5 starts, receive the same notice by email as soon as reasonably practicable.
 :::
 
 
