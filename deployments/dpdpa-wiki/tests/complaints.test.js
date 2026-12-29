@@ -115,10 +115,23 @@ describe("e6: searches", () => {
 });
 
 describe("e11: the Board's website", () => {
+  const { provisions } = JSON.parse(fs.readFileSync(new URL("../src/data/law/provisions.json", import.meta.url), "utf8"));
+  const law = new Map(provisions.map((p) => [p.label, p]));
+  const glossary = JSON.parse(fs.readFileSync(new URL("../src/data/law/glossary.json", import.meta.url), "utf8"));
+  it("stops the build if the name shown is not the website opened, or sits where no link is drawn", () => {
+    for (const spoil of [
+      (p) => { p.link.href = "https://dpbi.gov.in.example.com/x"; },
+      (p) => { p.link.href = "https://example.com/dpbi.gov.in/"; },
+      (p) => { p.text = "Read how to complain at dpbi.gov.in"; },
+      (p) => { p.text = "Read how to complain at dpbi.gov.in."; }
+    ]) {
+      const bad = structuredClone(record);
+      spoil(bad.sections.flatMap((s) => s.blocks).find((x) => x.link));
+      expect(citeProblems(bad, law, glossary).join()).toMatch(/its link must/);
+    }
+    expect(citeProblems(record, law, glossary)).toEqual([]);
+  });
   it("stops the build if the link is not https, or its name is not in the sentence", () => {
-    const { provisions } = JSON.parse(fs.readFileSync(new URL("../src/data/law/provisions.json", import.meta.url), "utf8"));
-    const law = new Map(provisions.map((p) => [p.label, p]));
-    const glossary = JSON.parse(fs.readFileSync(new URL("../src/data/law/glossary.json", import.meta.url), "utf8"));
     expect(citeProblems(record, law, glossary)).toEqual([]);
     for (const spoil of [(l) => { l.href = l.href.replace("https", "http"); }, (l) => { l.href = "javascript:alert(1)"; }, (l) => { l.text = "dpbi.gov.example"; }]) {
       const bad = structuredClone(record);
