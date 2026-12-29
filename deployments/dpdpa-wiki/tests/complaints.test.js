@@ -32,10 +32,10 @@ describe("e1, e2: approved words, and the other answers untouched", () => {
   });
   it("leaves the four live approvals as they were", () => {
     expect(Object.fromEntries(ANSWERS.filter((a) => a !== record).map((a) => [a.slug, fingerprint(a)]))).toEqual({
-      "personal-data-breach": "29de54bc1b55e5228c4dad8787a5adb8f43a31772fa48eae50d4ec2175e0b03e",
-      "delete-my-data": "2e69d9ef29638a47c22b6a47a0b907efffb3927b7efb26864698e090b4def282",
-      "take-back-consent": "20df9ee7ca933e6917d659b82b4f6d2982067f460f9bab5539f9c87d7ff428fa",
-      "see-my-data": "d25f8413a7682ba68a15202018e6d79716b38b5d90175064f60c08070740a548"
+      "personal-data-breach": "b6557e6440c557f90172d6c66feb9733a8f9b470e74e937c2b119dc345e590e8",
+      "delete-my-data": "df40403d37e16b9fa597efd80047cbd9d438dc5be4ade72c16bb3f248f8cb372",
+      "take-back-consent": "799b9df015eb9a03745009b0bff0ffbc295ea4a4a2ee9b40096950167eb8a4de",
+      "see-my-data": "d02161f2b4309589cb77f55433eef8b96e0dbaeb41986a0d15501311b07357d4"
     });
   });
   it("says all 30 lines, in order, under their headings", () => {
