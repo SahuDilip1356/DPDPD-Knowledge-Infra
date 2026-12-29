@@ -19,7 +19,7 @@ The new page says your right to complain starts on 13 May 2027. Today the law pa
 | D2 | Sections 1, 6, 27 and 44, where parts start on different days or a part has no date, show each part's own date. | Test, the day before and the day of each date |
 | D3 | The four live answers change only in their date notes and the date lines beside the law. Their approvals hold, renewed for C7. | Fingerprints, and page text before and after |
 | D4 | No public page still says the Act's dates are being checked or are not confirmed. | Search of every built page |
-| D5 | The only new sentences are the ones listed below, C1 to C14 included. | Page text before and after |
+| D5 | The only new sentences are the ones listed below, C1 to C19 included. | Page text before and after |
 | D6 | The privacy notice does not change by one word. | Page text before and after |
 
 ### New sentences, approved
@@ -46,7 +46,7 @@ These sentences come from templates already approved. On the deletion page, for 
 
 ### Wording fixes that go out with the dates, approved
 
-Approved by Dilip on 29 December 2026 ("Approve all 14"). The legal check found these lines wrong or misleading once the dates are known.
+Approved by Dilip on 29 December 2026 (C1 to C14: "Approve all 14"; C15 to C19: "Approved"). C15 and C18 replace two C9 openings, and C19 replaces C6. The legal check found these lines wrong or misleading once the dates are known.
 
 | # | Where | New wording |
 |---|---|---|
@@ -60,6 +60,11 @@ Approved by Dilip on 29 December 2026 ("Approve all 14"). The legal check found 
 | C9 | For organisations, seven common questions | each opens with the date it applies from |
 | C10 to C13 | Modules 1 and 2 | the Act's sections start on the same three dates; Sections 4 to 8 on 13 May 2027, except Section 6(9) |
 | C14 | For organisations, opening | with the section or Rule beside every line and the date it applies from |
+| C15 | For organisations, Data Protection Officer | Only if you are a Significant Data Fiduciary, and only from 13 May 2027. The officer has to be based in India and answerable to the board of directors or equivalent. From the same date, every Data Fiduciary must publish the contact details of someone able to answer questions about processing. |
+| C16 | Module 1, first lesson | Second, the Act and the Rules start on the same three dates, but each has its own notification. |
+| C17 | Module 1, figure on other laws, caption | The words in quotation marks on the right are from Section 44. The dates come from the notification that starts it. |
+| C18 | For organisations, children's data | Anyone under 18 is a child. From 13 May 2027, verifiable consent from a parent or lawful guardian is required before processing. From the same date, tracking, behavioural monitoring and targeted advertising directed at children are prohibited, though the Government may exempt certain classes of Data Fiduciary. |
+| C19 | Module 1, who makes the rules, twice | it can be modified or annulled only if both Houses agree |
 
 C7 is part of every answer's fingerprint, so each approval was renewed on 29 December 2026 with no other word changed. The check is `tests/date-wording.test.js`. It also fails if the C7 note ever shows on a day when any step can be used.
 

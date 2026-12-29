@@ -98,14 +98,14 @@ describe("ac2: nothing from the old front page is lost", () => {
   // Replaced once the Act's dates were confirmed (evals-complaints.md, D5).
   const NOW = [
     ["The Act's own start dates are still being checked against the notification, so its sections carry no date here.", "The date beside each line is when that section or Rule starts."],
-    // Approved 2026-12-29 (evals-complaints.md, C9 and C14).
+    // Approved 2026-12-29 (evals-complaints.md, C9, C14, C15 and C18).
     ["with the section beside every line and, for the Rules, the date each applies from.", "with the section or Rule beside every line and the date it applies from."],
     [/^It applies to anyone/, "From 13 May 2027, it applies to anyone"],
     [/^Failing to take reasonable/, "From 13 May 2027, failing to take reasonable"],
     [/^It must describe the personal/, "From 13 May 2027, it must describe the personal"],
     [/^A class the Central/, "From 13 May 2027, a class the Central"],
-    [/^Anyone under 18 is a child/, "These rules start on 13 May 2027. Anyone under 18 is a child"],
-    [/^Only Significant Data Fiduciaries must/, "From 13 May 2027, only Significant Data Fiduciaries must"],
+    [/^Anyone under 18 is a child\. .*/, "Anyone under 18 is a child. From 13 May 2027, verifiable consent from a parent or lawful guardian is required before processing. From the same date, tracking, behavioural monitoring and targeted advertising directed at children are prohibited, though the Government may exempt certain classes of Data Fiduciary."],
+    [/^Only Significant Data Fiduciaries must.*/, "Only if you are a Significant Data Fiduciary, and only from 13 May 2027. The officer has to be based in India and answerable to the board of directors or equivalent. From the same date, every Data Fiduciary must publish the contact details of someone able to answer questions about processing."],
     [/^A Data Principal can obtain/, "From 13 May 2027, a Data Principal can obtain"]
   ];
   const now = (b) => NOW.reduce((s, [from, to]) => s.replace(from, to), b);

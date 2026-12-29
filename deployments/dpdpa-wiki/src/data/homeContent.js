@@ -217,7 +217,7 @@ export const FAQ = [
   {
     q: "How is children's data treated under the DPDP Act?",
     cite: "/act/section-9",
-    a: "These rules start on 13 May 2027. Anyone under 18 is a child. Verifiable consent from a parent or lawful guardian is required before processing. Tracking, behavioural monitoring, and targeted advertising directed at children are prohibited, though the Government may exempt certain classes of Data Fiduciary."
+    a: "Anyone under 18 is a child. From 13 May 2027, verifiable consent from a parent or lawful guardian is required before processing. From the same date, tracking, behavioural monitoring and targeted advertising directed at children are prohibited, though the Government may exempt certain classes of Data Fiduciary."
   },
   {
     q: "When do the DPDP Rules come into force?",
@@ -227,7 +227,7 @@ export const FAQ = [
   {
     q: "Do I need a Data Protection Officer?",
     cite: "/act/section-10",
-    a: "From 13 May 2027, only Significant Data Fiduciaries must appoint a Data Protection Officer, who has to be based in India and answerable to the board of directors or equivalent. Every Data Fiduciary must nevertheless publish the contact details of someone able to answer questions about processing."
+    a: "Only if you are a Significant Data Fiduciary, and only from 13 May 2027. The officer has to be based in India and answerable to the board of directors or equivalent. From the same date, every Data Fiduciary must publish the contact details of someone able to answer questions about processing."
   },
   {
     q: "What rights do individuals have?",

@@ -77,7 +77,7 @@ The Digital Personal Data Protection Act, 2023 is India's law on how digital per
 
 The Act did not come into force on the day it was published. Section 1(2) says it comes into force "on such date as the Central Government may, by notification in the Official Gazette, appoint", and that "different dates may be appointed for different provisions". So the Act is switched on in stages, by notification, and a reference in any provision to "the commencement of this Act" means the day that particular provision starts.
 
-Two practical consequences follow. First, if someone tells you "the whole Act has been in force since 2023", that is not what Section 1(2) says; the sections start on notified dates, and each section's page shows its own. Second, the timetable most businesses actually work to comes from the Rules rather than the Act. Rule 1 sets out which rules apply from which date, and the last lesson in this module walks through it.
+Two practical consequences follow. First, if someone tells you "the whole Act has been in force since 2023", that is not what Section 1(2) says; the sections start on notified dates, and each section's page shows its own. Second, the Act and the Rules start on the same three dates, but each has its own notification. Rule 1 sets out which rules apply from which date, and the last lesson in this module walks through it.
 
 The Act runs to forty-four sections and a penalty table. This course covers them in the order a business meets them: this module for the foundations, then the core obligations, people's rights, special cases, enforcement, and finally how it lands in your own business.
 
@@ -241,7 +241,7 @@ Section 44 amends three older laws. Appeals under this Act go to the telecom app
 {
  "type": "changes",
  "title": "Three older laws, amended by Section 44",
- "caption": "The words on the right are quoted from Section 44. The descriptions on the left summarise the earlier position.",
+ "caption": "The words in quotation marks on the right are from Section 44. The dates come from the notification that starts it. The descriptions on the left summarise the earlier position.",
  "items": [
   {
    "law": "Telecom Regulatory Authority of India Act, 1997",
@@ -320,7 +320,7 @@ The Act says what must happen; the Rules say how. The Central Government makes t
  "checks": [
   {
    "label": "Parliament reviews every rule.",
-   "detail": "Each rule is laid before both Houses for thirty days, and both Houses together may modify or annul it.",
+   "detail": "Each rule is laid before both Houses for thirty days, and it can be modified or annulled only if both Houses agree.",
    "cite": "Section 41"
   },
   {
@@ -339,7 +339,7 @@ The Act says what must happen; the Rules say how. The Central Government makes t
 
 Much of the Act says a thing must be done "in such manner as may be prescribed". "Prescribed" means prescribed by rules made under the Act (Section 2(v)), and Section 40 is where the power to make those rules lives. Section 40(1) lets the Central Government make rules, by notification and after previous publication, that are "not inconsistent with the provisions of this Act". Section 40(2) then lists the matters the rules may cover: the manner of notice, the registration and obligations of Consent Managers, the form of breach intimation to the Board, retention time periods, how a Data Protection Officer's contact details are published, verifiable consent for children, how access, erasure, grievance and nomination requests are made, and the Board's own procedures.
 
-The Rules cannot go beyond the Act, and Parliament keeps a check. Section 41 requires every rule to be laid before both Houses for thirty days, and both Houses together may modify or annul it. Section 42 lets the Central Government amend the penalty Schedule by notification, but never so as to raise a penalty to more than twice the amount in the original Act. Section 43 lets the Government issue orders to remove difficulties in giving effect to the Act, only within three years of commencement, each order laid before Parliament.
+The Rules cannot go beyond the Act, and Parliament keeps a check. Section 41 requires every rule to be laid before both Houses for thirty days, and it can be modified or annulled only if both Houses agree. Section 42 lets the Central Government amend the penalty Schedule by notification, but never so as to raise a penalty to more than twice the amount in the original Act. Section 43 lets the Government issue orders to remove difficulties in giving effect to the Act, only within three years of commencement, each order laid before Parliament.
 
 The Digital Personal Data Protection Rules, 2025 are the rules made under Section 40. Rule 2 does the housekeeping. "Act" means the Digital Personal Data Protection Act, 2023 (Rule 2(1)(a)). A "user account" is the online account a Data Principal registers with a Data Fiduciary, including profiles, pages, handles, email addresses and mobile numbers through which she accesses the service (Rule 2(1)(c)). "Verifiable consent" points to the children's-consent rules covered in module 3 (Rule 2(1)(d)). Any word the Rules use but do not define carries its meaning from the Act (Rule 2(2)).
 
