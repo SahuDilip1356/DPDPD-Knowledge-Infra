@@ -166,6 +166,13 @@ describe("an exemption is quoted with the words that switch the law off", () => 
     const problems = (change) => { const bad = structuredClone(see); Object.assign(cite(bad), change); return citeProblems(bad, law, glossary).join(); };
     expect(problems({})).toBe("");
     expect(problems({ clause: "b" })).toMatch(/words not in the law/);
+    const claim = citesOf(see).find((c) => c.provision === "S17" && c.unit === "1" && c.clause === "a");
+    const own = claim.words;
+    claim.words = "apply where— (a) the processing of personal data is necessary for enforcing any legal right or claim";
+    expect(citeProblems(see, law, glossary).join()).toMatch(/words not in the law/);
+    claim.words = own;
+    // Cut after the "not", it would say the opposite.
+    expect(problems({ words: cite(see).words.replace(/^The provisions of this Act shall not /, "") })).toMatch(/words not in the law/);
     expect(problems({ words: "The provisions of this Act shall not apply in respect of the processing" })).toMatch(/words not in the law/);
     expect(problems({ words: passages["S17(2)"].slice(4, passages["S17(2)"].indexOf("(b)") + 30).trim() })).toMatch(/words not in the law/);
   });

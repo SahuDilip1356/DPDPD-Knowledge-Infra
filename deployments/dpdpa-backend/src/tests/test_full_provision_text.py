@@ -161,7 +161,9 @@ def test_f5_the_act_dates_are_the_ones_the_notification_names():
 def test_f5_the_table_covers_every_provision_and_agrees_on_the_rules():
     assert set(STARTS) == set(LAW)
     for label, p in LAW.items():
-        ask = {part: e["from"] for e in STARTS[label] for part in site_parts(label, e["provision"])}
+        dated = [(part, e["from"]) for e in STARTS[label] for part in site_parts(label, e["provision"])]
+        ask = dict(dated)
+        assert len(ask) == len(dated), f"{label}: a part is dated twice"
         site = {unit: x["from"] for x in p.get("in_force_parts", []) for unit in x["units"]}
         # A section listed part by part has no date for the rest, so none is expected.
         if not p.get("in_force_by_part"):

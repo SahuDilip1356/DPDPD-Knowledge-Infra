@@ -6,8 +6,13 @@ import { listProvisions, getProvision, commencement, routeFor, displayLabel, for
 import { statusLines, passageStatus, wholePassageStatus } from "../src/lib/answers.js";
 import { startOf } from "../src/lib/dates.js";
 import { linkCitations } from "../src/lib/module-build.js";
+import { citesOf } from "../src/lib/answer-passages.js";
 import { find } from "../src/lib/search.js";
 import { ANSWERS } from "../src/data/answers";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { MemoryRouter } from "react-router-dom";
+import LawPanel from "../src/components/law/LawPanel";
 import { approvalOf } from "../scripts/check-answer-approval.mjs";
 
 const at = (day) => new Date(`${day}T06:00:00Z`);
@@ -82,6 +87,13 @@ describe("d2: sections whose parts start on different days", () => {
     expect(says("S6", "9", undefined, NOV26)).toBe("In force since 13 November 2026.");
     expect(says("S6", undefined, undefined, NOV26)).toBe("Applies from 13 May 2027. Section 6(9) has applied since 13 November 2026.");
     expect(says("S44", undefined, undefined, NOV26)).toBe("Section 44(1) and (3) have applied since 13 November 2025. Section 44(2) applies from 13 May 2027.");
+  });
+  it("gives a phone, which shows only the quoted clause, that clause's date alone", () => {
+    const cite = citesOf(ANSWERS[0]).find((c) => c.provision === "S27" && c.unit === "1");
+    const meta = (narrow) => /<p class="law-panel-meta">(.*?)<\/p>/.exec(renderToStaticMarkup(createElement(MemoryRouter, null,
+      createElement(LawPanel, { cite, narrow, today: at("2026-12-29") }))))[1].replace(/<[^>]+>/g, "");
+    expect(meta(true)).toMatch(/Applies from 13 May 2027\.$/);
+    expect(meta(false)).toMatch(/Applies from 13 May 2027\. Section 27\(1\)\(d\) has applied since 13 November 2026\.$/);
   });
   it("shows both dates beside every whole Section 27(1) on the built answers", () => {
     let seen = 0;

@@ -85,15 +85,15 @@ function hasPhrase(text, words) {
 }
 
 /**
- * The text a clause's quote must sit in. A quote of clause (a) may start in the
- * sub-section's opening words, where the "not" is, if it runs into the clause.
+ * The text a clause's quote must sit in. A quote of clause (a) may also start
+ * at the sub-section's first word, so its "not" is kept, and run into the clause.
  */
 function quotable(text, { clause, words }) {
   const own = clauseText(text, clause);
   if (own === null || clause !== "a") return own;
   const start = text.indexOf(own.slice(0, 40));
   const at = text.indexOf(words);
-  return at >= 0 && at < start && at + words.length > start + 4 ? text.slice(0, start) + own : own;
+  return at === text.search(/(?<=^\(\d+[A-Z]?\) )\S/) && at < start && at + words.length > start + 4 ? text.slice(0, start) + own : own;
 }
 
 /** What is wrong with a record's citations: ["S8(6): unknown unit", …]. */
