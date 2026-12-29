@@ -99,6 +99,8 @@ export function citeProblems(record, byLabel, glossary) {
   for (const s of record.sections) for (const b of s.blocks) {
     if (b.kind === "when") continue;
     for (const part of b.kind === "list" ? b.items : [b]) {
+      const { link } = part;
+      if (link && !(link.text && part.text.includes(link.text) && /^https:\/\/[a-z0-9.-]+\//.test(link.href))) out.push(`“${String(part.text).slice(0, 40)}…”: its link must be https and named in the sentence`);
       if (!part.cites?.length && !(typeof part.uncited === "string" && part.uncited.trim())) out.push(`“${String(part.text).slice(0, 40)}…”: no citation`);
     }
   }
