@@ -107,6 +107,7 @@ key Escape
 check "E10 desktop: Escape closes and returns focus" 'is(document.activeElement.textContent==="Section 28(12)","focus on "+document.activeElement.textContent)'
 check "E11 the Board website is a link to its complaints page" 'const a=all(".answer-out");is(a.length===1&&a[0].href==="https://dpbi.gov.in/how-to-register-a-complaint/"&&a[0].textContent==="dpbi.gov.in","link "+a[0]?.href);is(getComputedStyle(a[0]).textDecorationLine.includes("underline"),"not underlined")'
 go 375 812 /questions/complain
+check "M1 phone: the State bodies quote says the Act shall not apply" 'const c=all(".law-cite").find(x=>x.textContent==="Section 17(2)(a)");is(c,"no label");c.click();await w();const m=q("#law-panel mark");is(m&&/^The provisions of this Act shall not apply/.test(m.textContent),"quote starts "+(m&&m.textContent.slice(0,40)));c.click();await w()'
 check "E10 phone: Rule 19(9) opens under its sentence, and Read all shows it" 'const c=all(".law-cite").find(x=>x.textContent==="Rule 19(9)");c.click();await w();const p=q("#law-panel");is(p,"no panel");is(p&&p.getBoundingClientRect().top>c.getBoundingClientRect().top,"not below");q("#law-panel a").click();await w(2500);const t=q("#law-R19-9").getBoundingClientRect().top;is(t>-5&&t<300,"passage at "+Math.round(t))'
 go 320 700 /questions/complain
 check "E10 320 wide: nothing scrolls sideways" 'is(document.documentElement.scrollWidth<=320,"page is "+document.documentElement.scrollWidth)'
