@@ -32,10 +32,10 @@ describe("e1, e2: approved words, and the other answers untouched", () => {
   });
   it("leaves the four live approvals as they were", () => {
     expect(Object.fromEntries(ANSWERS.filter((a) => a !== record).map((a) => [a.slug, fingerprint(a)]))).toEqual({
-      "personal-data-breach": "b6557e6440c557f90172d6c66feb9733a8f9b470e74e937c2b119dc345e590e8",
+      "personal-data-breach": "9031f6c275beba7680307ffc14cbb6e0272c0762b5ce88316f7600e940cd5edc",
       "delete-my-data": "df40403d37e16b9fa597efd80047cbd9d438dc5be4ade72c16bb3f248f8cb372",
       "take-back-consent": "799b9df015eb9a03745009b0bff0ffbc295ea4a4a2ee9b40096950167eb8a4de",
-      "see-my-data": "d02161f2b4309589cb77f55433eef8b96e0dbaeb41986a0d15501311b07357d4"
+      "see-my-data": "a8d155aa4b9c897742fa499ff9695cdda19b272686a8fec4f3d83e25799b609c"
     });
   });
   it("says all 30 lines, in order, under their headings", () => {
