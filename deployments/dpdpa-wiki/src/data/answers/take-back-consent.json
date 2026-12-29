@@ -19,7 +19,7 @@
       {
        "provision": "S17",
        "unit": "1",
-       "words": "The provisions of Chapter II, except sub-sections (1) and (5) of section 8"
+       "words": "The provisions of Chapter II, except sub-sections (1) and (5) of section 8, and those of Chapter III and section 16 shall not apply where—"
       }
      ]
     },
@@ -81,7 +81,7 @@
       {
        "provision": "S17",
        "unit": "1",
-       "words": "The provisions of Chapter II, except sub-sections (1) and (5) of section 8"
+       "words": "The provisions of Chapter II, except sub-sections (1) and (5) of section 8, and those of Chapter III and section 16 shall not apply where—"
       }
      ]
     },
@@ -156,7 +156,7 @@
       {
        "provision": "S17",
        "unit": "1",
-       "words": "The provisions of Chapter II, except sub-sections (1) and (5) of section 8"
+       "words": "The provisions of Chapter II, except sub-sections (1) and (5) of section 8, and those of Chapter III and section 16 shall not apply where—"
       },
       {
        "provision": "S5",
@@ -195,7 +195,7 @@
       {
        "provision": "S17",
        "unit": "1",
-       "words": "The provisions of Chapter II, except sub-sections (1) and (5) of section 8"
+       "words": "The provisions of Chapter II, except sub-sections (1) and (5) of section 8, and those of Chapter III and section 16 shall not apply where—"
       }
      ]
     },
@@ -217,7 +217,7 @@
       {
        "provision": "S17",
        "unit": "1",
-       "words": "The provisions of Chapter II, except sub-sections (1) and (5) of section 8"
+       "words": "The provisions of Chapter II, except sub-sections (1) and (5) of section 8, and those of Chapter III and section 16 shall not apply where—"
       }
      ]
     },
@@ -246,7 +246,7 @@
       {
        "provision": "S17",
        "unit": "1",
-       "words": "The provisions of Chapter II, except sub-sections (1) and (5) of section 8"
+       "words": "The provisions of Chapter II, except sub-sections (1) and (5) of section 8, and those of Chapter III and section 16 shall not apply where—"
       }
      ]
     },
@@ -350,7 +350,7 @@
       {
        "provision": "S17",
        "unit": "4",
-       "words": "In respect of processing by the State or any instrumentality of the State, the provisions of sub-section (7) of section 8 and sub-section (3) of section 12"
+       "words": "In respect of processing by the State or any instrumentality of the State, the provisions of sub-section (7) of section 8 and sub-section (3) of section 12 and, where such processing is for a purpose that does not include making of a decision that affects the Data Principal, sub-section (2) of section 12 shall not apply"
       }
      ]
     },
@@ -376,11 +376,11 @@
     {
      "kind": "paragraph",
      "strong": "When you made it public.",
-     "text": "This law does not cover personal data that you have made public yourself, such as on social media. Only what you made public is left out, not everything the platform holds about you.",
+     "text": "This law does not cover personal data that you have made public yourself, such as on social media. Other data the platform holds about you is not left out for this reason.",
      "cites": [
       {
        "provision": "S3",
-       "words": "personal data that is made or caused to be made publicly available by— (A) the Data Principal to whom such personal data relates"
+       "words": "not apply to— (i) personal data processed by an individual for any personal or domestic purpose; and (ii) personal data that is made or caused to be made publicly available by— (A) the Data Principal to whom such personal data relates"
       }
      ]
     }
@@ -451,7 +451,7 @@
  "law_note": "These are the passages this answer rests on, from the Gazette of India. The law says “she” and “her” for everyone. This answer covers only the Digital Personal Data Protection Act, 2023 and its Rules. It is not legal advice.",
  "approved": {
   "by": "Dilip Sahu",
-  "on": "2026-12-28",
-  "fingerprint": "4578aa9075779fb54c5860f5098fc11a98d5ebe05a5fb8022336ba91b221e1e7"
+  "on": "2026-12-29",
+  "fingerprint": "20df9ee7ca933e6917d659b82b4f6d2982067f460f9bab5539f9c87d7ff428fa"
  }
 }

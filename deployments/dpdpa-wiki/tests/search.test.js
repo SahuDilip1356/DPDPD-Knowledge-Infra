@@ -29,7 +29,7 @@ describe("ac8: everyday searches reach the right place", () => {
     ["What happens if my personal data is breached?", "/questions/personal-data-breach"],
     ["Can I ask a company to delete my data?", "/questions/delete-my-data"],
     ["Can I take back my consent?", "/questions/take-back-consent"],
-    ["What can I ask a company about my data?", "/act/section-11"],
+    ["What can I ask a company about my data?", "/questions/see-my-data"],
     ["What protects a child’s data?", "/act/section-9"],
     ["Where do I complain?", "/act/section-13"],
     // What the first-time reader typed.
@@ -52,7 +52,7 @@ describe("ac8: everyday searches reach the right place", () => {
     ["my account was breached", "/questions/personal-data-breach"],
     ["my account was hacked", "/questions/personal-data-breach"],
     ["account details leaked", "/questions/personal-data-breach"],
-    ["copy of my account data", "/act/section-11"],
+    ["copy of my account data", "/questions/see-my-data"],
     ["account data without consent", "/act/section-6"],
     ["complain about my account", "/act/section-13"],
     ["child's account", "/act/section-9"],
@@ -61,7 +61,7 @@ describe("ac8: everyday searches reach the right place", () => {
     ["delete my phone number", "/questions/delete-my-data"],
     ["phone number hatao", "/questions/delete-my-data"],
     ["my phone number got leaked", "/questions/personal-data-breach"],
-    ["copy of my phone number", "/act/section-11"],
+    ["copy of my phone number", "/questions/see-my-data"],
     ["complain about my company", "/act/section-13"],
     ["phone number", "/act/section-5"],
     ["someone sold my phone number", "/act/section-5"],
@@ -76,6 +76,25 @@ describe("ac8: everyday searches reach the right place", () => {
     ["app is using my data without consent", "/act/section-6"],
     ["small shop", "/for-organisations"],
     ["dukaan", "/for-organisations"],
+    // Seeing your data (evals-see.md, E6).
+    ["Can I see the data a company has about me?", "/questions/see-my-data"],
+    ["see my data", "/questions/see-my-data"],
+    ["show me my data", "/questions/see-my-data"],
+    ["who did they share my data with", "/questions/see-my-data"],
+    ["copy of my data", "/questions/see-my-data"],
+    ["access my data", "/questions/see-my-data"],
+    ["data dikhao", "/questions/see-my-data"],
+    ["section 11", "/act/section-11"],
+    ["copy of my photos", "/act/section-11"],
+    ["shop took a copy of my aadhaar", "/act/section-5"],
+    ["access without permission", "/act/section-6"],
+    ["see my child's data", "/act/section-9"],
+    ["show penalty", "/act/section-33"],
+    ["complain about access", "/act/section-13"],
+    ["revoke access", "/questions/take-back-consent"],
+    ["stop sharing my data", "/questions/take-back-consent"],
+    ["ask a company to delete my data", "/questions/delete-my-data"],
+    ["how do I see if my data was leaked", "/questions/personal-data-breach"],
     // Taking back consent (evals-consent.md, E6).
     ["can i get my money back", "/questions/personal-data-breach"],
     ["paisa wapas", "/questions/personal-data-breach"],
@@ -106,7 +125,7 @@ describe("ac8: everyday searches reach the right place", () => {
     ["complaint withdrawal", "/act/section-13"],
     ["I have withdrawn my consent", "/questions/take-back-consent"],
     ["consent revoked", "/questions/take-back-consent"],
-    ["can a company take my data", "/act/section-11"],
+    ["can a company take my data", "/questions/see-my-data"],
     ["closing my complaint", "/act/section-13"],
     ["withdraw my consent", "/questions/take-back-consent"],
     ["take back consent", "/questions/take-back-consent"],
@@ -120,11 +139,11 @@ describe("ac8: everyday searches reach the right place", () => {
     ["withdraw complaint", "/act/section-13"],
     ["take a complaint to the board", "/act/section-13"],
     // A plain answer needs one of its own words: its title also holds "ask" and "company".
-    ["what data does the company have", "/act/section-11"],
-    ["what does the company know about me", "/act/section-11"],
-    ["which company has my data", "/act/section-11"],
-    ["company", "/act/section-11"],
-    ["who can I ask", "/act/section-11"],
+    ["what data does the company have", "/questions/see-my-data"],
+    ["what does the company know about me", "/questions/see-my-data"],
+    ["which company has my data", "/questions/see-my-data"],
+    ["company", "/questions/see-my-data"],
+    ["who can I ask", "/questions/see-my-data"],
     ["company sold my number", "/act/section-5"],
     ["account closed but data kept", "/questions/delete-my-data"],
     ["close the complaint", "/act/section-13"],
@@ -143,6 +162,8 @@ describe("ac8: everyday searches reach the right place", () => {
   // Dilip's choice, 28 December 2026: subjects are asked in a fixed order and the first that fits wins.
   describe("the fixed order", () => {
     const say = (t) => t.any.split(" ").flatMap((w) => (t.with ? t.with.split(" ").map((x) => `${w} ${x}`) : [w]));
+    // An answer with a "-with" list comes after all of these; its own tests are below.
+    const last = (a) => `${a.slug}-with` in words;
     it("puts each subject's page first for each of its words, whatever else is typed with it", () => {
       for (const t of topics) for (const w of say(t)) for (const s of ["", " my account", " my right to", " the company", " my child photo", " penalty notice"]) expect(top(w + s)?.to, w + s).toBe(t.to);
     });
@@ -158,7 +179,7 @@ describe("ac8: everyday searches reach the right place", () => {
     it("gives every word an answer owns a place in the order", () => {
       // Too general to decide alone: they give way to any subject typed with them.
       const general = new Set("data notice tell told 72 hours seventy-two".split(" "));
-      for (const a of ANSWERS) {
+      for (const a of ANSWERS.filter((x) => !last(x))) {
         const placed = topics.filter((t) => t.to === `/questions/${a.slug}`).flatMap((t) => `${t.any} ${t.with || ""}`.split(" "));
         expect(words[a.slug].split(" ").filter((w) => !placed.includes(w) && !general.has(w)), a.slug).toEqual([]);
       }
@@ -168,7 +189,7 @@ describe("ac8: everyday searches reach the right place", () => {
         const slug = t.to.startsWith("/questions/") && t.to.split("/").pop();
         if (slug) for (const w of (t.with || t.any).split(" ")) expect(words[slug].split(" "), `${slug}: ${w}`).toContain(w);
       }
-      expect(new Set(topics.map((t) => t.to))).toEqual(new Set([...ANSWERS.map((a) => `/questions/${a.slug}`), "/act/section-13"]));
+      expect(new Set(topics.map((t) => t.to))).toEqual(new Set([...ANSWERS.filter((a) => !last(a)).map((a) => `/questions/${a.slug}`), "/act/section-13"]));
     });
   });
 
@@ -207,7 +228,7 @@ describe("ac8: everyday searches reach the right place", () => {
   it.each([
     ["my X was breached", "/questions/personal-data-breach"], ["my X got leaked", "/questions/personal-data-breach"],
     ["X hacked", "/questions/personal-data-breach"], ["X stolen", "/questions/personal-data-breach"],
-    ["copy of my X", "/act/section-11"], ["X used without consent", "/act/section-6"], ["withdraw consent for my X", "/questions/take-back-consent"],
+    ["X used without consent", "/act/section-6"], ["withdraw consent for my X", "/questions/take-back-consent"],
     ["complain about my X", "/act/section-13"], ["my child's X", "/act/section-9"],
     ["delete my X", "/questions/delete-my-data"], ["erase my X", "/questions/delete-my-data"], ["remove my X", "/questions/delete-my-data"],
     ["X delete karo", "/questions/delete-my-data"], ["X hatao", "/questions/delete-my-data"]
@@ -215,6 +236,24 @@ describe("ac8: everyday searches reach the right place", () => {
     for (const x of ["account", "bank account", "number", "phone number", "photo", "photos", "email", "profile", "aadhaar", "records", "details", "messages", "app", "company"]) {
       expect(top(t.replace("X", x))?.to, t.replace("X", x)).toBe(to);
     }
+  });
+
+  // Seeing your data comes last: it shows only when nothing but its own words was typed (evals-see.md, E7).
+  describe("seeing your data gives way to every other subject", () => {
+    const seen = (t) => find(t, today).some((r) => r.to === "/questions/see-my-data");
+    const mine = words["see-my-data"].split(" ");
+    it("shows for each of its words with nothing else", () => {
+      for (const w of mine.filter((x) => !["who", "did", "they", "which"].includes(x))) for (const t of [w, `${w} my data`]) expect(top(t)?.to, t).toBe("/questions/see-my-data");
+      for (const x of ["account", "number", "phone number"]) expect(top(`copy of my ${x}`)?.to, x).toBe("/questions/see-my-data");
+    });
+    // Written out, not read from the list, so a word dropped from it or added to it fails here.
+    it.each(["see my data", "seeing my data", "view my data", "show my data", "access my data", "copy of my data", "copies of my data", "summary of my data", "what do they know about me", "who knows my data", "do they hold my data", "who holds my data", "company holding my data", "did they share my data", "who shared my data", "data sharing", "mera data dekhna hai", "mera data dekho", "data dikhao", "see my personal data", "see my account", "copy of my phone number"])("shows for: %s", (t) => expect(top(t)?.to).toBe("/questions/see-my-data"));
+    it.each(["show my data to the police", "bank wants to see my data", "see my medical data", "can my boss see my data", "copy of my passport", "who can see my photos", "know the penalty for sharing data"])("stays away for: %s", (t) => expect(seen(t)).toBe(false));
+    it("is not listed at all once another subject, or the law itself, is named", () => {
+      const others = ["penalty", "child", "school", "breach", "consent", "notice", "board", "order", "business", "shop", "aadhaar", "photo", "employer", "hospital", "bank", "complaint", "marketing", "camera", "delete", "stop", "act", "law", "rule", "rules", "section"];
+      for (const w of mine) for (const o of others) for (const t of [`${w} ${o}`, `${o} ${w} my data`]) expect(seen(t), t).toBe(false);
+      for (const t of ["copy of the act", "show law", "know the rules", "डेटा copy"]) expect(seen(t), t).toBe(false);
+    });
   });
 
   // The organisations page is for a search made up wholly of business words.

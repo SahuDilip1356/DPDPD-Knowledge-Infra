@@ -29,8 +29,8 @@ const after = new Date("2027-05-12T18:31:00Z"); // 00:01 in India on 13 May
 
 describe("e1, e2: approved words, and the other answers untouched", () => {
   it("holds all three approvals, and none survives a changed word", () => {
-    expect(fingerprint(record)).toBe("4578aa9075779fb54c5860f5098fc11a98d5ebe05a5fb8022336ba91b221e1e7");
-    expect(fingerprint(deletion)).toBe("365580b40fb73b5290af9797ab6bd6576ca9559caab134e462d410c02eae4436");
+    expect(fingerprint(record)).toBe("20df9ee7ca933e6917d659b82b4f6d2982067f460f9bab5539f9c87d7ff428fa");
+    expect(fingerprint(deletion)).toBe("2e69d9ef29638a47c22b6a47a0b907efffb3927b7efb26864698e090b4def282");
     expect(fingerprint(breach)).toBe("29de54bc1b55e5228c4dad8787a5adb8f43a31772fa48eae50d4ec2175e0b03e");
     for (const r of [record, deletion, breach]) {
       expect(approvalOf(r)).toBeNull();
@@ -79,7 +79,7 @@ describe("e5, e8, e9: where it is found", () => {
     expect(cards.map((c) => c.slug)).toEqual(ANSWERS.map((a) => a.slug));
     for (const c of cards) expect(Object.keys(c).sort()).toEqual(["question", "rule", "slug"]);
     expect(cards.map((c) => c.question)).toEqual(ANSWERS.map((a) => a.question));
-    expect(cards.map((c) => c.rule)).toEqual(["R7", "R8", "R8"]);
+    expect(cards.map((c) => c.rule)).toEqual(["R7", "R8", "R8", "R14"]);
     const first = breach.sections[0].blocks[0];
     expect(sample).toEqual({ slug: breach.slug, text: first.text.split(/(?<=\.) /)[0], cite: first.cites[0], passage: passages[passageKey(first.cites[0])] });
   });

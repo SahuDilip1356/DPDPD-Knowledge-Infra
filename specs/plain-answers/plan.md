@@ -227,7 +227,7 @@ Reused as they are: `PublicShell`, `WhenBand`, `SituationPicker`, `headFor` and 
   questions.js, homeContent.js, Question.jsx and answer-passages.js.
 
 ### T16: Add the consent answer
-- status: in-progress
+- status: done
 - implements: AC14
 - depends_on: T15
 - files: src/data/answers/take-back-consent.json, scripts/vite-content.mjs, src/components/screens/Home.jsx, src/lib/search.js, tests/consent.test.js
@@ -238,3 +238,15 @@ Reused as they are: `PublicShell`, `WhenBand`, `SituationPicker`, `headFor` and 
 - notes: the front page and search read virtual:answers, a list made from the approved records at
   build time. Small edits also in LawPanel.jsx, Marked.jsx, links.js, search-words.json and
   homeContent.js.
+
+### T17: Add the answer on seeing your data
+- status: in-progress
+- implements: AC15
+- depends_on: T16
+- files: src/data/answers/see-my-data.json, src/data/search-words.json, src/lib/search.js, src/data/homeContent.js, tests/see.test.js
+- risk: tier1
+- size: M
+- complexity: 4
+- verify: cd deployments/dpdpa-wiki && npm run build && npx vitest run && bash tests/browser/plain-answers.sh
+- notes: also corrects one sentence (L1) in delete-my-data.json and take-back-consent.json, each
+  with a new fingerprint from Dilip's approval of 28 December 2026.

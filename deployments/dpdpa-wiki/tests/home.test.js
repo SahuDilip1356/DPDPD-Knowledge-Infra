@@ -19,12 +19,12 @@ describe("ac1: the front page starts with a question", () => {
     expect(html.indexOf("<h1")).toBeLessThan(html.indexOf('type="search"'));
     expect(title(html)).toMatch(/DPDPA Wiki/);
   });
-  it("lists six questions: three answered, three naming the section they open", () => {
+  it("lists six questions: four answered, two naming the section they open", () => {
     const list = /<ul class="home-questions">([\s\S]*?)<\/ul>/.exec(html)[1];
     const links = [...list.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
-    expect(links).toEqual(["/questions/personal-data-breach", "/questions/delete-my-data", "/questions/take-back-consent", "/act/section-11", "/act/section-9", "/act/section-13"]);
-    expect(list.match(/Answered in plain words/g)).toHaveLength(3);
-    for (const n of [11, 9, 13]) expect(bodyText(`<body>${list}</body>`)).toContain(`Opens Section ${n} in the law’s words`);
+    expect(links).toEqual(["/questions/personal-data-breach", "/questions/delete-my-data", "/questions/take-back-consent", "/questions/see-my-data", "/act/section-9", "/act/section-13"]);
+    expect(list.match(/Answered in plain words/g)).toHaveLength(4);
+    for (const n of [9, 13]) expect(bodyText(`<body>${list}</body>`)).toContain(`Opens Section ${n} in the law’s words`);
   });
   it("shows a sample taken from the approved answer, with the law beside it", () => {
     expect(record.sections[0].blocks[0].text).toContain("If a breach affects you, the organisation responsible for your data must tell you and the Data Protection Board of India, unless an exemption applies.");

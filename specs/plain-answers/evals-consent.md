@@ -230,3 +230,7 @@ Dilip approved C1 to C24 on 28 December 2026 ("I approve all wording").
 - When the sections of the Act start.
 - Whether any Consent Manager is registered yet.
 - Our copy of the law against the Gazette, in this round.
+
+## Longer quotes, 29 December 2026
+
+The quotes from Sections 17(1) (Chapter II), 17(4) and 3(c) above were lengthened so that a phone shows the words "shall not apply where—", "shall not apply" or "not apply to". The sentences did not change. Dilip approved this on 29 December 2026; see evals-see.md.

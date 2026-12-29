@@ -25,7 +25,7 @@ const say = (kind, today, lookup = getProvision) => {
 
 describe("e1, e2: approved words, and the breach answer untouched", () => {
   it("holds both approvals, and neither survives a changed word", () => {
-    expect(fingerprint(record)).toBe("365580b40fb73b5290af9797ab6bd6576ca9559caab134e462d410c02eae4436");
+    expect(fingerprint(record)).toBe("2e69d9ef29638a47c22b6a47a0b907efffb3927b7efb26864698e090b4def282");
     expect(fingerprint(breach)).toBe("29de54bc1b55e5228c4dad8787a5adb8f43a31772fa48eae50d4ec2175e0b03e");
     for (const r of [record, breach]) {
       expect(approvalOf(r)).toBeNull();
@@ -112,6 +112,6 @@ describe("e5, e8: where it is found", () => {
     expect(html).toContain('content="index, follow');
     expect(readPage("/act/section-12")).toContain("Right to correction and erasure of personal data");
     const xml = fs.readFileSync(new URL("../dist/sitemap.xml", import.meta.url), "utf8");
-    expect(xml.match(/<loc>/g)).toHaveLength(133);
+    expect(xml.match(/<loc>/g)).toHaveLength(134);
   });
 });

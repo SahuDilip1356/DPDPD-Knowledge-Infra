@@ -1,6 +1,6 @@
 # Evals: plain answers for the public
 
-**Status:** E1 to E12 approved (Dilip, "Approve, build", 2026-12-27). The wording tables are still open
+**Status:** E1 to E12 approved (Dilip, "Approve, build", 2026-12-27). The wording is approved (Dilip, "I approve all wording", 2026-12-27).
 Each is pass or fail. Commands run from `deployments/dpdpa-wiki`.
 
 | ID | Checks | Pass when | How |

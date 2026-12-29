@@ -47,10 +47,13 @@ function entries() {
   list = [
     ...cards.map((a) => {
       const rule = getProvision(a.rule);
-      return entry({
+      const card = entry({
         title: a.question, kind: "Plain answer", to: answerRoute(a.slug),
         note: (today) => `${displayLabel(rule)} ${isInForce(rule, today) ? "in force since" : "applies from"} ${formatDate(rule.in_force_from)}`
       }, words[a.slug]);
+      // An answer with a "-with" list comes after every other subject: "see" and "copy" are said about all of them.
+      const alongside = words[`${a.slug}-with`];
+      return alongside ? onlyOwnWords(card, split(alongside)) : card;
     }),
     entry({ title: "What applies when", kind: "Start dates of the Rules", to: "/#when", note: () => "On this page" }, words.when),
     onlyOwnWords(entry({ title: "For organisations", kind: "Page", to: "/for-organisations", note: () => "Situations, the course and common questions" }, words.organisations), split(words["organisations-with"])),
