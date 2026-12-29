@@ -125,6 +125,7 @@ Approved by Dilip on 29 December 2026 ("Approve all three"). No sentence of ours
 - "Police complaint" opens the new answer. It opens Section 13 today. The page is about data complaints only.
 - The date notes on the four live answers get longer, because they name each section.
 - Those notes say "Section 6" and "Section 27" apply from 13 May 2027. That is true of the parts those answers use. One part of each starts earlier, and the section's own page says so.
+- The passages at the foot of an answer print Section 27(1) whole beside "Applies from 13 May 2027". That is right for the clauses the answers cite. Clause (d), on Consent Managers' registration, started on 13 November 2026, as Section 27's own page says. The review found this after the build.
 
 ## After the build
 

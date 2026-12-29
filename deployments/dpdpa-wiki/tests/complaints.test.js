@@ -6,7 +6,7 @@ import { readPage, builtRoutes, bodyText, title, meta, canonical } from "./helpe
 import { ANSWERS, getAnswer } from "../src/data/answers";
 import passages from "../src/data/answers/passages.json";
 import { statusLines } from "../src/lib/answers.js";
-import { citesOf, passageKey, citeKey } from "../src/lib/answer-passages.js";
+import { citesOf, passageKey, citeKey, citeProblems } from "../src/lib/answer-passages.js";
 import { getProvision, displayLabel, formatDate } from "../src/lib/law.js";
 import { startOf } from "../src/lib/dates.js";
 import { find } from "../src/lib/search.js";
@@ -115,6 +115,17 @@ describe("e6: searches", () => {
 });
 
 describe("e11: the Board's website", () => {
+  it("stops the build if the link is not https, or its name is not in the sentence", () => {
+    const { provisions } = JSON.parse(fs.readFileSync(new URL("../src/data/law/provisions.json", import.meta.url), "utf8"));
+    const law = new Map(provisions.map((p) => [p.label, p]));
+    const glossary = JSON.parse(fs.readFileSync(new URL("../src/data/law/glossary.json", import.meta.url), "utf8"));
+    expect(citeProblems(record, law, glossary)).toEqual([]);
+    for (const spoil of [(l) => { l.href = l.href.replace("https", "http"); }, (l) => { l.href = "javascript:alert(1)"; }, (l) => { l.text = "dpbi.gov.example"; }]) {
+      const bad = structuredClone(record);
+      spoil(bad.sections.flatMap((s) => s.blocks).find((b) => b.link).link);
+      expect(citeProblems(bad, law, glossary).join()).toMatch(/its link must be https and named/);
+    }
+  });
   it("is a link to its page on complaints, with the approved words unchanged", () => {
     const links = [...html.matchAll(/<a class="answer-out"([^>]*)>([^<]*)<\/a>/g)];
     expect(links).toHaveLength(1);
