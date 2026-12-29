@@ -57,7 +57,21 @@ describe("d2: sections whose parts start on different days", () => {
     expect(course("Section 6(4)")).toContain("applies from 13 May 2027");
     expect(course("Section 44(2)(a)")).toContain("applies from 13 May 2027");
     expect(course("Section 44(3)")).not.toContain("applies from");
+    // One date would be wrong for a passage whose parts start on different days.
+    for (const t of ["Section 6", "Section 27", "Section 27(1)", "Section 44", "Section 1"]) expect(course(t), t).not.toContain("applies from");
+    expect(course("Section 27(2)")).toContain("applies from 13 May 2027");
     expect(course("Section 44(3) and later Section 44(2)")).toContain("applies from 13 May 2027");
+  });
+
+  it("refuses one date for a passage whose parts start on different days", () => {
+    for (const cite of [{ provision: "S1" }, { provision: "S6" }, { provision: "S27", unit: "1" }, { provision: "S44" }]) {
+      expect(() => passageStatus(getProvision(cite.provision), at("2026-12-29"), cite), JSON.stringify(cite)).toThrow(/name the part/);
+    }
+  });
+  it("marks a section as started only when all of it has", () => {
+    expect(commencement(getProvision("S44"), at("2027-05-12")).status).toBe("future");
+    expect(commencement(getProvision("S44"), at(MAY27)).status).toBe("in-force");
+    expect(commencement(getProvision("S1"), at("2026-12-29")).status).toBe("in-force");
   });
 
   it("refuses one date note for parts of a section that start on different days", () => {

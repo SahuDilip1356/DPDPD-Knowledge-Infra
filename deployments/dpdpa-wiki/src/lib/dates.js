@@ -42,6 +42,11 @@ export function startOf(p, { unit, clause } = {}) {
   return part ? part.from : p.in_force_from;
 }
 
+/** Whether what is cited holds a part with its own date, so no one date fits: Section 6, Section 27(1), all of Section 44. */
+export function startsInParts(p, { unit, clause } = {}) {
+  return (p.in_force_parts || []).some((x) => !unit || (!clause && x.units.some((u) => u.startsWith(`${unit}(`))));
+}
+
 /** "Section 6(9) applies from 13 November 2026." for each part with its own date. */
 export function partStarts(p, onDate = new Date()) {
   return (p.in_force_parts || []).map((x) => {

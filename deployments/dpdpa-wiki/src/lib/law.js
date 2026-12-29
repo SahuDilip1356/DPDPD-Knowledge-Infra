@@ -14,7 +14,7 @@
  */
 import { meta, provisions, bodies } from "virtual:law";
 import glossary from "../data/law/glossary.json";
-import { formatDate, isInForce, partStarts, startOf } from "./dates.js";
+import { formatDate, isInForce, partStarts, startOf, startsInParts } from "./dates.js";
 
 export const DOCS = {
   act: {
@@ -180,9 +180,10 @@ export function commencement(p, onDate = new Date(), unit) {
   const date = formatDate(from);
   const status = inForce ? "in-force" : "future";
   const label = `${inForce ? "In force since" : "Applies from"} ${date}`;
-  const parts = unit ? [] : partStarts(p, onDate);
-  if (!parts.length) return { status, date, label };
-  return { status, date, label: (p.in_force_by_part ? parts : [`${label}.`, ...parts]).join(" ") };
+  if (!startsInParts(p, { unit })) return { status, date, label };
+  const parts = partStarts(p, onDate);
+  const ahead = p.in_force_parts.some((x) => !isInForce({ in_force_from: x.from }, onDate));
+  return { status: ahead ? "future" : status, date, label: (p.in_force_by_part ? parts : [`${label}.`, ...parts]).join(" ") };
 }
 
 /* ── Clause lines ─────────────────────────────────────────────────── */

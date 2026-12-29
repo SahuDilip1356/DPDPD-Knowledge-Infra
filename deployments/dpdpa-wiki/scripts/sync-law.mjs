@@ -78,8 +78,10 @@ function actStart(label) {
   for (const e of entries) if (!/^\d{4}-\d{2}-\d{2}$/.test(e.from)) fail(`bad commencement date for ${e.provision}`);
   const parts = entries.filter((e) => e.provision in PARTS).map((e) => ({ ...PARTS[e.provision], from: e.from }));
   const rest = entries.filter((e) => !(e.provision in PARTS));
+  // Any wording but the plain name, such as "section 8, except 8(5)", has a part to be named.
+  const whole = label === "ACT-SCHEDULE" ? "Schedule (applied through section 33)" : `section ${label.slice(1)}`;
   if (!parts.length) {
-    if (entries.length !== 1) fail(`${label} starts in parts that are not named`);
+    if (entries.length !== 1 || rest[0].provision !== whole) fail(`${label} starts in parts that are not named`);
     return { in_force_from: rest[0].from };
   }
   if (rest.length > 1 || (rest.length && !REST_OF_SECTION.has(rest[0].provision))) fail(`${label} starts in parts that are not named`);

@@ -1,7 +1,7 @@
 import { Marked } from "marked";
 import { parseFrontmatter } from "./frontmatter.js";
 import { extractCitations, routeForLabel } from "./citations.js";
-import { formatDate, isInForce, startOf } from "./dates.js";
+import { formatDate, isInForce, startOf, startsInParts } from "./dates.js";
 
 /**
  * Builds course Module records from their Markdown sources.
@@ -103,6 +103,7 @@ export function linkCitations(html, { getProvision, badged = new Set(), onDate =
     const p = getProvision(label);
     if (!p) return "";
     const [unit, clause] = [...token.matchAll(/\(([^)]+)\)/g)].map((m) => m[1]);
+    if (startsInParts(p, { unit, clause })) return ""; // its own page gives each part's date
     const from = startOf(p, { unit, clause });
     if (badged.has(`${label} ${from}`) || isInForce({ in_force_from: from }, onDate) !== false) return "";
     badged.add(`${label} ${from}`);

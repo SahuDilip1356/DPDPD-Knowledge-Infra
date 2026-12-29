@@ -23,10 +23,10 @@ const CONFIRMED = {
 };
 /** Parts of a section with a date of their own. */
 const PARTS = {
-  S1: "2 2025-11-13",
-  S6: "9 2026-11-13",
-  S27: "1(d) 2026-11-13",
-  S44: "1,3 2025-11-13; 2 2027-05-13"
+  S1: [["Section 1(2)", ["2"], "2025-11-13"]],
+  S6: [["Section 6(9)", ["9"], "2026-11-13"]],
+  S27: [["Section 27(1)(d)", ["1(d)"], "2026-11-13"]],
+  S44: [["Section 44(1) and (3)", ["1", "3"], "2025-11-13"], ["Section 44(2)", ["2"], "2027-05-13"]]
 };
 /** Sections with no date as a whole, because every part has its own. */
 const BY_PART = ["S1", "S44"];
@@ -37,15 +37,19 @@ for (const [date, labels] of Object.entries(CONFIRMED)) for (const l of labels) 
 // --file is for the tests: an argument, so nothing in a build's environment can set it.
 const at = process.argv.indexOf("--file");
 const file = at > 0 ? process.argv[at + 1] : fileURLToPath(new URL("../src/data/law/provisions.json", import.meta.url));
-const found = new Map(JSON.parse(fs.readFileSync(file, "utf8")).provisions.map((p) => [p.label, p]));
+const { provisions } = JSON.parse(fs.readFileSync(file, "utf8"));
+const found = new Map(provisions.map((p) => [p.label, p]));
+const twice = provisions.map((p) => p.label).filter((l, i, all) => all.indexOf(l) !== i);
+for (const l of twice) console.error(`check-law-dates: ${l} is listed twice`);
 
 const say = (d) => (d === null ? "no date" : d === undefined ? "nothing" : d);
 const wrong = [...new Set([...expected.keys(), ...found.keys()])].filter((l) => expected.get(l) !== found.get(l)?.in_force_from);
 for (const l of wrong) console.error(`check-law-dates: ${l} has ${say(found.get(l)?.in_force_from)}, expected ${say(expected.get(l))}`);
 
-const partsOf = (p) => (p.in_force_parts || []).map((x) => `${x.units.join(",")} ${x.from}`).join("; ");
-const badParts = [...found.values()].filter((p) => partsOf(p) !== (PARTS[p.label] || "") || !!p.in_force_by_part !== BY_PART.includes(p.label));
-for (const p of badParts) console.error(`check-law-dates: the parts of ${p.label} have "${partsOf(p)}", expected "${PARTS[p.label] || ""}"`);
+const partsOf = (p) => JSON.stringify((p.in_force_parts || []).map((x) => [x.name, x.units, x.from]));
+const partsDue = (p) => JSON.stringify(PARTS[p.label] || []);
+const badParts = [...found.values()].filter((p) => partsOf(p) !== partsDue(p) || !!p.in_force_by_part !== BY_PART.includes(p.label));
+for (const p of badParts) console.error(`check-law-dates: the parts of ${p.label} are ${partsOf(p)}, expected ${partsDue(p)}`);
 
-if (wrong.length || badParts.length) process.exit(1);
+if (wrong.length || badParts.length || twice.length) process.exit(1);
 console.log(`check-law-dates: ok — ${found.size} provisions, every start date confirmed`);

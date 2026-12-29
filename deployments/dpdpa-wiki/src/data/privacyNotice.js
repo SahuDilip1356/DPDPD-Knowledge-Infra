@@ -8,8 +8,8 @@
  *
  * Legal claims are checked against src/data/law/provisions.json; the citation
  * gate (scripts/check-citations.mjs) holds every section cited here to `cites`.
- * No "applies from" date is given for any section: the Act's commencement
- * notification is not in the verified sources.
+ * No "applies from" date is given for any section here; each section's own page
+ * gives it.
  *
  * Keep this file free of imports: the citation gate and a test load copies of
  * it from outside the project.
