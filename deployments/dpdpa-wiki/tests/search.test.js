@@ -31,7 +31,8 @@ describe("ac8: everyday searches reach the right place", () => {
     ["Can I take back my consent?", "/questions/take-back-consent"],
     ["What can I ask a company about my data?", "/questions/see-my-data"],
     ["What protects a child’s data?", "/act/section-9"],
-    ["Where do I complain?", "/act/section-13"],
+    ["Where do I complain?", "/questions/complain"],
+    ["Where do I complain about how a company handles my data?", "/questions/complain"],
     // What the first-time reader typed.
     ["bank ne data leak kiya paisa milega kya", "/questions/personal-data-breach"],
     ["mera data delete karo", "/questions/delete-my-data"],
@@ -54,7 +55,7 @@ describe("ac8: everyday searches reach the right place", () => {
     ["account details leaked", "/questions/personal-data-breach"],
     ["copy of my account data", "/questions/see-my-data"],
     ["account data without consent", "/act/section-6"],
-    ["complain about my account", "/act/section-13"],
+    ["complain about my account", "/questions/complain"],
     ["child's account", "/act/section-9"],
     ["correct my account details", "/act/section-12"],
     ["remove consent", "/questions/take-back-consent"],
@@ -62,7 +63,7 @@ describe("ac8: everyday searches reach the right place", () => {
     ["phone number hatao", "/questions/delete-my-data"],
     ["my phone number got leaked", "/questions/personal-data-breach"],
     ["copy of my phone number", "/questions/see-my-data"],
-    ["complain about my company", "/act/section-13"],
+    ["complain about my company", "/questions/complain"],
     ["phone number", "/act/section-5"],
     ["someone sold my phone number", "/act/section-5"],
     ["shop wants my phone number", "/act/section-5"],
@@ -90,7 +91,7 @@ describe("ac8: everyday searches reach the right place", () => {
     ["access without permission", "/act/section-6"],
     ["see my child's data", "/act/section-9"],
     ["show penalty", "/act/section-33"],
-    ["complain about access", "/act/section-13"],
+    ["complain about access", "/questions/complain"],
     ["revoke access", "/questions/take-back-consent"],
     ["stop sharing my data", "/questions/take-back-consent"],
     ["ask a company to delete my data", "/questions/delete-my-data"],
@@ -110,7 +111,7 @@ describe("ac8: everyday searches reach the right place", () => {
     ["right to stop emails", "/questions/take-back-consent"],
     ["right to cancel my account", "/questions/delete-my-data"],
     ["right to stop after a breach", "/questions/personal-data-breach"],
-    ["unsubscribe me and note my complaint", "/act/section-13"],
+    ["unsubscribe me and note my complaint", "/questions/complain"],
     ["personal data breach", "/questions/personal-data-breach"],
     ["close my account and stop emails", "/questions/delete-my-data"],
     ["get my closed account back", "/questions/delete-my-data"],
@@ -122,11 +123,11 @@ describe("ac8: everyday searches reach the right place", () => {
     ["cancel my account after a breach", "/questions/personal-data-breach"],
     ["delete my data and stop calling me", "/questions/delete-my-data"],
     ["delete my account and unsubscribe me", "/questions/delete-my-data"],
-    ["complaint withdrawal", "/act/section-13"],
+    ["complaint withdrawal", "/questions/complain"],
     ["I have withdrawn my consent", "/questions/take-back-consent"],
     ["consent revoked", "/questions/take-back-consent"],
     ["can a company take my data", "/questions/see-my-data"],
-    ["closing my complaint", "/act/section-13"],
+    ["closing my complaint", "/questions/complain"],
     ["withdraw my consent", "/questions/take-back-consent"],
     ["take back consent", "/questions/take-back-consent"],
     ["revoke consent", "/questions/take-back-consent"],
@@ -136,8 +137,8 @@ describe("ac8: everyday searches reach the right place", () => {
     ["stop using my data", "/questions/take-back-consent"],
     ["consent", "/act/section-6"],
     ["cancel my account", "/questions/delete-my-data"],
-    ["withdraw complaint", "/act/section-13"],
-    ["take a complaint to the board", "/act/section-13"],
+    ["withdraw complaint", "/questions/complain"],
+    ["take a complaint to the board", "/questions/complain"],
     // A plain answer needs one of its own words: its title also holds "ask" and "company".
     ["what data does the company have", "/questions/see-my-data"],
     ["what does the company know about me", "/questions/see-my-data"],
@@ -146,7 +147,7 @@ describe("ac8: everyday searches reach the right place", () => {
     ["who can I ask", "/questions/see-my-data"],
     ["company sold my number", "/act/section-5"],
     ["account closed but data kept", "/questions/delete-my-data"],
-    ["close the complaint", "/act/section-13"],
+    ["close the complaint", "/questions/complain"],
     ["breached", "/questions/personal-data-breach"]
   ])("%s", (typed, to) => expect(top(typed)?.to).toBe(to));
 
@@ -189,7 +190,7 @@ describe("ac8: everyday searches reach the right place", () => {
         const slug = t.to.startsWith("/questions/") && t.to.split("/").pop();
         if (slug) for (const w of (t.with || t.any).split(" ")) expect(words[slug].split(" "), `${slug}: ${w}`).toContain(w);
       }
-      expect(new Set(topics.map((t) => t.to))).toEqual(new Set([...ANSWERS.filter((a) => !last(a)).map((a) => `/questions/${a.slug}`), "/act/section-13"]));
+      expect(new Set(topics.map((t) => t.to))).toEqual(new Set([...ANSWERS.filter((a) => !last(a)).map((a) => `/questions/${a.slug}`)]));
     });
   });
 
@@ -207,7 +208,7 @@ describe("ac8: everyday searches reach the right place", () => {
     ["breach", "/questions/personal-data-breach"], ["breached", "/questions/personal-data-breach"], ["leak", "/questions/personal-data-breach"],
     ["leaked", "/questions/personal-data-breach"], ["hacked", "/questions/personal-data-breach"], ["stolen", "/questions/personal-data-breach"],
     ["delete", "/questions/delete-my-data"], ["erase", "/questions/delete-my-data"], ["deletion", "/questions/delete-my-data"],
-    ["complaint", "/act/section-13"], ["grievance", "/act/section-13"], ["shikayat", "/act/section-13"],
+    ["complaint", "/questions/complain"], ["grievance", "/questions/complain"], ["shikayat", "/questions/complain"],
     ["consent", "/questions/take-back-consent"]
   ])("the subject decides: %s", (subject, to) => {
     for (const verb of ["stop", "cancel", "remove", "withdraw", "revoke", "withdrawal", "wapas", "take back"]) {
@@ -219,8 +220,8 @@ describe("ac8: everyday searches reach the right place", () => {
   it("complaints need a complaint word", () => {
     const actions = ["stop", "back", "cancel", "remove", "withdraw", "revoke", "wapas", "close", "closed", "closing"];
     for (const a of actions) for (const b of actions) {
-      expect(top(`${a} ${b} account`)?.to, `${a} ${b}`).not.toBe("/act/section-13");
-      expect(top(`${a} ${b} complaint`)?.to, `${a} ${b} complaint`).toBe("/act/section-13");
+      expect(top(`${a} ${b} account`)?.to, `${a} ${b}`).not.toBe("/questions/complain");
+      expect(top(`${a} ${b} complaint`)?.to, `${a} ${b} complaint`).toBe("/questions/complain");
     }
   });
 
@@ -229,7 +230,7 @@ describe("ac8: everyday searches reach the right place", () => {
     ["my X was breached", "/questions/personal-data-breach"], ["my X got leaked", "/questions/personal-data-breach"],
     ["X hacked", "/questions/personal-data-breach"], ["X stolen", "/questions/personal-data-breach"],
     ["X used without consent", "/act/section-6"], ["withdraw consent for my X", "/questions/take-back-consent"],
-    ["complain about my X", "/act/section-13"], ["my child's X", "/act/section-9"],
+    ["complain about my X", "/questions/complain"], ["my child's X", "/act/section-9"],
     ["delete my X", "/questions/delete-my-data"], ["erase my X", "/questions/delete-my-data"], ["remove my X", "/questions/delete-my-data"],
     ["X delete karo", "/questions/delete-my-data"], ["X hatao", "/questions/delete-my-data"]
   ])("any thing: %s", (t, to) => {

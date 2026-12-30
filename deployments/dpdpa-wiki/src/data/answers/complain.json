@@ -1,0 +1,562 @@
+{
+ "slug": "complain",
+ "question": "Where do I complain about how a company handles my data?",
+ "sections": [
+  {
+   "id": "short",
+   "heading": "The short answer",
+   "blocks": [
+    {
+     "kind": "paragraph",
+     "lead": true,
+     "text": "Complain to the organisation first, then to the Data Protection Board of India. Unless an exemption applies, you have a right to a complaints process, and you must use it before going to the Board.",
+     "cites": [
+      {
+       "provision": "S13",
+       "unit": "1",
+       "words": "the right to have readily available means of grievance redressal provided by a Data Fiduciary"
+      },
+      {
+       "provision": "S13",
+       "unit": "3",
+       "words": "The Data Principal shall exhaust the opportunity of redressing her grievance under this section before approaching the Board"
+      },
+      {
+       "provision": "S17",
+       "unit": "1",
+       "words": "The provisions of Chapter II, except sub-sections (1) and (5) of section 8, and those of Chapter III and section 16 shall not apply where—"
+      },
+      {
+       "provision": "S27",
+       "unit": "1",
+       "clause": "b",
+       "words": "on a complaint made by a Data Principal in respect of a personal data breach or a breach in observance by a Data Fiduciary of its obligations in relation to her personal data or the exercise of her rights"
+      }
+     ]
+    },
+    {
+     "kind": "paragraph",
+     "text": "The Board can order an organisation to act, and can fine it. We found nothing in the Act or the Rules that lets the Board award you compensation.",
+     "cites": [
+      {
+       "provision": "S27",
+       "unit": "2",
+       "words": "issue such directions as it may consider necessary to such person, who shall be bound to comply with the same"
+      },
+      {
+       "provision": "S33",
+       "unit": "1",
+       "words": "breach of the provisions of this Act or the rules made thereunder by a person is significant, it may, after giving the person an opportunity of being heard, impose such monetary penalty specified in the Schedule"
+      }
+     ]
+    },
+    {
+     "kind": "when",
+     "status": "own",
+     "on": [
+      "S13",
+      "S27",
+      "S28"
+     ],
+     "ahead": "Your right to complain, to the organisation and to the Board, starts on {date}. On {day} it is not in force yet.",
+     "inForce": "Your right to complain, to the organisation and to the Board, has been in force since {date}."
+    }
+   ]
+  },
+  {
+   "id": "first",
+   "heading": "Step 1: complain to the organisation",
+   "blocks": [
+    {
+     "kind": "paragraph",
+     "strong": "What you can complain about.",
+     "text": "You can complain about anything it did, or failed to do, about its duties for your personal data or your rights under the Act.",
+     "cites": [
+      {
+       "provision": "S13",
+       "unit": "1",
+       "words": "in respect of any act or omission of such Data Fiduciary or Consent Manager regarding the performance of its obligations in relation to the personal data of such Data Principal or the exercise of her rights"
+      }
+     ]
+    },
+    {
+     "kind": "paragraph",
+     "strong": "Where to send it.",
+     "text": "Look for a complaints or grievance page on its website or app. If you cannot find one, use its contact for questions about personal data. Unless an exemption applies, it must publish that contact. Ask it where complaints should go. We found nothing that says a message to this contact counts as using the complaints process.",
+     "cites": [
+      {
+       "provision": "S8",
+       "unit": "9",
+       "words": "a person who is able to answer on behalf of the Data Fiduciary, the questions, if any, raised by the Data Principal about the processing of her personal data"
+      },
+      {
+       "provision": "S17",
+       "unit": "1",
+       "words": "The provisions of Chapter II, except sub-sections (1) and (5) of section 8, and those of Chapter III and section 16 shall not apply where—"
+      }
+     ]
+    },
+    {
+     "kind": "paragraph",
+     "strong": "How long it has.",
+     "text": "It must respond within the period it publishes, which can be no more than ninety days.",
+     "cites": [
+      {
+       "provision": "S13",
+       "unit": "2",
+       "words": "shall respond to any grievances referred to in sub-section (1) within such period as may be prescribed"
+      },
+      {
+       "provision": "R14",
+       "unit": "3",
+       "words": "within a reasonable period not exceeding ninety days under its grievance redressal system"
+      }
+     ]
+    },
+    {
+     "kind": "paragraph",
+     "strong": "Keep a record.",
+     "text": "Keep a copy of your complaint, proof of when you sent it, and any reply. The Board’s website asks for a copy of your complaint and a list of what happened and when.",
+     "uncited": "Taken from the Board's website, dpbi.gov.in, on 29 December 2026. The first sentence is our own advice."
+    },
+    {
+     "kind": "paragraph",
+     "strong": "If it does not reply.",
+     "text": "Unless an exemption applies, it has a duty to respond. If the period it published passes with no reply, that is a failure you can raise with the Board too. We found nothing in the Act or the Rules that says exactly when this step is finished. The Board decides whether there are grounds to go ahead.",
+     "cites": [
+      {
+       "provision": "S13",
+       "unit": "2",
+       "words": "shall respond to any grievances referred to in sub-section (1) within such period as may be prescribed"
+      },
+      {
+       "provision": "S17",
+       "unit": "1",
+       "words": "The provisions of Chapter II, except sub-sections (1) and (5) of section 8, and those of Chapter III and section 16 shall not apply where—"
+      },
+      {
+       "provision": "S27",
+       "unit": "1",
+       "clause": "b",
+       "words": "on a complaint made by a Data Principal in respect of a personal data breach or a breach in observance by a Data Fiduciary of its obligations in relation to her personal data or the exercise of her rights"
+      },
+      {
+       "provision": "S13",
+       "unit": "3",
+       "words": "The Data Principal shall exhaust the opportunity of redressing her grievance under this section before approaching the Board"
+      },
+      {
+       "provision": "S28",
+       "unit": "3",
+       "words": "whether there are sufficient grounds to proceed with an inquiry"
+      }
+     ]
+    },
+    {
+     "kind": "paragraph",
+     "strong": "For someone else.",
+     "text": "A parent or lawful guardian can make either complaint for a child under 18. If a person with a disability has a lawful guardian, the guardian can also do it for them.",
+     "cites": [
+      {
+       "provision": "S2",
+       "clause": "f",
+       "words": "an individual who has not completed the age of eighteen years"
+      },
+      {
+       "provision": "S2",
+       "clause": "j",
+       "words": "a child, includes the parents or lawful guardian of such a child; (ii) a person with disability, includes her lawful guardian, acting on her behalf"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "board",
+   "heading": "Step 2: complain to the Board",
+   "blocks": [
+    {
+     "kind": "paragraph",
+     "strong": "What it covers.",
+     "text": "You can complain about a personal data breach, or about an organisation that failed in its duties about your data or your rights.",
+     "cites": [
+      {
+       "provision": "S27",
+       "unit": "1",
+       "clause": "b",
+       "words": "on a complaint made by a Data Principal in respect of a personal data breach or a breach in observance by a Data Fiduciary of its obligations in relation to her personal data or the exercise of her rights"
+      }
+     ]
+    },
+    {
+     "kind": "paragraph",
+     "strong": "How to file.",
+     "text": "The Act says the Board should receive complaints online, as far as practicable. Its website, dpbi.gov.in, explains how. When we checked on 29 December 2026, it asked people to log in with Aadhaar or a driving licence.",
+     "cites": [
+      {
+       "provision": "S28",
+       "unit": "1",
+       "words": "shall, as far as practicable, function as a digital office, with the receipt of complaints and the allocation, hearing and pronouncement of decisions in respect of the same being digital by design"
+      }
+     ],
+     "uncited": "Taken from the Board's website, dpbi.gov.in, on 29 December 2026.",
+     "link": {
+      "text": "dpbi.gov.in",
+      "href": "https://dpbi.gov.in/how-to-register-a-complaint/"
+     }
+    },
+    {
+     "kind": "paragraph",
+     "strong": "What to have ready.",
+     "text": "The website asks for your reason, the organisation’s email address, a copy of your complaint to it, a list of key events with dates, and any documents that support you.",
+     "uncited": "Taken from the Board's website, dpbi.gov.in, on 29 December 2026."
+    },
+    {
+     "kind": "paragraph",
+     "strong": "You cannot sign this right away.",
+     "text": "Unless an exemption applies, if you agreed to terms that take away your right to complain to the Board, that part of your consent is not valid.",
+     "cites": [
+      {
+       "provision": "S6",
+       "unit": "2",
+       "words": "Any part of consent referred in sub-section (1) which constitutes an infringement of the provisions of this Act or the rules made thereunder or any other law for the time being in force shall be invalid to the extent of such infringement"
+      },
+      {
+       "provision": "S17",
+       "unit": "1",
+       "words": "The provisions of Chapter II, except sub-sections (1) and (5) of section 8, and those of Chapter III and section 16 shall not apply where—"
+      }
+     ]
+    },
+    {
+     "kind": "paragraph",
+     "strong": "Complaints about a Consent Manager.",
+     "text": "A Consent Manager is a service, registered with the Board, that lets you give, manage and take back consent in one place. You can complain about one too. Go to it first, then to the Board.",
+     "cites": [
+      {
+       "provision": "S2",
+       "clause": "g",
+       "words": "a person registered with the Board, who acts as a single point of contact to enable a Data Principal to give, manage, review and withdraw her consent"
+      },
+      {
+       "provision": "S13",
+       "unit": "3",
+       "words": "The Data Principal shall exhaust the opportunity of redressing her grievance under this section before approaching the Board"
+      },
+      {
+       "provision": "S27",
+       "unit": "1",
+       "clause": "c",
+       "words": "on a complaint made by a Data Principal in respect of a breach in observance by a Consent Manager of its obligations in relation to her personal data"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "then",
+   "heading": "What the Board does with it",
+   "blocks": [
+    {
+     "kind": "paragraph",
+     "text": "It first decides whether there are enough grounds for an inquiry. If there are not, it can close the case, and must record its reasons in writing.",
+     "cites": [
+      {
+       "provision": "S28",
+       "unit": "3",
+       "words": "whether there are sufficient grounds to proceed with an inquiry"
+      },
+      {
+       "provision": "S28",
+       "unit": "4",
+       "words": "In case the Board determines that there are insufficient grounds, it may, for reasons to be recorded in writing, close the proceedings"
+      }
+     ]
+    },
+    {
+     "kind": "paragraph",
+     "strong": "How long it takes.",
+     "text": "An inquiry must finish within six months of the Board receiving the complaint. The Board can extend that by up to three months at a time, and must record its reasons in writing.",
+     "cites": [
+      {
+       "provision": "R19",
+       "unit": "9",
+       "words": "within a period of six months from the date of receipt of the intimation, complaint, reference or direction under section 27 of the Act, unless such period is extended by it, for reasons to be recorded in writing, for a further period not exceeding three months at a time"
+      }
+     ]
+    },
+    {
+     "kind": "paragraph",
+     "strong": "Mediation.",
+     "text": "It can direct you and the organisation to try mediation, if it thinks that could settle the complaint.",
+     "cites": [
+      {
+       "provision": "S31",
+       "words": "it may direct the parties concerned to attempt resolution of the dispute through such mediation"
+      }
+     ]
+    },
+    {
+     "kind": "paragraph",
+     "strong": "A promise to fix it.",
+     "text": "It can accept a formal promise from the organisation to put things right. The case then stops on the points the promise covers. If the organisation breaks the promise, the Board can act on that.",
+     "cites": [
+      {
+       "provision": "S32",
+       "unit": "1",
+       "words": "The Board may accept a voluntary undertaking in respect of any matter related to observance of the provisions of this Act from any person at any stage of a proceeding under section 28"
+      },
+      {
+       "provision": "S32",
+       "unit": "4",
+       "words": "shall constitute a bar on proceedings under the provisions of this Act as regards the contents of the voluntary undertaking, except in cases covered by sub-section ( 5)"
+      },
+      {
+       "provision": "S32",
+       "unit": "5",
+       "words": "Where a person fails to adhere to any term of the voluntary undertaking accepted by the Board, such breach shall be deemed to be breach of the provisions of this Act"
+      }
+     ]
+    },
+    {
+     "kind": "paragraph",
+     "strong": "Fines.",
+     "text": "It can fine an organisation only after an inquiry finds a significant breach, and after hearing its side. The money goes to the Government of India, not to you.",
+     "cites": [
+      {
+       "provision": "S33",
+       "unit": "1",
+       "words": "If the Board determines on conclusion of an inquiry that breach of the provisions of this Act or the rules made thereunder by a person is significant, it may, after giving the person an opportunity of being heard, impose such monetary penalty"
+      },
+      {
+       "provision": "S34",
+       "words": "All sums realised by way of penalties imposed by the Board under this Act, shall be credited to the Consolidated Fund of India"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "honest",
+   "heading": "Keep it honest",
+   "blocks": [
+    {
+     "kind": "paragraph",
+     "text": "You have a duty not to make a false or frivolous complaint, to the organisation or to the Board. If the Board thinks a complaint to it is false or frivolous, it can give a warning or make the person who complained pay costs. A complaint that is closed for lack of grounds is not automatically false or frivolous.",
+     "cites": [
+      {
+       "provision": "S15",
+       "words": "to ensure not to register a false or frivolous grievance or complaint with a Data Fiduciary or the Board"
+      },
+      {
+       "provision": "S28",
+       "unit": "12",
+       "words": "if the Board is of the opinion that the complaint is false or frivolous, it may issue a warning or impose costs on the complainant"
+      },
+      {
+       "provision": "S28",
+       "unit": "4",
+       "words": "In case the Board determines that there are insufficient grounds, it may, for reasons to be recorded in writing, close the proceedings"
+      }
+     ]
+    },
+    {
+     "kind": "paragraph",
+     "text": "The Board can also fine a person up to ₹10,000 for breaking this duty, if an inquiry finds the breach significant and the person has been heard.",
+     "cites": [
+      {
+       "provision": "S33",
+       "unit": "1",
+       "words": "If the Board determines on conclusion of an inquiry that breach of the provisions of this Act or the rules made thereunder by a person is significant, it may, after giving the person an opportunity of being heard, impose such monetary penalty"
+      },
+      {
+       "provision": "ACT-SCHEDULE",
+       "words": "Breach in observance of the duties under section 15 — May extend to ten thousand rupees"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "appeal",
+   "heading": "If you disagree with the Board",
+   "blocks": [
+    {
+     "kind": "paragraph",
+     "strong": "Appeal.",
+     "text": "You can appeal an order or direction of the Board to the Telecom Disputes Settlement and Appellate Tribunal, within sixty days of receiving it. The Tribunal can accept a late appeal if there was a good enough reason for the delay.",
+     "cites": [
+      {
+       "provision": "S29",
+       "unit": "1",
+       "words": "Any person aggrieved by an order or direction made by the Board under this Act may prefer an appeal before the Appellate Tribunal"
+      },
+      {
+       "provision": "S2",
+       "clause": "a",
+       "words": "the Telecom Disputes Settlement and Appellate Tribunal"
+      },
+      {
+       "provision": "S29",
+       "unit": "2",
+       "words": "within a period of sixty days from the date of receipt of the order or direction appealed against"
+      },
+      {
+       "provision": "S29",
+       "unit": "3",
+       "words": "if it is satisfied that there was sufficient cause for not preferring the appeal within that period"
+      }
+     ]
+    },
+    {
+     "kind": "paragraph",
+     "text": "Appeals are filed digitally, with a fee. The Tribunal’s Chairperson can reduce the fee or waive it.",
+     "cites": [
+      {
+       "provision": "R22",
+       "unit": "1",
+       "words": "it shall be filed in digital form as the Appellate Tribunal may decide"
+      },
+      {
+       "provision": "R22",
+       "unit": "2",
+       "words": "shall be accompanied by fee of like amount as is applicable in respect of an appeal filed under the Telecom Regulatory Authority of India Act, 1997 (24 of 1997), unless reduced or waived by the Chairperson of the Appellate Tribunal at her discretion"
+      }
+     ]
+    },
+    {
+     "kind": "paragraph",
+     "strong": "Courts and other bodies.",
+     "text": "A civil court cannot hear a matter that the Act gives the Board the power to decide. Other laws still apply alongside this one, so another authority may be able to help.",
+     "cites": [
+      {
+       "provision": "S39",
+       "words": "No civil court shall have the jurisdiction to entertain any suit or proceeding in respect of any matter for which the Board is empowered under the provisions of this Act"
+      },
+      {
+       "provision": "S38",
+       "unit": "1",
+       "words": "shall be in addition to and not in derogation of any other law for the time being in force"
+      }
+     ]
+    },
+    {
+     "kind": "paragraph",
+     "strong": "If you have lost money.",
+     "text": "Ask a lawyer soon what you can claim. Section 43A of the Information Technology Act, 2000 is about compensation for failure to protect data. The data protection Act removes that section from 13 May 2027.",
+     "cites": [
+      {
+       "provision": "S44",
+       "unit": "2",
+       "words": "The Information Technology Act, 2000 shall be amended in the following manner, namely:— (a) section 43A shall be omitted"
+      }
+     ],
+     "uncited": "The heading of Section 43A, from India Code. The date is from G.S.R. 843(E), paragraph (c)."
+    }
+   ]
+  },
+  {
+   "id": "limits",
+   "heading": "When this route may not help",
+   "blocks": [
+    {
+     "kind": "paragraph",
+     "strong": "When it was over before 13 May 2027.",
+     "text": "Most of an organisation’s duties under the Act start on the same day as this route. We found nothing that says you can use it for something that was over before then.",
+     "uncited": "Our own reading. The date is from G.S.R. 843(E), paragraph (c)."
+    },
+    {
+     "kind": "paragraph",
+     "strong": "When an exemption applies.",
+     "text": "Many duties and rights in the Act are switched off in some cases. Examples are data needed to enforce a legal right or claim, and data processed to investigate an offence. The duty to protect data with reasonable safeguards stays.",
+     "cites": [
+      {
+       "provision": "S17",
+       "unit": "1",
+       "words": "The provisions of Chapter II, except sub-sections (1) and (5) of section 8, and those of Chapter III and section 16 shall not apply where—"
+      },
+      {
+       "provision": "S17",
+       "unit": "1",
+       "clause": "a",
+       "words": "is necessary for enforcing any legal right or claim"
+      },
+      {
+       "provision": "S17",
+       "unit": "1",
+       "clause": "c",
+       "words": "prevention, detection, investigation or prosecution of any offence"
+      },
+      {
+       "provision": "S8",
+       "unit": "5",
+       "words": "taking reasonable security safeguards to prevent personal data breach"
+      }
+     ]
+    },
+    {
+     "kind": "paragraph",
+     "strong": "When the Government has excused it.",
+     "text": "The Act does not apply to data processed by State bodies that the Government names in the interests of national security, public order or similar grounds. The Government can also free some organisations, including startups, from parts of the Act. We have not checked whether it has named or freed any.",
+     "cites": [
+      {
+       "provision": "S17",
+       "unit": "2",
+       "clause": "a",
+       "words": "The provisions of this Act shall not apply in respect of the processing of personal data— (a) by such instrumentality of the State as the Central Government may notify, in the interests of sovereignty and integrity of India, security of the State, friendly relations with foreign States, maintenance of public order"
+      },
+      {
+       "provision": "S17",
+       "unit": "3",
+       "words": "notify certain Data Fiduciaries or class of Data Fiduciaries, including startups, as Data Fiduciaries to whom the provisions of section 5, sub-sections ( 3) and ( 7) of section 8 and sections 10 and 11 shall not apply"
+      },
+      {
+       "provision": "S17",
+       "unit": "5",
+       "words": "declare that any provision of this Act shall not apply to such Data Fiduciary or classes of Data Fiduciaries for such period as may be specified"
+      }
+     ]
+    },
+    {
+     "kind": "paragraph",
+     "strong": "When it was a private person.",
+     "text": "The Act does not cover a person who uses someone’s data only for personal or home purposes.",
+     "cites": [
+      {
+       "provision": "S3",
+       "words": "not apply to— (i) personal data processed by an individual for any personal or domestic purpose"
+      }
+     ]
+    },
+    {
+     "kind": "paragraph",
+     "strong": "When your data is only on paper.",
+     "text": "This law covers data collected in digital form, or collected in another form, such as on paper, and digitised later.",
+     "cites": [
+      {
+       "provision": "S3",
+       "words": "in digital form; or (ii) in non-digital form and digitised subsequently"
+      }
+     ]
+    },
+    {
+     "kind": "paragraph",
+     "strong": "When you made it public, or someone else did because a law requires it.",
+     "text": "This law does not cover personal data that you made public yourself, such as on social media, or that someone else has made public because a law requires it. Other data the organisation holds about you is not left out for this reason.",
+     "cites": [
+      {
+       "provision": "S3",
+       "words": "not apply to— (i) personal data processed by an individual for any personal or domestic purpose; and (ii) personal data that is made or caused to be made publicly available by— (A) the Data Principal to whom such personal data relates; or (B) any other person who is under an obligation under any law for the time being in force in India to make such personal data publicly available"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "law_note": "These are the passages this answer rests on, from the Gazette of India. The law says “she” and “her” for everyone. This answer covers only the Digital Personal Data Protection Act, 2023 and its Rules. It is not legal advice.",
+ "approved": {
+  "by": "Dilip Sahu",
+  "on": "2026-12-29",
+  "fingerprint": "c4c0f16af4a5f83a7a45be77bea6df88f8f5cc6a835d1431268bbbfdbf3353fa"
+ }
+}

@@ -82,3 +82,4 @@
 }
 @media (max-width: 420px) { .answer .answer-lead { font-size: 1.28rem; } }
 @media (prefers-reduced-motion: no-preference) { .law-cite { transition: background 150ms; } }
+.answer-out { color: var(--link); text-decoration: underline; text-underline-offset: 0.15em; }

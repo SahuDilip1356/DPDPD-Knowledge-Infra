@@ -98,6 +98,23 @@ go 1280 800 /
 check "E5 the front page question opens the answer on seeing your data" 'const a=all(".home-questions a").find(x=>/see the data a company has/.test(x.textContent));is(a&&a.pathname==="/questions/see-my-data","link "+(a&&a.pathname));a&&a.click();await w(800);is(/^Can I see the data/.test(q("h1").textContent),"h1 "+q("h1").textContent)'
 
 }
+complaining() {
+go 1280 800 /questions/complain
+check "E10 desktop: each label opens its own words, marked and in view" 'const c=all(".law-cite");is(c.length>50,"labels "+c.length);for(const x of c){x.click();await w(60);const h=q(".law-panel-h").textContent,m=q("#law-panel mark");is(h===x.textContent,x.textContent+" opened "+h);if(!m){bad.push(x.textContent+" marks nothing");continue}const p=q("#law-panel").getBoundingClientRect(),r=m.getBoundingClientRect();is(r.top>=p.top-1&&r.top<p.bottom,x.textContent+" mark out of view")}'
+js 'const c=all(".law-cite").find(x=>x.textContent==="Section 28(12)");c.focus()' >/dev/null; key Enter
+check "E10 desktop: Section 28(12) opens from the keyboard at the false-complaint words" 'is(/false or frivolous/.test(q("#law-panel mark")?.textContent||""),"marked: "+q("#law-panel mark")?.textContent)'
+key Escape
+check "E10 desktop: Escape closes and returns focus" 'is(document.activeElement.textContent==="Section 28(12)","focus on "+document.activeElement.textContent)'
+check "E11 the Board website is a link to its complaints page" 'const a=all(".answer-out");is(a.length===1&&a[0].href==="https://dpbi.gov.in/how-to-register-a-complaint/"&&a[0].textContent==="dpbi.gov.in","link "+a[0]?.href);is(getComputedStyle(a[0]).textDecorationLine.includes("underline"),"not underlined")'
+go 375 812 /questions/complain
+check "M1 phone: the State bodies quote says the Act shall not apply" 'const c=all(".law-cite").find(x=>x.textContent==="Section 17(2)(a)");is(c,"no label");c.click();await w();const m=q("#law-panel mark");is(m&&/^The provisions of this Act shall not apply/.test(m.textContent),"quote starts "+(m&&m.textContent.slice(0,40)));c.click();await w()'
+check "E10 phone: Rule 19(9) opens under its sentence, and Read all shows it" 'const c=all(".law-cite").find(x=>x.textContent==="Rule 19(9)");c.click();await w();const p=q("#law-panel");is(p,"no panel");is(p&&p.getBoundingClientRect().top>c.getBoundingClientRect().top,"not below");q("#law-panel a").click();await w(2500);const t=q("#law-R19-9").getBoundingClientRect().top;is(t>-5&&t<300,"passage at "+Math.round(t))'
+go 320 700 /questions/complain
+check "E10 320 wide: nothing scrolls sideways" 'is(document.documentElement.scrollWidth<=320,"page is "+document.documentElement.scrollWidth)'
+go 1280 800 /
+check "E5 the front page question opens the complaints answer" 'const a=all(".home-questions a").find(x=>/Where do I complain/.test(x.textContent));is(a&&a.pathname==="/questions/complain","link "+(a&&a.pathname));a&&a.click();await w(800);is(/^Where do I complain about/.test(q("h1").textContent),"h1 "+q("h1").textContent)'
+
+}
 deletion() {
 go 1280 800 /questions/delete-my-data
 check "E9 desktop: each label opens its own words, marked and in view" 'const c=all(".law-cite");is(c.length>25,"labels "+c.length);for(const x of c){x.click();await w(60);const h=q(".law-panel-h").textContent,m=q("#law-panel mark");is(h===x.textContent,x.textContent+" opened "+h);if(!m){bad.push(x.textContent+" marks nothing");continue}const p=q("#law-panel").getBoundingClientRect(),r=m.getBoundingClientRect();is(r.top>=p.top-1&&r.top<p.bottom,x.textContent+" mark out of view")}'
@@ -125,8 +142,8 @@ layout() {
   done
 }
 
-GROUPS_RUN="1-front 2-links 3-wide 4-phone 5-search 5a-later 6-home 7-answer 8-orgs 9-delete 9b-delete-layout 9c-consent 9d-consent-layout 9e-see 9f-see-layout"
-group 1-front front & group 2-links links & group 3-wide wide & group 4-phone phone & group 5-search searching & group 9-delete deletion & group 9c-consent consent & group 9e-see seeing &
+GROUPS_RUN="1-front 2-links 3-wide 4-phone 5-search 5a-later 6-home 7-answer 8-orgs 9-delete 9b-delete-layout 9c-consent 9d-consent-layout 9e-see 9f-see-layout 9g-complain 9h-complain-layout"
+group 1-front front & group 2-links links & group 3-wide wide & group 4-phone phone & group 5-search searching & group 9-delete deletion & group 9c-consent consent & group 9e-see seeing & group 9g-complain complaining &
 DAY=2027-06-01T06:00:00Z SAYS="have been in force since 13 May 2027" NOT="not in force yet" group 5a-later clock &
 # A past clock falls back to the build day, so the page never names 2020. Holds for builds before 13 May 2027.
 if [ "$(date +%Y%m%d)" -lt 20270513 ]; then
@@ -134,7 +151,7 @@ if [ "$(date +%Y%m%d)" -lt 20270513 ]; then
   DAY=2020-01-01T06:00:00Z SAYS="they are not in force yet" NOT="2020" group 5b-past clock &
 fi
 wait
-P=/ group 6-home layout & P=/questions/personal-data-breach group 7-answer layout & P=/for-organisations group 8-orgs layout & P=/questions/delete-my-data group 9b-delete-layout layout & P=/questions/take-back-consent group 9d-consent-layout layout & P=/questions/see-my-data group 9f-see-layout layout &
+P=/ group 6-home layout & P=/questions/personal-data-breach group 7-answer layout & P=/for-organisations group 8-orgs layout & P=/questions/delete-my-data group 9b-delete-layout layout & P=/questions/take-back-consent group 9d-consent-layout layout & P=/questions/see-my-data group 9f-see-layout layout & P=/questions/complain group 9h-complain-layout layout &
 wait
 TMP="$DIR/all"; cat "$DIR"/[0-9]*-* > "$TMP"
 # Every group must have reported: a missing one is a failure, not a pass.

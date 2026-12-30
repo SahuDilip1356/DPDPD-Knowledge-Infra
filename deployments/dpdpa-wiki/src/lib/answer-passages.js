@@ -96,6 +96,17 @@ function quotable(text, { clause, words }) {
   return at === text.search(/(?<=^\(\d+[A-Z]?\) )\S/) && at < start && at + words.length > start + 4 ? text.slice(0, start) + own : own;
 }
 
+/**
+ * An outside link shows the reader the website it opens, so the name in the
+ * sentence is the address's own host. The page keeps the last word of a cited
+ * sentence with its label, unlinked, so the name has to come before it.
+ */
+function linkHolds({ text, link, cites }) {
+  const at = link.text ? text.indexOf(link.text) : -1;
+  const end = cites?.length ? text.lastIndexOf(" ") : text.length;
+  return at >= 0 && at + link.text.length <= end && link.href.startsWith(`https://${link.text}/`) && /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(link.text);
+}
+
 /** What is wrong with a record's citations: ["S8(6): unknown unit", …]. */
 export function citeProblems(record, byLabel, glossary) {
   const out = [];
@@ -111,6 +122,8 @@ export function citeProblems(record, byLabel, glossary) {
   for (const s of record.sections) for (const b of s.blocks) {
     if (b.kind === "when") continue;
     for (const part of b.kind === "list" ? b.items : [b]) {
+      const { link } = part;
+      if (link && !linkHolds(part)) out.push(`“${String(part.text).slice(0, 40)}…”: its link must be https and named in the sentence, by the website it opens, before the last word`);
       if (!part.cites?.length && !(typeof part.uncited === "string" && part.uncited.trim())) out.push(`“${String(part.text).slice(0, 40)}…”: no citation`);
     }
   }
