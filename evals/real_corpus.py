@@ -7,7 +7,7 @@ the 511 verified answer objects (evals/corpus/answer_kos.jsonl.gz). It is loaded
 in-memory SQLite DatabaseClient; nothing is written to Supabase or Pinecone.
 
 Offline (the default) runs retrieval and the engine with MockModelClient: no network, no
-cost, deterministic. The vector lane reads saved embeddings (evals/embeddings.py). It measures
+cost, deterministic. The questions' embeddings are saved (evals/embeddings.py). It measures
 retrieval and the pipeline, not the model; the mock cites the first object retrieved, and
 never declines, so refusals mean something only in a live run. --live calls the configured model and prints the cost.
 
@@ -32,13 +32,12 @@ from typing import Any, Dict, List, Optional
 
 from sqlalchemy import update
 
-from src.reasoning.index_vectors import embedding_text
 from src.reasoning.model_client import MockModelClient, ModelClient, ModelUnavailable
-from src.reasoning.reasoning_engine import TOP_K, GroundedReasoningEngine, StoreUnavailable
+from src.reasoning.reasoning_engine import GroundedReasoningEngine, StoreUnavailable
 from src.storage.db_client import DatabaseClient
 from src.storage.models import KnowledgeObject
 
-from evals.embeddings import SavedVectors
+from evals.embeddings import SavedQuestions
 from evals.scorers import (
     nonexistent_provisions,
     score_cited_subset_retrieved,
@@ -69,7 +68,7 @@ PRICES = {
     "gpt-4o": (2.50, 10.00),
     "openai/gpt-4o": (2.50, 10.00),
 }
-EMBED_PRICES = {"text-embedding-3-small": 0.02, "openai/text-embedding-3-small": 0.02}
+EMBED_PRICES = {"text-embedding-3-small": 0.02}
 UNKNOWN_PRICE = (5.00, 15.00)  # deliberately high, so an unknown model trips the budget early
 MAX_OUTPUT_TOKENS = 2048       # the engine's own cap; used to bound a call before it is made
 CHARS_PER_TOKEN = 4
@@ -138,7 +137,6 @@ class Corpus:
         law, answers = law_objects(), answer_objects()
         self.valid_labels = {row["body"]["provision"] for row in law}
         self.primary = {row["urn"] for row in law}
-        self.embedded = [(row["urn"], embedding_text(row)) for row in law]
         self.labels = {row["urn"]: {row["body"]["provision"]} for row in law}
         self.labels.update({row["urn"]: set(row["body"]["cited"]) for row in answers})
         loaded_at = datetime(2026, 1, 1)
@@ -174,14 +172,14 @@ class Corpus:
 
 
 class RecordingEngine(GroundedReasoningEngine):
-    """The deployed engine, remembering what it retrieved. Offline, saved embeddings stand in
-    for Pinecone; everything after the vector query is the deployed code."""
+    """The deployed engine, remembering what it retrieved. Offline, only the question's own
+    vector is saved; the law's vectors and everything after them are the deployed code."""
 
-    saved_vectors: Optional[SavedVectors] = None
+    saved_questions: Optional[SavedQuestions] = None
 
-    def _query_pinecone_vectors(self, query: str) -> Optional[List[str]]:
-        urns = (self.saved_vectors.search(query, TOP_K) if self.saved_vectors
-                else super()._query_pinecone_vectors(query))
+    def _query_vectors(self, query: str, index) -> Optional[List[str]]:
+        urns = (self._closest_law(self.saved_questions.vector(query), index) if self.saved_questions
+                else super()._query_vectors(query, index))
         self.last_path = "with vectors" if urns else "no vectors"
         return urns
 
@@ -209,10 +207,6 @@ def model_name(client: ModelClient) -> str:
     return client.oai_chat_model or "unknown"
 
 
-def embed_model_name(client: ModelClient) -> str:
-    return "text-embedding-004" if client.gemini_key else (client.oai_embed_model or "unknown")
-
-
 class MeteredModelClient:
     """Wraps the live client: estimates the cost of every call and refuses one that would
     take the run over budget. Tokens are estimated as characters / 4 (the client does not
@@ -228,7 +222,7 @@ class MeteredModelClient:
         self.price_in = known[0] if price_in is None else price_in
         self.price_out = known[1] if price_out is None else price_out
         self.price_known = local or self.model in PRICES or None not in (price_in, price_out)
-        self.embed_model = embed_model_name(client)
+        self.embed_model = client.embed_model  # the engine compares it with the law's vectors
         self.price_embed = EMBED_PRICES.get(self.embed_model, 0.0)
         self.spent = 0.0
         self.tokens_in = self.tokens_out = self.tokens_embed = 0
@@ -388,7 +382,7 @@ def run_real_corpus_suite(
     corpus = Corpus()
     engine = RecordingEngine(db_client=corpus.db, model_client=model_client)
     if not live:
-        engine.saved_vectors = SavedVectors(corpus.embedded)
+        engine.saved_questions = SavedQuestions()
     load_s = time.perf_counter() - t0
 
     mode = f"LIVE ({meter.model})" if live else "OFFLINE (mock model, no network)"

@@ -74,7 +74,7 @@ export default function CommandCenter() {
                 placeholder="Ask any DPDPA query... e.g. What is the 72h breach rule under Sec 8(6)?"
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && e.target.value) {
-                    navigate(`/workspace/ask?q=${encodeURIComponent(e.target.value)}`);
+                    navigate("/workspace/ask", { state: { question: e.target.value } });
                   }
                 }}
                 style={{ width: "100%", background: "rgba(15, 23, 42, 0.8)", border: "1px solid rgba(255,255,255,0.2)", borderRadius: "8px", padding: "10px 14px", color: "#FFFFFF", fontSize: "13px", outline: "none" }}
@@ -99,7 +99,7 @@ export default function CommandCenter() {
             ].map((chip) => (
               <button
                 key={chip.label}
-                onClick={() => navigate(`/workspace/ask?q=${encodeURIComponent(chip.q)}`)}
+                onClick={() => navigate("/workspace/ask", { state: { question: chip.q } })}
                 style={{ background: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.12)", color: "#E2E8F0", padding: "3px 10px", borderRadius: "6px", fontSize: "11px", fontFamily: "monospace", cursor: "pointer", transition: "all 150ms ease" }}
                 onMouseOver={(e) => e.currentTarget.style.borderColor = "#10B981"}
                 onMouseOut={(e) => e.currentTarget.style.borderColor = "rgba(255,255,255,0.12)"}

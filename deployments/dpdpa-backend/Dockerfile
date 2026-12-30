@@ -1,5 +1,5 @@
 # Build runtime container for FastAPI Backend Gateway
-FROM python:3.9-slim
+FROM python:3.12-slim
 
 # Set environment variables
 ENV PYTHONUNBUFFERED=1 \

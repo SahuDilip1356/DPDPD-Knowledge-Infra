@@ -16,6 +16,7 @@ import time
 import requests
 from typing import Dict, List, Optional, Tuple
 
+from src.reasoning import law_vectors
 from src.reasoning.exact_match import find_provisions
 from src.reasoning.fusion import fuse
 from src.reasoning.guardrails import InputGuardrail, OutputGuardrail
@@ -37,6 +38,10 @@ STORE_PAGE = 1000     # rows per read; Supabase returns no more than this at onc
 # Pinecone index host per index name, cached after the first successful lookup
 # (spec dpdpa-wiki-platform, T3, AC2).
 _PINECONE_HOSTS: Dict[str, str] = {}
+
+
+def _pinecone_key() -> str:
+    return (os.getenv("PINECONE_API_KEY") or "").strip()
 
 
 def _reset_pinecone_host_cache() -> None:
@@ -69,13 +74,14 @@ class GroundedReasoningEngine:
         self._wanted, self._loaded = 1, 0  # a refresh raises _wanted; a read catches _loaded up
         self._retry_at = 0.0
         self._reading = threading.Lock()
+        self._law_vectors = law_vectors.load()
 
     def _query_pinecone_vectors(self, query: str) -> Optional[List[str]]:
         """
         Queries Pinecone REST API for matching KO URNs. None means the search failed; an empty
         list means it worked and nothing matched, or that no vector search is configured.
         """
-        pinecone_key = os.getenv("PINECONE_API_KEY")
+        pinecone_key = _pinecone_key()
         index_name = os.getenv("PINECONE_INDEX_NAME", "dpdpa-knowledge")
         
         if (
@@ -132,6 +138,44 @@ class GroundedReasoningEngine:
             # Not the message: an embedding error can hold the request URL, and Gemini's holds the key.
             print(f"[Pinecone] Search failed ({type(e).__name__}). The other lanes carry on.")
             return None
+
+    @property
+    def searches_by_meaning(self) -> bool:
+        """Whether a question is matched by meaning as well as by its words."""
+        if os.getenv("OFFLINE_MODE") == "1":
+            return False
+        return bool(_pinecone_key()
+                    or getattr(self.model_client, "embed_model", None) == self._law_vectors.model)
+
+    def _query_vectors(self, query: str, index: LawIndex) -> Optional[List[str]]:
+        """The law closest in meaning, from Pinecone if it is configured, else from the vectors
+        kept beside the code. None means the search failed; an empty list, that nothing matched
+        or that the configured model cannot be compared with the saved vectors."""
+        if _pinecone_key():
+            return self._query_pinecone_vectors(query)
+        if not self.searches_by_meaning:
+            return []
+        try:
+            return self._closest_law(self.model_client.embed(query), index)
+        except Exception as e:
+            # Not the message: it can hold the request URL or a header, and either can hold the key.
+            print(f"[Retrieval] Search by meaning failed ({type(e).__name__}). The other lanes carry on.")
+            return None
+
+    @staticmethod
+    def _law_texts(index: LawIndex) -> List[Tuple[str, str]]:
+        return [(urn, inner_body(ko).get("full_text") or "") for urn, ko in index.by_urn.items()]
+
+    def _closest_law(self, question: List[float], index: LawIndex) -> List[str]:
+        return self._law_vectors.search(question, self._law_texts(index))
+
+    def law_with_vectors(self) -> Optional[str]:
+        """"75 of 75": how much of the law last read has a saved vector of its current text.
+        None until a question has made the engine read the law."""
+        if self._index is None:
+            return None
+        texts = self._law_texts(self._index)
+        return f"{sum(self._law_vectors.vector(*t) is not None for t in texts)} of {len(texts)}"
 
     # ------------------------------------------------------------ the store
 
@@ -285,7 +329,7 @@ class GroundedReasoningEngine:
         signposts = index.signposts(query, SIGNPOST_ANSWERS)
         # Each lane has its own cut (a relevance floor for words, 0.35 for vectors). A question is
         # refused only when every lane is empty: few people ask in the Act's own words.
-        vectors = self._query_pinecone_vectors(query)
+        vectors = self._query_vectors(query, index)
         if vectors is None and not (exact or keyword or signposts):
             raise StoreUnavailable("Vector search failed and no other lane found anything.")
 
