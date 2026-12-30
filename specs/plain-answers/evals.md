@@ -110,7 +110,7 @@ Dilip approved W1 to W25 and S1 to S10 on 2026-12-27 ("I approve all wording"), 
 | S4 | some cited sections have a date | Section {n} applies from {date}. (Two or more: "Section {n} and Section {n} apply from {date}." Already started: "has applied since", "have applied since".) We have not yet confirmed when the other sections start. | approved 2026-12-27 |
 | S4a | every cited section has a date | The first sentence of S4, alone | approved 2026-12-27 |
 | S5 | beside "What you can do", while any of its sections has no date | We have not yet confirmed whether you can use these steps today. The ninety-day limit applies from 13 May 2027. (From that day: "has applied since".) | approved 2026-12-27 |
-| S6 | all dates known, some still ahead | You cannot use all of these steps yet. {each provision still ahead} applies from {date}. | approved 2026-12-27 |
+| S6 | all dates known, some still ahead | You cannot use these steps yet. {each provision still ahead} applies from {date}. | approved 2026-12-29 (was "all of these steps", approved 2026-12-27) |
 | S7 | everything in force | (no note) | approved 2026-12-27 |
 | S8 | beside a passage of law whose start date is ahead | Applies from {date}. | approved 2026-12-27 |
 | S9 | beside a passage of law already in force | In force since {date}. | approved 2026-12-27 |

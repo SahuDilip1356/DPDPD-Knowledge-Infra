@@ -80,8 +80,9 @@ describe("situations on the organisations page (wiki v2: AC1, AC4)", () => {
     for (const s of situationsDoc.situations) {
       const sec = sectionOf(html, s.id);
       for (const l of s.lines) {
-        const badge = commencement(getProvision(l.provision), buildDay);
-        if (badge) expect(sec, `${s.id} ${l.provision}`).toContain(badge.label);
+        const badge = commencement(getProvision(l.provision), buildDay, l.unit);
+        expect(badge, l.provision).toBeTruthy();
+        expect(sec, `${s.id} ${l.provision}`).toContain(badge.label);
       }
     }
   });
@@ -94,8 +95,22 @@ describe("ac2: nothing from the old front page is lost", () => {
   const band = new Set(["What applies when", ...listProvisions().map((p) => `${displayLabel(p)} ${p.title}`)]);
   const inBand = (b) => band.has(b) || /^The Rules start in steps/.test(b) || /· (in force|\d+ days? to go)/.test(b);
   const bare = (s) => s.replace(/(Applies from|In force since) /g, "");
+  // Replaced once the Act's dates were confirmed (evals-complaints.md, D5).
+  const NOW = [
+    ["The Act's own start dates are still being checked against the notification, so its sections carry no date here.", "The date beside each line is when that section or Rule starts."],
+    // Approved 2026-12-29 (evals-complaints.md, C9, C14, C15 and C18).
+    ["with the section beside every line and, for the Rules, the date each applies from.", "with the section or Rule beside every line and the date it applies from."],
+    [/^It applies to anyone/, "From 13 May 2027, it applies to anyone"],
+    [/^Failing to take reasonable/, "From 13 May 2027, failing to take reasonable"],
+    [/^It must describe the personal/, "From 13 May 2027, it must describe the personal"],
+    [/^A class the Central/, "From 13 May 2027, a class the Central"],
+    [/^Anyone under 18 is a child\. .*/, "Anyone under 18 is a child. From 13 May 2027, verifiable consent from a parent or lawful guardian is required before processing. From the same date, tracking, behavioural monitoring and targeted advertising directed at children are prohibited, though the Government may exempt certain classes of Data Fiduciary."],
+    [/^Only Significant Data Fiduciaries must.*/, "Only if you are a Significant Data Fiduciary, and only from 13 May 2027. The officer has to be based in India and answerable to the board of directors or equivalent. From the same date, every Data Fiduciary must publish the contact details of someone able to answer questions about processing."],
+    [/^A Data Principal can obtain/, "From 13 May 2027, a Data Principal can obtain"]
+  ];
+  const now = (b) => NOW.reduce((s, [from, to]) => s.replace(from, to), b);
   it("carries every other block, word for word", () => {
-    const kept = baseline.blocks.filter((b) => !inBand(b));
+    const kept = baseline.blocks.filter((b) => !inBand(b)).map(now);
     expect(kept.length).toBeGreaterThan(70);
     expect(kept.filter((b) => !bare(text).includes(bare(b)))).toEqual([]);
   });

@@ -40,10 +40,10 @@ describe("law.js helpers (T4)", () => {
     expect(isInForce(by.R7, new Date("2026-09-28"))).toBe(false);
     expect(isInForce(by.R7, new Date("2027-05-13T00:00:00Z"))).toBe(true);
     expect(isInForce(by.R1, new Date("2026-09-28"))).toBe(true);
-    expect(isInForce(by.S6)).toBeNull();
+    expect(isInForce({ in_force_from: null })).toBeNull();
     expect(commencement(by.R7, new Date("2026-09-28")).label).toBe("Applies from 13 May 2027");
     expect(commencement(by.R1, new Date("2026-09-28")).label).toBe("In force since 13 November 2025");
-    expect(commencement(by.S6)).toBeNull();
+    expect(commencement({ in_force_from: null })).toBeNull();
   });
 
   it("splits sub-clauses onto their own lines without changing a character", () => {
@@ -72,7 +72,7 @@ describe("provision pages (T4)", () => {
     expect(text).toContain(`Source: ${by.S6.source.document}, ${by.S6.source.notification}`);
     expect(text).toContain(`SHA-256 ${by.S6.source.sha256.slice(0, 12)}… — verified copy`);
     expect(html).toContain(`href="${by.S6.source.url}"`);
-    expect(text).not.toMatch(/Applies from|In force since/);
+    expect(text).toMatch(/(Applies from|In force since) 13 May 2027\. Section 6\(9\) (applies from|has applied since) 13 November 2026\./);
     expect(text).toContain("Taught in Core Rules");
     expect(html).toContain('href="/act/section-5"');
     expect(html).toContain('href="/act/section-7"');
@@ -112,7 +112,8 @@ describe("provision pages (T4)", () => {
       expect(text, p.label).toContain(p.title);
       expect(text, p.label).toContain(p.source.document);
       expect(text, p.label).toContain(p.source.notification);
-      if (p.in_force_from) expect(text, p.label).toMatch(new RegExp(`(Applies from|In force since) ${formatDate(p.in_force_from)}`));
+      if (p.in_force_by_part) for (const x of p.in_force_parts) expect(text, p.label).toMatch(new RegExp(`(applies? from|ha(s|ve) applied since) ${formatDate(x.from)}`));
+      else expect(text, p.label).toMatch(new RegExp(`(Applies from|In force since) ${formatDate(p.in_force_from)}`));
     }
   });
 

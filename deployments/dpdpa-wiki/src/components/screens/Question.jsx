@@ -161,7 +161,7 @@ function Answer({ record }) {
               {shown.map((c) => (
                 <article key={passageKey(c)} className="passage" id={passageId(c)} tabIndex={-1}>
                   <h3>{passageLabel(c)}</h3>
-                  <p className="passage-meta"><PassageMeta cite={c} today={today} /></p>
+                  <p className="passage-meta"><PassageMeta cite={c} today={today} whole /></p>
                   <blockquote>{passageText(c)}</blockquote>
                   <p className="passage-links">
                     <Link to={routeFor(getProvision(c.provision))}>Open {displayLabel(getProvision(c.provision))} on the wiki</Link>

@@ -43,20 +43,20 @@ go 375 812 /questions/personal-data-breach; ab set viewport 1280 800 >/dev/null;
 check "E4 the passages are open on a wide screen, even after a resize" 'is(q("details").open,"folded");is(q("#law-S34").checkVisibility(),"hidden")'
 check "E4 labels look like labels" 'const s=getComputedStyle(q(".law-cite"));is(s.fontSize==="14px","font "+s.fontSize);is(s.backgroundColor==="rgb(233, 238, 247)","background "+s.backgroundColor)'
 go 1280 800 /questions/personal-data-breach
-check "E4 desktop: click shows the passage beside, phrase marked" 'const c=all(".law-cite")[5];c.click();await w();is(c.getAttribute("aria-expanded")==="true","not expanded");is(q(".law-panel-h").textContent===c.textContent,"wrong passage");const m=q("#law-panel mark");is(m&&m.textContent.startsWith("a description of the breach"),"wrong words");const p=q("#law-panel").getBoundingClientRect(),r=m.getBoundingClientRect();is(p.left>c.getBoundingClientRect().right,"not beside");is(r.top>=p.top&&r.top<p.bottom,"mark not in view")'
+check "E4 desktop: click shows the passage beside, phrase marked" 'const c=all(".law-cite")[6];c.click();await w();is(c.getAttribute("aria-expanded")==="true","not expanded");is(q(".law-panel-h").textContent===c.textContent,"wrong passage");const m=q("#law-panel mark");is(m&&m.textContent.startsWith("a description of the breach"),"wrong words");const p=q("#law-panel").getBoundingClientRect(),r=m.getBoundingClientRect();is(p.left>c.getBoundingClientRect().right,"not beside");is(r.top>=p.top&&r.top<p.bottom,"mark not in view")'
 key Escape
-check "E4 desktop: Escape closes and returns focus" 'const c=all(".law-cite")[5];is(document.activeElement===c,"focus lost");is(c.getAttribute("aria-expanded")==="false","still open")'
-js 'all(".law-cite")[1].focus()' >/dev/null; key Enter
-check "E4 desktop: Enter opens" 'is(all(".law-cite")[1].getAttribute("aria-expanded")==="true","not expanded")'
-js 'all(".law-cite")[9].focus()' >/dev/null; key Space
-check "E4 desktop: Space opens, page does not jump" 'const c=all(".law-cite")[9];is(c.getAttribute("aria-expanded")==="true","not expanded");const t=c.getBoundingClientRect().top;is(t>=0&&t<innerHeight,"label off screen")'
-check "E4 desktop: Close returns focus" 'q(".law-panel-close").click();await w();is(document.activeElement===all(".law-cite")[9],"focus lost")'
+check "E4 desktop: Escape closes and returns focus" 'const c=all(".law-cite")[6];is(document.activeElement===c,"focus lost");is(c.getAttribute("aria-expanded")==="false","still open")'
+js 'all(".law-cite")[2].focus()' >/dev/null; key Enter
+check "E4 desktop: Enter opens" 'is(all(".law-cite")[2].getAttribute("aria-expanded")==="true","not expanded")'
+js 'all(".law-cite")[10].focus()' >/dev/null; key Space
+check "E4 desktop: Space opens, page does not jump" 'const c=all(".law-cite")[10];is(c.getAttribute("aria-expanded")==="true","not expanded");const t=c.getBoundingClientRect().top;is(t>=0&&t<innerHeight,"label off screen")'
+check "E4 desktop: Close returns focus" 'q(".law-panel-close").click();await w();is(document.activeElement===all(".law-cite")[10],"focus lost")'
 
 }
 phone() {
 go 375 812 /questions/personal-data-breach
-check "E4 phone: passage opens under its own sentence, then toggles shut" 'is(!q("details").open,"passages not folded");const c=all(".law-cite")[7];c.click();await w();const p=q("#law-panel");is(p&&p.closest("li")===c.closest("li"),"not under the sentence");is(p.getBoundingClientRect().top>c.getBoundingClientRect().top,"not below");c.click();await w();is(!q("#law-panel"),"did not shut")'
-check "E4 phone: Read all opens the whole passage; Back returns" 'const c=all(".law-cite")[7];c.click();await w();q("#law-panel a").click();await w(2500);is(q("details").open,"folded");const t=q("#law-R7-1").getBoundingClientRect().top;is(t>-5&&t<300,"passage at "+Math.round(t));q("#law-R7-1 .passage-links a:last-child").click();await w(300);is(document.activeElement===c,"did not return")'
+check "E4 phone: passage opens under its own sentence, then toggles shut" 'is(!q("details").open,"passages not folded");const c=all(".law-cite")[8];c.click();await w();const p=q("#law-panel");is(p&&p.closest("li")===c.closest("li"),"not under the sentence");is(p.getBoundingClientRect().top>c.getBoundingClientRect().top,"not below");c.click();await w();is(!q("#law-panel"),"did not shut")'
+check "E4 phone: Read all opens the whole passage; Back returns" 'const c=all(".law-cite")[8];c.click();await w();q("#law-panel a").click();await w(2500);is(q("details").open,"folded");const t=q("#law-R7-1").getBoundingClientRect().top;is(t>-5&&t<300,"passage at "+Math.round(t));q("#law-R7-1 .passage-links a:last-child").click();await w(300);is(document.activeElement===c,"did not return")'
 go 375 812 "/questions/personal-data-breach#law-S34"
 check "E4 phone: a link straight to a passage shows it" 'is(q("details").open,"folded")'
 
@@ -90,7 +90,7 @@ check "E10 desktop: Section 11(2) opens from the keyboard at the investigation w
 key Escape
 check "E10 desktop: Escape closes and returns focus" 'is(document.activeElement.textContent==="Section 11(2)","focus on "+document.activeElement.textContent)'
 go 375 812 /questions/see-my-data
-check "AC5 phone: a quote that switches the law off shows its not, and its limit" 'const s={"Section 11(2)":/^Nothing contained/,"Section 17(1)":/shall not apply where—$/,"Section 3(c)":/^not apply to/,"Section 17(1)(f)":/financial institution, subject to/};for(const [n,r] of Object.entries(s)){const l=all(".law-cite").filter(x=>x.textContent===n);is(l.length,"no "+n);for(const c of l){c.click();await w();is(r.test(q("#law-panel mark")?.textContent||""),n+" shows "+q("#law-panel mark")?.textContent);c.click();await w(60)}}'
+check "AC5 phone: a quote that switches the law off shows its not, and its limit" 'const s={"Section 11(2)":/^Nothing contained/,"Section 17(1)":/shall not apply where—$/,"Section 3(c)":/^not apply to/,"Section 17(1)(f)":/financial institution, subject to/,"Section 17(2)(a)":/^The provisions of this Act shall not apply/};for(const [n,r] of Object.entries(s)){const l=all(".law-cite").filter(x=>x.textContent===n);is(l.length,"no "+n);for(const c of l){c.click();await w();is(r.test(q("#law-panel mark")?.textContent||""),n+" shows "+q("#law-panel mark")?.textContent);c.click();await w(60)}}'
 check "E10 phone: Rule 23(2) opens under its sentence, and Read all shows it" 'const c=all(".law-cite").find(x=>x.textContent==="Rule 23(2)");c.click();await w();const p=q("#law-panel");is(p,"no panel");is(p&&p.getBoundingClientRect().top>c.getBoundingClientRect().top,"not below");q("#law-panel a").click();await w(2500);const t=q("#law-R23-2").getBoundingClientRect().top;is(t>-5&&t<300,"passage at "+Math.round(t))'
 go 320 700 /questions/see-my-data
 check "E10 320 wide: nothing scrolls sideways" 'is(document.documentElement.scrollWidth<=320,"page is "+document.documentElement.scrollWidth)'

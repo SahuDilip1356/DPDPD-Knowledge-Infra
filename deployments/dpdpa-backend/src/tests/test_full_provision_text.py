@@ -161,8 +161,24 @@ def test_f5_the_act_dates_are_the_ones_the_notification_names():
 def test_f5_the_table_covers_every_provision_and_agrees_on_the_rules():
     assert set(STARTS) == set(LAW)
     for label, p in LAW.items():
-        if p["in_force_from"]:
-            assert [e["from"] for e in STARTS[label]] == [p["in_force_from"]], label
+        dated = [(part, e["from"]) for e in STARTS[label] for part in site_parts(label, e["provision"])]
+        ask = dict(dated)
+        assert len(ask) == len(dated), f"{label}: a part is dated twice"
+        site = {unit: x["from"] for x in p.get("in_force_parts", []) for unit in x["units"]}
+        # A section listed part by part has no date for the rest, so none is expected.
+        if not p.get("in_force_by_part"):
+            site["rest"] = p["in_force_from"]
+        assert ask == site, label
+
+
+DATED_APART = {"S1": ["2"], "S6": ["9"], "S27": ["1(d)"], "S44": ["1", "2", "3"]}
+
+
+def site_parts(label, name):
+    """The parts one line of Ask's table dates, as the site names them: "9", "1(d)" or "rest"."""
+    units = [] if ", except " in name else [
+        re.sub(r"^\((\d+)\)", r"\1", part[len(label) - 1:]) for part in parts_of(name)] if label in DATED_APART else []
+    return [u for u in units if u in DATED_APART[label]] or ["rest"]
 
 
 def test_f5_every_line_names_its_own_provision():

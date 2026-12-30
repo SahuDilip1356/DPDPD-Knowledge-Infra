@@ -23,7 +23,7 @@ export const QUESTIONS = [
 export const HERO = {
   title: "Tell us what happened. We'll show you the law that answers it.",
   subtitle:
-    "Pick a situation. The Act and the Rules answer in the gazette's own words, with the section beside every line and, for the Rules, the date each applies from.",
+    "Pick a situation. The Act and the Rules answer in the gazette's own words, with the section or Rule beside every line and the date it applies from.",
   primaryCta: { label: "Or start the six-module course", href: "/learn/what-is-dpdpa" },
   secondaryCta: { label: "Read the Act, chapter by chapter", href: "/act" }
 };
@@ -197,27 +197,27 @@ export const FAQ = [
   {
     q: "Who does the DPDP Act apply to?",
     cite: "/act/section-3",
-    a: "It applies to anyone processing digital personal data in India, and to processing outside India where goods or services are offered to people in India. It does not cover personal data processed for a purely personal or domestic purpose, or data made publicly available by the person themselves or under a legal obligation."
+    a: "From 13 May 2027, it applies to anyone processing digital personal data in India, and to processing outside India where goods or services are offered to people in India. It does not cover personal data processed for a purely personal or domestic purpose, or data made publicly available by the person themselves or under a legal obligation."
   },
   {
     q: "What is the penalty for a data breach in India?",
     cite: "/act/schedule",
-    a: "Failing to take reasonable security safeguards carries a penalty of up to ₹250 crore. Failing to notify the Data Protection Board or affected Data Principals of a breach carries up to ₹200 crore. Penalties are set by the Board after an inquiry, weighing the nature, gravity, and duration of the breach."
+    a: "From 13 May 2027, failing to take reasonable security safeguards carries a penalty of up to ₹250 crore. Failing to notify the Data Protection Board or affected Data Principals of a breach carries up to ₹200 crore. Penalties are set by the Board after an inquiry, weighing the nature, gravity, and duration of the breach."
   },
   {
     q: "What must a consent notice contain?",
     cite: "/act/section-5",
-    a: "It must describe the personal data being sought, the purpose of processing, how a Data Principal may exercise their rights, and how to complain to the Board. It must be standalone, itemised, and written in plain language, and be available in English or any of the 22 languages in the Eighth Schedule."
+    a: "From 13 May 2027, it must describe the personal data being sought, the purpose of processing, how a Data Principal may exercise their rights, and how to complain to the Board. It must be standalone, itemised, and written in plain language, and be available in English or any of the 22 languages in the Eighth Schedule."
   },
   {
     q: "What is a Significant Data Fiduciary?",
     cite: "/act/section-10",
-    a: "A class the Central Government may notify based on the volume and sensitivity of data processed, risk to Data Principals, and impact on sovereignty, electoral democracy, and public order. Additional obligations follow: appointing a Data Protection Officer based in India, an independent data auditor, and periodic Data Protection Impact Assessments."
+    a: "From 13 May 2027, a class the Central Government may notify based on the volume and sensitivity of data processed, risk to Data Principals, and impact on sovereignty, electoral democracy, and public order. Additional obligations follow: appointing a Data Protection Officer based in India, an independent data auditor, and periodic Data Protection Impact Assessments."
   },
   {
     q: "How is children's data treated under the DPDP Act?",
     cite: "/act/section-9",
-    a: "Anyone under 18 is a child. Verifiable consent from a parent or lawful guardian is required before processing. Tracking, behavioural monitoring, and targeted advertising directed at children are prohibited, though the Government may exempt certain classes of Data Fiduciary."
+    a: "Anyone under 18 is a child. From 13 May 2027, verifiable consent from a parent or lawful guardian is required before processing. From the same date, tracking, behavioural monitoring and targeted advertising directed at children are prohibited, though the Government may exempt certain classes of Data Fiduciary."
   },
   {
     q: "When do the DPDP Rules come into force?",
@@ -227,12 +227,12 @@ export const FAQ = [
   {
     q: "Do I need a Data Protection Officer?",
     cite: "/act/section-10",
-    a: "Only Significant Data Fiduciaries must appoint a Data Protection Officer, who has to be based in India and answerable to the board of directors or equivalent. Every Data Fiduciary must nevertheless publish the contact details of someone able to answer questions about processing."
+    a: "Only if you are a Significant Data Fiduciary, and only from 13 May 2027. The officer has to be based in India and answerable to the board of directors or equivalent. From the same date, every Data Fiduciary must publish the contact details of someone able to answer questions about processing."
   },
   {
     q: "What rights do individuals have?",
     cite: "/act/section-11",
-    a: "A Data Principal can obtain a summary of the personal data being processed and the identities of others it has been shared with, ask for correction or erasure, nominate someone to act on their behalf in the event of death or incapacity, and use a grievance redressal route before approaching the Board."
+    a: "From 13 May 2027, a Data Principal can obtain a summary of the personal data being processed and the identities of others it has been shared with, ask for correction or erasure, nominate someone to act on their behalf in the event of death or incapacity, and use a grievance redressal route before approaching the Board."
   }
 ];
 

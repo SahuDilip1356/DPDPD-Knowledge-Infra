@@ -11,7 +11,7 @@ import words from "../data/search-words.json";
 import topics from "../data/search-topics.json";
 import { cards } from "virtual:answers";
 import { answerRoute } from "../data/answers/links";
-import { listProvisions, listGlossary, getProvision, displayLabel, routeFor, documentOf, formatDate, isInForce } from "./law";
+import { listProvisions, listGlossary, getProvision, displayLabel, routeFor, documentOf, formatDate, isInForce, commencement } from "./law";
 
 const STOP = new Set("my am must a an the is was were i to of do does can what how if in on for about it me and or has have been by with when who where are that this from will be take".split(" "));
 const COMMON = new Set("data personal section rule act law sec s".split(" "));
@@ -20,10 +20,7 @@ const WEAK = new Set("account phone number company ask".split(" "));
 const MOST_WORDS = 24;
 
 const split = (s) => s.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
-const startLine = (p, today) => {
-  const on = isInForce(p, today);
-  return on === null ? "Start date still being checked" : `${on ? "In force since" : "Applies from"} ${formatDate(p.in_force_from)}`;
-};
+const startLine = (p, today) => commencement(p, today)?.label ?? "Start date still being checked";
 
 /* Most people who type "shop" or "business" have a complaint about one, so the
    organisations page shows only when every word typed is a business word, whole:

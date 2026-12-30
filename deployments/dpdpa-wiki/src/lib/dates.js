@@ -30,3 +30,30 @@ export function isInForce(p, onDate = new Date()) {
   if (!p.in_force_from) return null;
   return p.in_force_from <= indiaDay(onDate);
 }
+
+/* Four sections of the Act do not start on one day. Their record lists the
+   parts with a date of their own in `in_force_parts`; the rest of the section
+   starts on `in_force_from`. `in_force_by_part` marks a section (1 and 44)
+   whose parts are all listed, so no date is given for it as a whole. */
+
+/** The start date of the part a citation names: { unit: "27(1)" is "1", clause: "d" }. */
+export function startOf(p, { unit, clause } = {}) {
+  const part = unit && p.in_force_parts?.find((x) => x.units.includes(String(unit)) || x.units.includes(`${unit}(${clause})`));
+  if (part) return part.from;
+  // Every dated part of this section is listed, so a part that is not has no date: Section 1(1).
+  return unit && p.in_force_by_part ? null : p.in_force_from;
+}
+
+/** Whether what is cited holds a part with its own date, so no one date fits: Section 6, Section 27(1), all of Section 44. */
+export function startsInParts(p, { unit, clause } = {}) {
+  return (p.in_force_parts || []).some((x) => !unit || (!clause && x.units.some((u) => u.startsWith(`${unit}(`))));
+}
+
+/** "Section 6(9) applies from 13 November 2026." for each part with its own date; with a unit, only the parts inside it. */
+export function partStarts(p, onDate = new Date(), unit) {
+  return (p.in_force_parts || []).filter((x) => !unit || x.units.some((u) => u.startsWith(`${unit}(`))).map((x) => {
+    const many = x.units.length > 1;
+    const verb = isInForce({ in_force_from: x.from }, onDate) ? (many ? "have applied since" : "has applied since") : (many ? "apply from" : "applies from");
+    return `${x.name} ${verb} ${formatDate(x.from)}.`;
+  });
+}

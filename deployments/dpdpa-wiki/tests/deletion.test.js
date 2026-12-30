@@ -25,8 +25,8 @@ const say = (kind, today, lookup = getProvision) => {
 
 describe("e1, e2: approved words, and the breach answer untouched", () => {
   it("holds both approvals, and neither survives a changed word", () => {
-    expect(fingerprint(record)).toBe("2e69d9ef29638a47c22b6a47a0b907efffb3927b7efb26864698e090b4def282");
-    expect(fingerprint(breach)).toBe("29de54bc1b55e5228c4dad8787a5adb8f43a31772fa48eae50d4ec2175e0b03e");
+    expect(fingerprint(record)).toBe("df40403d37e16b9fa597efd80047cbd9d438dc5be4ade72c16bb3f248f8cb372");
+    expect(fingerprint(breach)).toBe("9031f6c275beba7680307ffc14cbb6e0272c0762b5ce88316f7600e940cd5edc");
     for (const r of [record, breach]) {
       expect(approvalOf(r)).toBeNull();
       const bad = structuredClone(r);
@@ -66,11 +66,11 @@ describe("e3: the law beside it", () => {
 });
 
 describe("e4: dates", () => {
-  const ahead = "The two Rules behind this answer, Rule 8 and Rule 14, apply from 13 May 2027. On 12 May 2027 they are not in force yet. We have not yet confirmed when the sections of the Act start.";
+  const ahead = "The two Rules behind this answer, Rule 8 and Rule 14, apply from 13 May 2027. On 12 May 2027 they are not in force yet. Section 2 has applied since 13 November 2025. Section 3, Section 4, Section 6, Section 7, Section 8, Section 12, Section 13, Section 15, Section 17, Section 27 and Section 28 apply from 13 May 2027.";
   it("is right the day before and the day after, with the Schedule under its Rule", () => {
     expect(say("answer", before)).toBe(ahead);
-    expect(say("answer", after)).toBe("The two Rules behind this answer, Rule 8 and Rule 14, have been in force since 13 May 2027. We have not yet confirmed when the sections of the Act start.");
-    expect(say("steps", before)).toBe("We have not yet confirmed whether you can use these steps today. The ninety-day limit applies from 13 May 2027.");
+    expect(say("answer", after)).toBe("The two Rules behind this answer, Rule 8 and Rule 14, have been in force since 13 May 2027. Section 2 has applied since 13 November 2025. Section 3, Section 4, Section 6, Section 7, Section 8, Section 12, Section 13, Section 15, Section 17, Section 27 and Section 28 have applied since 13 May 2027.");
+    expect(say("steps", before)).toBe("You cannot use these steps yet. Section 13, Rule 14, Section 27 and Section 28 apply from 13 May 2027.");
     expect(html).not.toMatch(/\b(null|undefined|NaN)\b/);
   });
   it("stops if the Schedule and its Rule start on different days, or its Rule is not cited", () => {

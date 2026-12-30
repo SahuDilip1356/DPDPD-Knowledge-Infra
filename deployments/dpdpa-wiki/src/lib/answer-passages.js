@@ -84,13 +84,25 @@ function hasPhrase(text, words) {
   return !letter.test(text[at - 1] || " ") && !letter.test(text[at + words.length] || " ");
 }
 
+/**
+ * The text a clause's quote must sit in. A quote of clause (a) may also start
+ * at the sub-section's first word, so its "not" is kept, and run into the clause.
+ */
+function quotable(text, { clause, words }) {
+  const own = clauseText(text, clause);
+  if (own === null || clause !== "a") return own;
+  const start = text.indexOf(own.slice(0, 40));
+  const at = text.indexOf(words);
+  return at === text.search(/(?<=^\(\d+[A-Z]?\) )\S/) && at < start && at + words.length > start + 4 ? text.slice(0, start) + own : own;
+}
+
 /** What is wrong with a record's citations: ["S8(6): unknown unit", …]. */
 export function citeProblems(record, byLabel, glossary) {
   const out = [];
   for (const c of citesOf(record)) {
     const { text, error } = passageFor(c, byLabel, glossary);
     if (error) { out.push(`${citeKey(c)}: ${error}`); continue; }
-    const within = c.unit && c.clause ? clauseText(text, c.clause) : text;
+    const within = c.unit && c.clause ? quotable(text, c) : text;
     if (within === null) out.push(`${citeKey(c)}: unknown clause`);
     else if (!hasPhrase(within, c.words)) out.push(`${citeKey(c)}: words not in the law: “${c.words}”`);
     // The page marks the first match, so the phrase must be the only one.

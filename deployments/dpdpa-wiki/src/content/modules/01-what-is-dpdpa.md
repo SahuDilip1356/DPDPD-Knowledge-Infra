@@ -77,7 +77,7 @@ The Digital Personal Data Protection Act, 2023 is India's law on how digital per
 
 The Act did not come into force on the day it was published. Section 1(2) says it comes into force "on such date as the Central Government may, by notification in the Official Gazette, appoint", and that "different dates may be appointed for different provisions". So the Act is switched on in stages, by notification, and a reference in any provision to "the commencement of this Act" means the day that particular provision starts.
 
-Two practical consequences follow. First, if someone tells you "the whole Act has been in force since 2023", that is not what Section 1(2) says; the sections start on notified dates, and this course does not restate those notifications. Second, the timetable most businesses actually work to comes from the Rules rather than the Act. Rule 1 sets out which rules apply from which date, and the last lesson in this module walks through it.
+Two practical consequences follow. First, if someone tells you "the whole Act has been in force since 2023", that is not what Section 1(2) says; the sections start on notified dates, and each section's page shows its own. Second, the Act and the Rules start on the same three dates, but each has its own notification. Rule 1 sets out which rules apply from which date, and the last lesson in this module walks through it.
 
 The Act runs to forty-four sections and a penalty table. This course covers them in the order a business meets them: this module for the foundations, then the core obligations, people's rights, special cases, enforcement, and finally how it lands in your own business.
 
@@ -234,14 +234,14 @@ A saree seller in Surat keeps customer names and delivery addresses in a spreads
 
 ## What the Act changed in other laws
 ::: short
-Section 44 amends three older laws. Appeals under this Act go to the telecom appellate tribunal, the IT Act loses its data-protection compensation provision, and the RTI exemption for personal information is rewritten.
+Section 44 amends three older laws. Appeals under this Act go to the telecom appellate tribunal, the IT Act loses its data-protection compensation provision on 13 May 2027, and the RTI exemption for personal information is rewritten.
 :::
 
 ::: figure
 {
  "type": "changes",
  "title": "Three older laws, amended by Section 44",
- "caption": "The words on the right are quoted from Section 44. The descriptions on the left summarise the earlier position.",
+ "caption": "The words in quotation marks on the right are from Section 44. The dates come from the notification that starts it. The descriptions on the left summarise the earlier position.",
  "items": [
   {
    "law": "Telecom Regulatory Authority of India Act, 1997",
@@ -252,14 +252,14 @@ Section 44 amends three older laws. Appeals under this Act go to the telecom app
   {
    "law": "Information Technology Act, 2000, provision numbered 43A",
    "before": "Compensation for failure to protect data",
-   "after": "Omitted",
+   "after": "Omitted from 13 May 2027",
    "omitted": true,
    "cite": "Section 44(2)(a)"
   },
   {
    "law": "Information Technology Act, 2000, proviso numbered 81",
    "before": "Named the Copyright Act, 1957 and the Patents Act, 1970",
-   "after": "Now also names “the Digital Personal Data Protection Act, 2023”",
+   "after": "From 13 May 2027, also names “the Digital Personal Data Protection Act, 2023”",
    "cite": "Section 44(2)(b)"
   },
   {
@@ -276,11 +276,11 @@ Section 44 makes three consequential amendments to older statutes. None of them 
 
 Section 44(1) amends the Telecom Regulatory Authority of India Act, 1997 so that the Telecom Disputes Settlement and Appellate Tribunal also serves as the Appellate Tribunal under this Act, alongside its existing roles under the Information Technology Act, 2000 and the Airports Economic Regulatory Authority of India Act, 2008. This is why Section 2(a) defines "Appellate Tribunal" as that tribunal: appeals from the Board go there, as module 5 explains.
 
-Section 44(2) amends the Information Technology Act, 2000 in three ways. Its provision numbered 43A is omitted (Section 44(2)(a)). Its saving clause, which lists the laws the IT Act does not override, now also names the Digital Personal Data Protection Act, 2023 (Section 44(2)(b)). And one of its rule-making clauses, lettered (ob), is omitted (Section 44(2)(c)).
+From 13 May 2027, Section 44(2) amends the Information Technology Act, 2000 in three ways. Its provision numbered 43A will be omitted (Section 44(2)(a)). Its saving clause, which lists the laws the IT Act does not override, will also name the Digital Personal Data Protection Act, 2023 (Section 44(2)(b)). And one of its rule-making clauses, lettered (ob), will be omitted (Section 44(2)(c)).
 
 Section 44(3) is the one that draws the most questions. It replaces the personal-information exemption in the Right to Information Act, 2005, the clause numbered 8(1)(j), with a single line: "information which relates to personal information". Section 44(3) changes only that clause; the rest of the Right to Information Act is untouched by this Act, and how the new words apply to a particular request is decided under that Act, not this one.
 
-The practical reading of Section 44 is modest. Your appeals route runs to an existing tribunal. The IT Act no longer carries the provision numbered 43A. And the RTI exemption for personal information now reads in the short form quoted above.
+The practical reading of Section 44 is modest. Your appeals route runs to an existing tribunal. From 13 May 2027 the IT Act will no longer carry the provision numbered 43A. Until then it still does. And the RTI exemption for personal information now reads in the short form quoted above.
 
 
 ## The Act and the Rules: how they fit together
@@ -320,7 +320,7 @@ The Act says what must happen; the Rules say how. The Central Government makes t
  "checks": [
   {
    "label": "Parliament reviews every rule.",
-   "detail": "Each rule is laid before both Houses for thirty days, and either House may modify or annul it.",
+   "detail": "Each rule is laid before both Houses for thirty days, and it can be modified or annulled only if both Houses agree.",
    "cite": "Section 41"
   },
   {
@@ -339,7 +339,7 @@ The Act says what must happen; the Rules say how. The Central Government makes t
 
 Much of the Act says a thing must be done "in such manner as may be prescribed". "Prescribed" means prescribed by rules made under the Act (Section 2(v)), and Section 40 is where the power to make those rules lives. Section 40(1) lets the Central Government make rules, by notification and after previous publication, that are "not inconsistent with the provisions of this Act". Section 40(2) then lists the matters the rules may cover: the manner of notice, the registration and obligations of Consent Managers, the form of breach intimation to the Board, retention time periods, how a Data Protection Officer's contact details are published, verifiable consent for children, how access, erasure, grievance and nomination requests are made, and the Board's own procedures.
 
-The Rules cannot go beyond the Act, and Parliament keeps a check. Section 41 requires every rule to be laid before both Houses for thirty days, and either House may modify or annul it. Section 42 lets the Central Government amend the penalty Schedule by notification, but never so as to raise a penalty to more than twice the amount in the original Act. Section 43 lets the Government issue orders to remove difficulties in giving effect to the Act, only within three years of commencement, each order laid before Parliament.
+The Rules cannot go beyond the Act, and Parliament keeps a check. Section 41 requires every rule to be laid before both Houses for thirty days, and it can be modified or annulled only if both Houses agree. Section 42 lets the Central Government amend the penalty Schedule by notification, but never so as to raise a penalty to more than twice the amount in the original Act. Section 43 lets the Government issue orders to remove difficulties in giving effect to the Act, only within three years of commencement, each order laid before Parliament.
 
 The Digital Personal Data Protection Rules, 2025 are the rules made under Section 40. Rule 2 does the housekeeping. "Act" means the Digital Personal Data Protection Act, 2023 (Rule 2(1)(a)). A "user account" is the online account a Data Principal registers with a Data Fiduciary, including profiles, pages, handles, email addresses and mobile numbers through which she accesses the service (Rule 2(1)(c)). "Verifiable consent" points to the children's-consent rules covered in module 3 (Rule 2(1)(d)). Any word the Rules use but do not define carries its meaning from the Act (Rule 2(2)).
 
@@ -355,7 +355,7 @@ The Rules start in three steps. The Board's machinery has applied since 13 Novem
 {
  "type": "timeline",
  "title": "The compliance calendar, from Rule 1",
- "caption": "Filled dots have passed; hollow dots are still ahead. The Act's own sections start on dates notified under Section 1(2), which this course does not restate.",
+ "caption": "Filled dots have passed; hollow dots are still ahead. The Act's own sections start on the same three dates, by a separate notification under Section 1(2).",
  "events": [
   {
    "date": "2023-08-11",
@@ -397,5 +397,5 @@ Rule 1(3): one rule, the fourth, comes into force one year after publication, on
 
 Rule 1(4): everything else, that is the third rule, the fifth to the sixteenth, and the twenty-second and twenty-third, comes into force eighteen months after publication, on 13 May 2027. That group is where the operative detail sits: the notice, security safeguards, breach intimation, retention periods, verifiable consent for children, the contact person and the mechanics of Data Principal rights. Modules 2 and 3 cover those rules and flag the date each time it matters.
 
-Two points of care. First, these dates are for the Rules. The Act's own sections start on dates the Central Government notifies under Section 1(2); this course does not restate those notifications, so check the provision page for any section you rely on. Second, a rule that is not yet in force still tells you what "prescribed" will mean when it arrives, which is why this course teaches the Rules alongside the Act rather than after it.
+Two points of care. First, these dates are for the Rules. The Act's own sections start on the same three dates, by a separate notification under Section 1(2), so check the provision page for any section you rely on. Second, a rule that is not yet in force still tells you what "prescribed" will mean when it arrives, which is why this course teaches the Rules alongside the Act rather than after it.
 

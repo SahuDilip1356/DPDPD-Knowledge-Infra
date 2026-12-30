@@ -8,6 +8,7 @@
  *   staging/competitive_intel/ground_truth/act_sections.json     44 sections + Schedule
  *   staging/competitive_intel/ground_truth/rules_sections.json   23 rules + 7 schedules
  *   staging/competitive_intel/questions/question_graph.jsonl     canonical questions
+ *   deployments/dpdpa-backend/src/reasoning/commencement.json    when each section starts
  *        │
  *        ▼
  *   src/data/law/provisions.json   75 Provision records (spec: Contracts)
@@ -59,10 +60,35 @@ for (const [k, nums] of Object.entries(rules.commencement)) {
 }
 // A Schedule to the Rules applies from the date of the rule that invokes it.
 const SCHEDULE_RULE = { First: 4, Second: 5, Third: 8, Fourth: 12, Fifth: 18, Sixth: 21, Seventh: 23 };
-// The Act's own commencement is by separate S.O. notification(s) that are not
-// yet part of the verified ground truth, so Act provisions carry null here and
-// the page shows no "applies from" date rather than a guessed one.
-const ACT_IN_FORCE = null;
+// The Act: from G.S.R. 843(E), as approved for Ask (specs/ask-full-provision-text)
+// and shared with it. Where a section's parts start on different days, the parts
+// with a date of their own are listed; every such entry must be named here.
+const commencement = read(path.join(repo, "deployments", "dpdpa-backend", "src", "reasoning", "commencement.json"));
+const REST_OF_SECTION = new Set(["section 6(1)-(8), (10)", "section 27, except 27(1)(d)"]);
+const PARTS = {
+  "section 1(2)": { name: "Section 1(2)", units: ["2"] },
+  "section 6(9)": { name: "Section 6(9)", units: ["9"] },
+  "section 27(1)(d)": { name: "Section 27(1)(d)", units: ["1(d)"] },
+  "section 44(1), (3)": { name: "Section 44(1) and (3)", units: ["1", "3"] },
+  "section 44(2)": { name: "Section 44(2)", units: ["2"] }
+};
+function actStart(label) {
+  const entries = commencement.provisions[label];
+  if (!entries?.length) fail(`${label} has no commencement date`);
+  for (const e of entries) if (!/^\d{4}-\d{2}-\d{2}$/.test(e.from)) fail(`bad commencement date for ${e.provision}`);
+  const parts = entries.filter((e) => e.provision in PARTS).map((e) => ({ ...PARTS[e.provision], from: e.from }));
+  const rest = entries.filter((e) => !(e.provision in PARTS));
+  // Any wording but the plain name, such as "section 8, except 8(5)", has a part to be named.
+  const whole = label === "ACT-SCHEDULE" ? "Schedule (applied through section 33)" : `section ${label.slice(1)}`;
+  if (!parts.length) {
+    if (entries.length !== 1 || rest[0].provision !== whole) fail(`${label} starts in parts that are not named`);
+    return { in_force_from: rest[0].from };
+  }
+  if (rest.length > 1 || (rest.length && !REST_OF_SECTION.has(rest[0].provision))) fail(`${label} starts in parts that are not named`);
+  if (rest.length) return { in_force_from: rest[0].from, in_force_parts: parts };
+  // No date for the section as a whole: it starts, for a yes or no, with its earliest part.
+  return { in_force_from: parts.map((x) => x.from).sort()[0], in_force_parts: parts, in_force_by_part: true };
+}
 
 const actSource = {
   document: act.document,
@@ -93,7 +119,7 @@ sections.forEach((s, i) => {
   push({
     label: `S${s.section}`, kind: "section", number: s.section,
     urn: `urn:ki:in:dpdp:act:2023:sec:${s.section}`,
-    title: s.title, text: s.text.trim(), source: actSource, in_force_from: ACT_IN_FORCE
+    title: s.title, text: s.text.trim(), source: actSource, ...actStart(`S${s.section}`)
   });
 });
 
@@ -103,7 +129,7 @@ push({
   label: "ACT-SCHEDULE", kind: "act-schedule", number: null,
   urn: "urn:ki:in:dpdp:act:2023:schedule",
   title: "The Schedule — Penalties (see section 33)", text: act.schedule.text.trim(),
-  rows: act.schedule.rows, source: actSource, in_force_from: ACT_IN_FORCE
+  rows: act.schedule.rows, source: actSource, ...actStart("ACT-SCHEDULE")
 });
 
 // Rules 1..23
@@ -189,10 +215,11 @@ for (const g of glossary) {
 }
 
 fs.mkdirSync(outDir, { recursive: true });
+const actNotice = /^(G\.S\.R\. .+?), (https:\/\/\S+)$/.exec(commencement.act) || fail("commencement.json does not name the notification");
 const meta = {
   generated_at: new Date().toISOString().slice(0, 10),
   act: actSource, rules: rulesSource,
-  note: "Act commencement dates are not in the verified ground truth; Act provisions carry in_force_from: null."
+  act_commencement: { notification: actNotice[1], url: actNotice[2] }
 };
 fs.writeFileSync(path.join(outDir, "provisions.json"), JSON.stringify({ meta, provisions }, null, 1) + "\n");
 fs.writeFileSync(path.join(outDir, "glossary.json"), JSON.stringify(glossary, null, 1) + "\n");

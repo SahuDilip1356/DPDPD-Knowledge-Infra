@@ -1,7 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { getProvision, displayLabel, routeFor } from "../../lib/law";
-import { passageStatus } from "../../lib/answers";
+import { passageStatus, wholePassageStatus } from "../../lib/answers";
 import { passageKey } from "../../lib/answer-passages";
 import { Marked, labelOf, unitPart, clausePart } from "./Marked";
 import passages from "../../data/answers/passages.json";
@@ -15,10 +15,10 @@ export const passageLabel = (c) => displayLabel(getProvision(c.provision)) + (c.
 export const passageId = (c) => `law-${passageKey(c).replace(/[()]+/g, "-").replace(/-$/, "")}`;
 export const passageText = (c) => passages[passageKey(c)];
 
-/** "Intimation of personal data breach. Applies from 13 May 2027." */
-export function PassageMeta({ cite, today }) {
+/** "Intimation of personal data breach. Applies from 13 May 2027."; `whole` where the full passage is shown, not only the quoted words. */
+export function PassageMeta({ cite, today, whole = false }) {
   const p = getProvision(cite.provision);
-  return <>{p.title}. {passageStatus(p, today)}</>;
+  return <>{p.title}. {(whole ? wholePassageStatus : passageStatus)(p, today, cite)}</>;
 }
 
 /**
@@ -31,7 +31,7 @@ export default function LawPanel({ cite, chosen, narrow, today, onClose, onReadA
     <aside className={`law-panel${narrow ? " law-panel-inline" : ""}`} id="law-panel" aria-label="The law’s words" aria-live="polite">
       {!narrow && !chosen && <p className="law-panel-hint">Choose any blue label to see the words of law behind that sentence.</p>}
       <h3 className="law-panel-h">{citeLabel(cite)}</h3>
-      <p className="law-panel-meta"><PassageMeta cite={cite} today={today} /></p>
+      <p className="law-panel-meta"><PassageMeta cite={cite} today={today} whole={!narrow} /></p>
       <blockquote><Marked text={passageText(cite)} words={cite.words} only={narrow} /></blockquote>
       <p className="law-panel-links">
         {narrow

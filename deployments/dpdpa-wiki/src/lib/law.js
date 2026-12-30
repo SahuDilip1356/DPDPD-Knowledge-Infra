@@ -14,7 +14,7 @@
  */
 import { meta, provisions, bodies } from "virtual:law";
 import glossary from "../data/law/glossary.json";
-import { formatDate, isInForce } from "./dates.js";
+import { formatDate, isInForce, partStarts, startOf, startsInParts } from "./dates.js";
 
 export const DOCS = {
   act: {
@@ -169,14 +169,21 @@ export function neighbours(p) {
 
 export { formatDate, isInForce };
 
-/** The commencement badge for a provision, or null when nothing verified can be said. */
-export function commencement(p, onDate = new Date()) {
-  const inForce = isInForce(p, onDate);
+/**
+ * The commencement badge for a provision, or for one numbered `unit` of it;
+ * null when nothing verified can be said.
+ */
+export function commencement(p, onDate = new Date(), unit) {
+  const from = startOf(p, { unit });
+  const inForce = isInForce({ in_force_from: from }, onDate);
   if (inForce === null) return null;
-  const date = formatDate(p.in_force_from);
-  return inForce
-    ? { status: "in-force", date, label: `In force since ${date}` }
-    : { status: "future", date, label: `Applies from ${date}` };
+  const date = formatDate(from);
+  const status = inForce ? "in-force" : "future";
+  const label = `${inForce ? "In force since" : "Applies from"} ${date}`;
+  if (!startsInParts(p, { unit })) return { status, date, label };
+  const parts = partStarts(p, onDate);
+  const ahead = p.in_force_parts.some((x) => !isInForce({ in_force_from: x.from }, onDate));
+  return { status: ahead ? "future" : status, date, label: (p.in_force_by_part ? parts : [`${label}.`, ...parts]).join(" ") };
 }
 
 /* ── Clause lines ─────────────────────────────────────────────────── */

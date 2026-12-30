@@ -1,7 +1,7 @@
 import { Marked } from "marked";
 import { parseFrontmatter } from "./frontmatter.js";
 import { extractCitations, routeForLabel } from "./citations.js";
-import { formatDate, isInForce } from "./dates.js";
+import { formatDate, isInForce, startOf, startsInParts } from "./dates.js";
 
 /**
  * Builds course Module records from their Markdown sources.
@@ -90,19 +90,24 @@ function anchor(getProvision, label, text) {
 /**
  * Turns inline references in rendered HTML into links to provision pages,
  * leaving the wording as it stands. Only text is touched: nothing inside an
- * existing <a>, <code> or <pre> is rewritten. A cited Rule (or Rules Schedule)
- * that is not yet in force gets an "applies from" badge after its first link.
+ * existing <a>, <code> or <pre> is rewritten. A cited section, Rule or Rules
+ * Schedule that is not yet in force gets an "applies from" badge after its first
+ * link; where a section starts in parts, the date is that of the part cited.
  *
  * `badged` is shared across calls so the badge appears once per lesson even
  * when the lesson is rendered in several pieces. `getProvision` looks a label
  * up in the law corpus.
  */
 export function linkCitations(html, { getProvision, badged = new Set(), onDate = new Date() }) {
-  const badge = (label) => {
+  const badge = (label, token = "") => {
     const p = getProvision(label);
-    if (!p || badged.has(label) || isInForce(p, onDate) !== false) return "";
-    badged.add(label);
-    return `<span class="cite-badge">applies from ${formatDate(p.in_force_from)}</span>`;
+    if (!p) return "";
+    const [unit, clause] = [...token.matchAll(/\(([^)]+)\)/g)].map((m) => m[1]);
+    if (startsInParts(p, { unit, clause })) return ""; // its own page gives each part's date
+    const from = startOf(p, { unit, clause });
+    if (badged.has(`${label} ${from}`) || isInForce({ in_force_from: from }, onDate) !== false) return "";
+    badged.add(`${label} ${from}`);
+    return `<span class="cite-badge">applies from ${formatDate(from)}</span>`;
   };
   const linkList = (word, list, prefix) => {
     let first = true;
@@ -111,7 +116,7 @@ export function linkCitations(html, { getProvision, badged = new Set(), onDate =
       const label = `${prefix}${Number(n)}`;
       const text = first ? `${word} ${token}` : token;
       first = false;
-      return anchor(getProvision, label, text) + badge(label);
+      return anchor(getProvision, label, text) + badge(label, token);
     });
     return linked; // the first link already carries the word ("Section 3(a)")
   };

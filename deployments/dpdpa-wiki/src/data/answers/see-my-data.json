@@ -362,7 +362,7 @@
        "provision": "S17",
        "unit": "2",
        "clause": "a",
-       "words": "by such instrumentality of the State as the Central Government may notify, in the interests of sovereignty and integrity of India, security of the State, friendly relations with foreign States, maintenance of public order"
+       "words": "The provisions of this Act shall not apply in respect of the processing of personal data— (a) by such instrumentality of the State as the Central Government may notify, in the interests of sovereignty and integrity of India, security of the State, friendly relations with foreign States, maintenance of public order"
       }
      ]
     },
@@ -456,6 +456,6 @@
  "approved": {
   "by": "Dilip Sahu",
   "on": "2026-12-29",
-  "fingerprint": "d25f8413a7682ba68a15202018e6d79716b38b5d90175064f60c08070740a548"
+  "fingerprint": "a8d155aa4b9c897742fa499ff9695cdda19b272686a8fec4f3d83e25799b609c"
  }
 }

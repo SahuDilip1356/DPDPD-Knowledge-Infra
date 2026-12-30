@@ -26,10 +26,10 @@ const after = new Date("2027-05-12T18:31:00Z"); // 00:01 in India on 13 May
 
 describe("e1, e2: approved words, and the other answers untouched", () => {
   it("holds all four approvals, and none survives a changed word", () => {
-    expect(fingerprint(record)).toBe("d25f8413a7682ba68a15202018e6d79716b38b5d90175064f60c08070740a548");
-    expect(fingerprint(consent)).toBe("20df9ee7ca933e6917d659b82b4f6d2982067f460f9bab5539f9c87d7ff428fa");
-    expect(fingerprint(deletion)).toBe("2e69d9ef29638a47c22b6a47a0b907efffb3927b7efb26864698e090b4def282");
-    expect(fingerprint(breach)).toBe("29de54bc1b55e5228c4dad8787a5adb8f43a31772fa48eae50d4ec2175e0b03e");
+    expect(fingerprint(record)).toBe("a8d155aa4b9c897742fa499ff9695cdda19b272686a8fec4f3d83e25799b609c");
+    expect(fingerprint(consent)).toBe("799b9df015eb9a03745009b0bff0ffbc295ea4a4a2ee9b40096950167eb8a4de");
+    expect(fingerprint(deletion)).toBe("df40403d37e16b9fa597efd80047cbd9d438dc5be4ade72c16bb3f248f8cb372");
+    expect(fingerprint(breach)).toBe("9031f6c275beba7680307ffc14cbb6e0272c0762b5ce88316f7600e940cd5edc");
     for (const r of [record, consent, deletion, breach]) {
       expect(approvalOf(r)).toBeNull();
       const bad = structuredClone(r);
@@ -72,9 +72,9 @@ describe("v19 and v21: the conditions the second review found missing", () => {
 
 describe("e4: dates", () => {
   it("is right the day before and the day after", () => {
-    expect(say("answer", before)).toBe("The two Rules behind this answer, Rule 14 and Rule 23, apply from 13 May 2027. On 12 May 2027 they are not in force yet. We have not yet confirmed when the sections of the Act start.");
+    expect(say("answer", before)).toBe("The two Rules behind this answer, Rule 14 and Rule 23, apply from 13 May 2027. On 12 May 2027 they are not in force yet. Section 2 and Section 38 have applied since 13 November 2025. Section 3, Section 6, Section 7, Section 8, Section 11, Section 12, Section 13, Section 17, Section 27 and Section 28 apply from 13 May 2027.");
     expect(say("answer", after)).toContain("Rule 14 and Rule 23, have been in force since 13 May 2027.");
-    expect(say("steps", before)).toBe("We have not yet confirmed whether you can use these steps today. The ninety-day limit applies from 13 May 2027.");
+    expect(say("steps", before)).toBe("You cannot use these steps yet. Section 13, Rule 14, Section 27 and Section 28 apply from 13 May 2027.");
     expect(html).not.toMatch(/\b(null|undefined|NaN)\b/);
   });
 });

@@ -41,9 +41,9 @@ describe("provisions.json (T2)", () => {
     expect(by["SCH-FIFTH"].in_force_from).toBe("2025-11-13");
   });
 
-  it("does not invent an Act commencement date", () => {
-    for (let n = 1; n <= 44; n++) expect(by[`S${n}`].in_force_from).toBeNull();
-    expect(meta.note).toMatch(/commencement/i);
+  it("carries the Act's commencement dates, and names their notification", () => {
+    for (let n = 1; n <= 44; n++) expect(by[`S${n}`].in_force_from, `S${n}`).toMatch(/^(2025-11-13|2027-05-13)$/);
+    expect(meta.act_commencement.notification).toMatch(/^G\.S\.R\. 843\(E\)/);
   });
 
   it("Section 6 carries the consent standard verbatim and the Schedule has 7 rows", () => {

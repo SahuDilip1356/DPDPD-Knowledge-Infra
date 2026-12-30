@@ -12,6 +12,7 @@
      "text": "If a breach affects you, the organisation responsible for your data must tell you and the Data Protection Board of India, unless an exemption applies. Exemptions cover, for example, some work of courts and the investigation of offences.",
      "cites": [
       { "provision": "S8", "unit": "6", "words": "the Data Fiduciary shall give the Board and each affected Data Principal, intimation of such breach" },
+      { "provision": "S17", "unit": "1", "words": "The provisions of Chapter II, except sub-sections (1) and (5) of section 8, and those of Chapter III and section 16 shall not apply where—" },
       { "provision": "S17", "unit": "1", "clause": "b", "words": "by any court or tribunal" },
       { "provision": "S17", "unit": "1", "clause": "c", "words": "prevention, detection, investigation or prosecution of any offence" }
      ]
@@ -144,5 +145,5 @@
   }
  ],
  "law_note": "These are the passages this answer rests on, from the Gazette of India. The law says “she” and “her” for everyone. This answer covers only the Digital Personal Data Protection Act, 2023 and its Rules. It is not legal advice.",
- "approved": { "by": "Dilip Sahu", "on": "2026-12-27", "fingerprint": "29de54bc1b55e5228c4dad8787a5adb8f43a31772fa48eae50d4ec2175e0b03e" }
+ "approved": { "by": "Dilip Sahu", "on": "2026-12-29", "fingerprint": "9031f6c275beba7680307ffc14cbb6e0272c0762b5ce88316f7600e940cd5edc" }
 }

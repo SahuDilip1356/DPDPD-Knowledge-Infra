@@ -11,7 +11,7 @@ import { renderToStaticMarkup, renderToString } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
 import LawPanel, { citeLabel, passageLabel, passageText } from "../src/components/law/LawPanel.jsx";
 import { ANSWERS } from "../src/data/answers/index.js";
-import { STATUS, passageStatus, statusLines } from "../src/lib/answers.js";
+import { STATUS, passageStatus, statusLines, wholePassageStatus } from "../src/lib/answers.js";
 import { citesOf, passageKey } from "../src/lib/answer-passages.js";
 import { getProvision, displayLabel } from "../src/lib/law.js";
 import { readPage } from "./helpers/dist.js";
@@ -33,6 +33,9 @@ const run = (rec, env) => {
   const r = spawnSync("node", ["scripts/check-answer-approval.mjs", "--file", file], { cwd: root, env: { ...clean, ...env }, encoding: "utf8" });
   return { ok: r.status === 0, err: r.stderr };
 };
+
+/** One day in each stretch between start dates, so every state a page can show is known. */
+const DAYS = ["2025-01-01", "2026-01-01", "2027-01-01", "2100-01-01"].map((d) => new Date(`${d}T00:00:00Z`));
 
 describe("ac6: a build is a release unless it says otherwise", () => {
   it("stops an unapproved answer when nothing is set, and on production", () => {
@@ -71,11 +74,11 @@ describe("ac6: a build is a release unless it says otherwise", () => {
     }
   });
   it("shows no status words on the built pages but the approved ones", () => {
-    const days = [new Date("2025-01-01T00:00:00Z"), new Date("2100-01-01T00:00:00Z")]; // everything ahead, everything started
+    const days = DAYS;
     const lines = (html, cls) => [...html.matchAll(new RegExp(`<p class="${cls}"[^>]*>([\\s\\S]*?)</p>`, "g"))]
       .map((m) => m[1].replace(/<[^>]+>/g, "").replace(/&#x27;|&#39;/g, "'").replace(/&amp;/g, "&").trim());
     const cites = citesOf(record);
-    const metas = new Set(cites.flatMap((c) => days.map((d) => `${getProvision(c.provision).title}. ${passageStatus(getProvision(c.provision), d)}`)));
+    const metas = new Set(cites.flatMap((c) => days.map((d) => `${getProvision(c.provision).title}. ${wholePassageStatus(getProvision(c.provision), d, c)}`)));
     const page = readPage("/questions/personal-data-breach");
     const passages = lines(page, "passage-meta");
     expect(passages).toHaveLength(new Set(cites.map(passageKey)).size);
@@ -101,14 +104,14 @@ describe("ac6: a build is a release unless it says otherwise", () => {
     const FIXED = new Set(["Draft wording.", "Not yet approved, and not published.", "All questions", "The law, word for word", "Show or hide the passages",
       "Open", "on the wiki", "Back to the answer", "Every answer shows its source", "of the Act.", "Choose any blue label to see the words of law behind that sentence.",
       "Read all of", "Close", "…", ".", STATUS.answerLead]);
-    const days = [new Date("2025-01-01T00:00:00Z"), new Date("2100-01-01T00:00:00Z")];
+    const days = DAYS;
     const undated = (l) => l.replace(/On \d+ \w+ \d{4} they/, "On {day} they");
     const cites = citesOf(record);
     const words = record.sections.flatMap((s) => [s.heading, ...s.blocks.flatMap((b) => [b, ...(b.items || [])]).flatMap((b) => [b.text, b.strong])])
       .concat(record.question, record.law_note, cites.map(passageText)).filter(Boolean);
     const exact = new Set([...FIXED, ...cites.flatMap((c) => {
       const p = getProvision(c.provision);
-      return [citeLabel(c), passageLabel(c), displayLabel(p), p.title, ...days.map((d) => passageStatus(p, d))];
+      return [citeLabel(c), passageLabel(c), displayLabel(p), p.title, ...days.flatMap((d) => [passageStatus(p, d, c), wholePassageStatus(p, d, c)])];
     }), ...record.sections.flatMap((section) => section.blocks.filter((b) => b.kind === "when").flatMap((b) => days.map((today) =>
       undated(statusLines({ kind: b.status, record, section, today, lookup: getProvision, name: displayLabel }).join(" ")))))]);
     const strays = (html) => html.split(/<[^>]+>/)

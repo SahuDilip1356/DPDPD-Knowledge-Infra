@@ -182,8 +182,8 @@ function breadcrumbs(items) {
 
 /* A provision page: the Legislation object describes the provision itself,
    with the whole Act or Rules as its parent. Legal force is stated only for
-   the Rules, whose commencement dates are in the record; the Act's are not
-   verified, so nothing is claimed. */
+   the Rules: four sections of the Act start in parts, which one yes or no
+   cannot say. */
 function provisionHead(p) {
   const doc = documentOf(p);
   const url = `${SITE}${routeFor(p)}`;
